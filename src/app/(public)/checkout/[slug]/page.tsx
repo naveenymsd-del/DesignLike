@@ -52,7 +52,7 @@ async function Checkout({ params, searchParams }: PageProps<"/checkout/[slug]">)
   const access = await getAccess(resource);
   if (access.entitled) {
     return (
-      <Notice tone="success" title="You already own this">
+      <Notice tone="success" title={access.reason === "subscription" ? "Included with your Pro subscription" : "You already own this"}>
         <Link href={`/resources/${slug}`} className="underline">
           Go to the resource to download it.
         </Link>

@@ -118,7 +118,7 @@ describe("editorial", () => {
   it("has the expected counts and unique slugs", () => {
     expect(blogPosts).toHaveLength(4);
     expect(helpArticles).toHaveLength(10);
-    expect(faqs).toHaveLength(16);
+    expect(faqs).toHaveLength(18);
     const slugs = [...blogPosts, ...helpArticles].map((a) => a.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
   });

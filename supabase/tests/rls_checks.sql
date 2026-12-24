@@ -14,7 +14,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(40);
+select plan(48);
 
 -- -----------------------------------------------------------------------------
 -- Fixtures (as postgres)
@@ -184,6 +184,48 @@ select throws_ok(
   $$ insert into public.resources (slug, title, resource_type, creator_id, status)
      values ('cy-live', 'Cy live', 'component', '33333333-3333-4333-8333-333333333333', 'published') $$,
   '42501', null, 'creator cannot insert a published resource');
+reset role;
+
+-- -----------------------------------------------------------------------------
+-- subscriptions (DesignLike Pro)
+-- -----------------------------------------------------------------------------
+insert into public.subscriptions (user_id, provider_subscription_id, provider_plan_id, plan, status, current_period_end) values
+  ('11111111-1111-4111-8111-111111111111', 'I-RLSTEST0001', 'P-TEST', 'monthly', 'active', now() + interval '30 days');
+
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+set local role anon;
+select throws_ok($$ select id from public.subscriptions $$, '42501', null, 'anon cannot read subscriptions');
+reset role;
+
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
+set local role authenticated;
+select isnt_empty($$ select 1 from public.subscriptions where provider_subscription_id = 'I-RLSTEST0001' $$,
+  'subscriber reads own subscription');
+select throws_ok(
+  $$ insert into public.subscriptions (user_id, provider_subscription_id, plan, status) values ('11111111-1111-4111-8111-111111111111', 'I-FORGED00001', 'yearly', 'active') $$,
+  '42501', null, 'users cannot grant themselves a subscription');
+select throws_ok(
+  $$ update public.subscriptions set current_period_end = now() + interval '10 years' where provider_subscription_id = 'I-RLSTEST0001' $$,
+  '42501', null, 'users cannot extend their own subscription');
+select isnt_empty($$ select 1 from public.component_sources where component_id = 'cccccccc-0000-4000-8000-0000000000f2' $$,
+  'active subscriber can read premium source');
+select is(public.has_active_subscription('22222222-2222-4222-8222-222222222222'::uuid), false,
+  'has_active_subscription only answers for the caller');
+reset role;
+
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-4222-8222-222222222222","role":"authenticated"}', true);
+set local role authenticated;
+select is_empty($$ select 1 from public.subscriptions where provider_subscription_id = 'I-RLSTEST0001' $$,
+  'user B cannot see user A''s subscription');
+reset role;
+
+-- Cancelled and past the paid period: access ends.
+update public.subscriptions set status = 'cancelled', cancelled_at = now() - interval '40 days', current_period_end = now() - interval '1 day'
+  where provider_subscription_id = 'I-RLSTEST0001';
+select set_config('request.jwt.claims', '{"sub":"11111111-1111-4111-8111-111111111111","role":"authenticated"}', true);
+set local role authenticated;
+select is_empty($$ select 1 from public.component_sources where component_id = 'cccccccc-0000-4000-8000-0000000000f2' $$,
+  'lapsed cancelled subscription no longer unlocks premium source');
 reset role;
 
 -- -----------------------------------------------------------------------------

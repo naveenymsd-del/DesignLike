@@ -9,6 +9,13 @@ import { OrderStatusBadge, RefundBadge, RefundRequestBadge } from "@/features/da
 import { RefundRequestForm, type RefundableOrder } from "@/features/dashboard/components/refund-form";
 import { formatDate } from "@/lib/utils";
 import type { OrderStatus, PaymentProvider, RefundRequestStatus, RefundStatus } from "@/types/database";
+import { Badge } from "@/components/ui/badge";
+import { Notice } from "@/components/ui/notice";
+import { listMySubscriptions, type UserSubscription } from "@/features/subscriptions/service";
+import { isSubscriptionEntitling } from "@/features/subscriptions/logic";
+import { CancelSubscriptionForm } from "@/features/subscriptions/cancel-form";
+import { plans, PRO_NAME } from "@/config/plans";
+import { isSubscriptionConfigured } from "@/lib/env.server";
 
 export const metadata: Metadata = { title: "Billing" };
 
@@ -27,9 +34,41 @@ interface BillingOrder {
 
 const provider: Record<PaymentProvider, string> = { paypal: "PayPal", free: "No payment (free)", manual: "Manual" };
 
-export default async function BillingPage() {
+const returnNotices: Record<string, { tone: "success" | "info" | "warning" | "danger"; title: string; body: string }> = {
+  active: { tone: "success", title: `${PRO_NAME} is active`, body: "PayPal confirmed your subscription. Every premium resource is unlocked." },
+  pending: {
+    tone: "info",
+    title: "Waiting for PayPal to confirm",
+    body: "Your subscription is approved but PayPal hasn't confirmed the first payment yet. Access unlocks automatically when it does, usually within a few minutes. Don't subscribe again.",
+  },
+  "checkout-cancelled": { tone: "warning", title: "Subscription not started", body: "You left PayPal before approving. Nothing was charged." },
+  error: {
+    tone: "danger",
+    title: "We couldn't confirm that subscription",
+    body: "Nothing was unlocked. If PayPal shows a charge, contact support with your PayPal subscription ID and we'll sort it out.",
+  },
+};
+
+const subStatus: Record<UserSubscription["status"], [string, "success" | "warning" | "danger" | "neutral"]> = {
+  approval_pending: ["Waiting for approval", "neutral"],
+  active: ["Active", "success"],
+  suspended: ["Suspended: payment failed", "danger"],
+  cancelled: ["Cancelled", "warning"],
+  expired: ["Ended", "neutral"],
+};
+
+function longDate(iso: string | null): string | null {
+  return iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : null;
+}
+
+export default async function BillingPage({ searchParams }: PageProps<"/dashboard/billing">) {
   const user = await requireUser("/dashboard/billing");
   const db = await userDb();
+  const returned = (await searchParams).subscription;
+  const notice = typeof returned === "string" ? returnNotices[returned] : undefined;
+  const subscriptions = await listMySubscriptions(user.id);
+  const now = new Date();
+  const current = subscriptions.find((s) => isSubscriptionEntitling(s, now)) ?? subscriptions.find((s) => s.status === "suspended") ?? null;
 
   const [orders, refunds, requests] = await Promise.all([
     db
@@ -77,7 +116,87 @@ export default async function BillingPage() {
 
   return (
     <div className="flex flex-col gap-10">
-      <DashHeader title="Billing" intro="Payments, refunds and refund requests. All amounts are in US dollars, charged through PayPal." />
+      <DashHeader title="Billing" intro="Your subscription, payments, refunds and refund requests. All amounts are in US dollars, charged through PayPal." />
+
+      {notice && (
+        <div aria-live="polite">
+          <Notice tone={notice.tone} title={notice.title}>
+            {notice.body}
+          </Notice>
+        </div>
+      )}
+
+      <section aria-labelledby="subscription-heading">
+        <h2 id="subscription-heading" className="mb-4 font-display text-xl font-semibold">
+          Subscription
+        </h2>
+        {current ? (
+          <div className="flex flex-col gap-5 rounded-panel border border-rule bg-sheet p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="font-display text-lg font-semibold">
+                  {PRO_NAME}, {current.plan === "monthly" ? "monthly" : "yearly"}
+                </p>
+                <p className="text-sm text-graphite">
+                  {money(plans[current.plan].priceMinor)} per {current.plan === "monthly" ? "month" : "year"} (listed price)
+                </p>
+              </div>
+              <Badge tone={subStatus[current.status][1]}>{subStatus[current.status][0]}</Badge>
+            </div>
+            <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
+              {current.status === "active" && (
+                <>
+                  <dt className="text-graphite">Next renewal</dt>
+                  <dd>{longDate(current.current_period_end) ?? "PayPal hasn't reported it yet"}</dd>
+                </>
+              )}
+              {current.status === "cancelled" && (
+                <>
+                  <dt className="text-graphite">Access until</dt>
+                  <dd>{longDate(current.current_period_end)}, then it ends. No further charges.</dd>
+                </>
+              )}
+              {current.last_payment_at && (
+                <>
+                  <dt className="text-graphite">Last payment</dt>
+                  <dd>{longDate(current.last_payment_at)}</dd>
+                </>
+              )}
+              <dt className="text-graphite">Subscription ID</dt>
+              <dd className="break-all">{current.provider_subscription_id}</dd>
+            </dl>
+            {current.status === "active" && <CancelSubscriptionForm accessUntil={longDate(current.current_period_end)} />}
+            {current.status === "suspended" && (
+              <p className="text-sm text-ink-2">
+                PayPal couldn&apos;t take the last payment, so premium access is paused. Update your payment method in your PayPal account; access returns when PayPal reactivates the subscription.
+              </p>
+            )}
+            {current.status === "cancelled" && (
+              <p className="text-sm text-ink-2">
+                Want it back after it ends? You can start a new subscription from{" "}
+                <Link href="/pricing" className="text-cobalt underline-offset-4 hover:underline">
+                  pricing
+                </Link>
+                .
+              </p>
+            )}
+          </div>
+        ) : (
+          <EmptyState
+            title="No active subscription"
+            body={
+              isSubscriptionConfigured()
+                ? `${PRO_NAME} unlocks every premium resource for one monthly or yearly price.`
+                : "Subscriptions aren't available yet. Premium resources can be bought one at a time."
+            }
+            action={
+              <LinkButton href="/pricing" variant="outline" size="sm">
+                See pricing
+              </LinkButton>
+            }
+          />
+        )}
+      </section>
 
       <section aria-labelledby="payments-heading">
         <h2 id="payments-heading" className="mb-4 font-display text-xl font-semibold">

@@ -31,7 +31,8 @@ export async function submitReviewAction(_prev: ReviewState, formData: FormData)
   const resource = await getResource(parsed.data.slug);
   if (!resource) return { ok: false, message: "That resource isn't available." };
   const access = await getAccess(resource);
-  if (!access.entitled) return { ok: false, message: "Only people who own this resource can review it." };
+  // Subscription access doesn't count: reviews for premium pieces come from buyers (the reviews RLS policy agrees).
+  if (!access.entitled || access.reason === "subscription") return { ok: false, message: "Only people who bought this resource can review it." };
 
   const { data: row } = await supabase.from("resources").select("id").eq("slug", parsed.data.slug).maybeSingle();
   if (!row) return { ok: false, message: "That resource isn't available." };

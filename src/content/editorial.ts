@@ -364,6 +364,16 @@ export const faqs: FaqItem[] = [
   },
   {
     topic: "payments",
+    question: "Is there a subscription?",
+    answer: "DesignLike Pro is a monthly or yearly subscription, billed through PayPal, that unlocks every premium resource while it's active. The pricing page shows whether it's open to new subscribers. It renews automatically until you cancel. You can also buy single pieces once, with nothing recurring.",
+  },
+  {
+    topic: "payments",
+    question: "How do I cancel DesignLike Pro?",
+    answer: "Open Billing in your dashboard and choose Cancel renewal, or cancel the automatic payment in your PayPal account. You won't be charged again, and you keep access until the end of the period you've already paid for.",
+  },
+  {
+    topic: "payments",
     question: "Which currency are prices in?",
     answer: "All prices are in US dollars. If you pay in another currency, PayPal or your bank handles the conversion and may charge a fee.",
   },

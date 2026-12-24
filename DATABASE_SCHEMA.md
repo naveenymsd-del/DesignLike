@@ -26,6 +26,8 @@ Row types for app code: `src/types/database.ts`. Security checks: `supabase/test
 | `20261223000008_content_admin.sql` | `announcements`, `blog_posts`, `site_settings` (seeded), `newsletter_subscribers` |
 | `20261223000009_rls_policies.sql` | Entitlement helpers, `public_profiles` view, RLS enable + all policies, privilege revokes, RLS safety net |
 | `20261223000010_storage.sql` | Storage buckets + `storage.objects` policies |
+| `20261223000011_font_icon_animation_types.sql` | Adds the font, icon-set and animation resource types |
+| `20261224000012_subscriptions.sql` | `subscriptions` (DesignLike Pro), `has_active_subscription()`, `has_entitlement()` extended to active subscribers |
 
 ## ERD overview
 
@@ -57,6 +59,7 @@ erDiagram
   orders ||--o{ refund_requests : ""
   coupons ||--o{ coupon_redemptions : ""
   order_items ||--o| creator_earnings : "order_item_id"
+  profiles ||--o{ subscriptions : "user_id"
   profiles ||--o{ creator_earnings : "creator_id"
   profiles ||--o| payout_settings : "creator_id"
   profiles ||--o{ payout_requests : "creator_id"
@@ -123,6 +126,7 @@ Constraints worth knowing: `free ⇒ price_minor = 0`, `premium ⇒ price_minor 
 | `refund_requests` | Customer requests; at most one `pending` per order. | `reason` (10–2000 chars), `status` (`pending`/`approved`/`rejected`/`refunded`), `admin_notes`, `reviewed_by` |
 | `refunds` | Provider refunds. | `provider_refund_id` (unique), `amount_minor`, `status` (`pending`/`completed`/`failed`/`cancelled`), `reason`, `requested_by`, `processed_by`, `refund_request_id` |
 | `coupon_redemptions` | One per order (`order_id` unique). | `coupon_id`, `user_id`, `discount_minor` |
+| `subscriptions` | DesignLike Pro (PayPal Subscriptions v1). Written only by the service role after a server-side GET from PayPal. History is kept (one row per PayPal subscription). | `provider_subscription_id` (unique, upsert target), `provider_plan_id`, `plan` (`monthly`/`yearly`), `status` (`approval_pending`/`active`/`suspended`/`cancelled`/`expired`), `current_period_end`, `cancel_at_period_end`, `cancelled_at`, `last_payment_at`, `last_synced_at` |
 
 ### Creators
 
@@ -158,7 +162,8 @@ Available balance = Σ net of `available` + `paid` earnings − Σ payout reques
 | Function | Who can execute | What it does |
 | --- | --- | --- |
 | `is_admin()`, `is_creator()` | everyone | Caller's active role (admins pass `is_creator`). SECURITY DEFINER. |
-| `has_entitlement(resource_id)` | everyone | Free + published, owner, admin or active purchase. |
+| `has_entitlement(resource_id)` | everyone | Free + published, owner, admin, active purchase, or (published premium) active subscription. |
+| `has_active_subscription(p_user_id)` | authenticated (self only; admins any), service_role | `active` until `current_period_end` + 7 days, `cancelled` until `current_period_end`. Mirrors `isSubscriptionEntitling()` in `src/features/subscriptions/logic.ts`. |
 | `can_view_resource(id)`, `can_edit_resource(id)` | everyone | Used by policies. |
 | `increment_download_count(p_resource_id)` | service_role | `download_count + 1` |
 | `increment_view_count(p_resource_id)` | service_role | `view_count + 1` |
@@ -194,7 +199,7 @@ Available balance = Σ net of `available` + `paid` earnings − Σ payout reques
 | resource_tags, components | select if resource visible | same | write if `can_edit_resource` | all |
 | resource_files | select `public` rows of published | + `entitled` rows when entitled | + own resources; write when editable | all |
 | prompts | select published (resource published) | same | select/write own when editable | all |
-| prompt_contents, component_sources | select when entitled (free & published) | select when entitled (free, purchased) | + own; write when editable | all |
+| prompt_contents, component_sources | select when entitled (free & published) | select when entitled (free, purchased, active subscription) | + own; write when editable | all |
 | prompt_templates | select active | select active | – | all |
 | inspiration_items, blog_posts | select published | select published | – | all |
 | announcements | select active in window | same | – | all |
@@ -202,7 +207,7 @@ Available balance = Σ net of `available` + `paid` earnings − Σ payout reques
 | collections | select public | select public + own; insert/update/delete own | – | – |
 | collection_items | select of public collections | + own collections; write only into own collections | – | – |
 | downloads | – | select own | – | select |
-| orders, purchases, refunds, coupon_redemptions | – (no privilege) | select own | – | select |
+| orders, purchases, refunds, coupon_redemptions, subscriptions | – (no privilege) | select own | – | select |
 | order_items | – | select own (via order) | select own sales lines (`creator_id`) | select |
 | payment_events | – | – | – | select |
 | coupons | – | – | – | all |

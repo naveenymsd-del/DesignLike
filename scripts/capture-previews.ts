@@ -54,6 +54,8 @@ const FRAME: Record<string, { width: number; height: number; scale: number }> = 
   "three-d": { width: 1000, height: 750, scale: 1.6 },
 };
 const frameFor = (group: string) => FRAME[group] ?? { ...COVER, scale: 1 };
+/** Extra wait before stills so intro animations (split-flap, typing) have finished. */
+const INTRO_MS: Record<string, number> = { hero: 4500, section: 3000, dashboard: 3000 };
 const SETTLE_MS = 2200;
 const GIF_MAX = 8 * 1024 * 1024;
 
@@ -222,7 +224,7 @@ async function captureStills(browser: Browser, m: Member): Promise<boolean> {
   const want = ["cover.png", "g1.png", "g2.png", "g3.png"].map((f) => path.join(dir, f));
   // The cache is valid only for the framing it was captured with.
   const stamp = path.join(dir, "frame.json");
-  const frameId = JSON.stringify({ v: 2, ...frameFor(m.group) });
+  const frameId = JSON.stringify({ v: 2, ...frameFor(m.group), intro: INTRO_MS[m.group] ?? 0 });
   if (!FORCE && want.every(existsSync) && existsSync(stamp) && readFileSync(stamp, "utf8") === frameId) return true;
   mkdirSync(dir, { recursive: true });
   const ok = await retry(`stills ${m.key}`, async () => {
@@ -230,6 +232,7 @@ async function captureStills(browser: Browser, m: Member): Promise<boolean> {
     const ctx = await browser.newContext({ viewport: { width: fr.width, height: fr.height }, deviceScaleFactor: fr.scale });
     try {
       const page = await open(ctx, m.file);
+      await sleep(INTRO_MS[m.group] ?? 0);
       // Cover: pointer resting at the centre, so hover states show.
       await glide(page, fr.width, fr.height, 1200);
       await sleep(700);
@@ -318,13 +321,19 @@ function contactSheetHtml(title: string, sub: string, tiles: { img: string; name
   const cols = n <= 4 ? 2 : n <= 9 ? 3 : 4;
   const shown = tiles.slice(0, cols === 4 ? 12 : cols * cols);
   const rows = Math.ceil(shown.length / cols);
+  // Tiles keep the captures' 4:3 ratio, so nothing is cropped; the grid is centred.
+  const gap = 18;
+  const availW = COVER.width - 128;
+  const availH = COVER.height - 56 - 52 - 28 - 70;
+  const tileH = Math.floor(Math.min((availH - gap * (rows - 1)) / rows, (((availW - gap * (cols - 1)) / cols) * 3) / 4));
+  const tileW = Math.floor((tileH * 4) / 3);
   return `<!doctype html><html><head><meta charset="utf-8"><style>
   html,body{margin:0;width:1600px;height:1200px;overflow:hidden}
   body{background:#ece7dd;color:#16140f;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;padding:56px 64px 52px;box-sizing:border-box;gap:28px}
-  header{display:flex;align-items:baseline;justify-content:space-between}
+  header{display:flex;align-items:baseline;justify-content:space-between;height:70px}
   h1{margin:0;font-size:58px;letter-spacing:-0.025em;font-weight:700}
   p{margin:0;font-size:22px;color:#5d574c}
-  .grid{flex:1;display:grid;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr);gap:18px;min-height:0}
+  .grid{flex:1;display:grid;grid-template-columns:repeat(${cols},${tileW}px);grid-auto-rows:${tileH}px;gap:${gap}px;justify-content:center;align-content:center;min-height:0}
   figure{margin:0;position:relative;border-radius:16px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.06),0 10px 24px -12px rgba(30,20,0,.35);background:#ddd}
   img{width:100%;height:100%;object-fit:cover;display:block}
   figcaption{position:absolute;left:12px;bottom:12px;background:rgba(15,13,10,.78);color:#fff;font-size:15px;padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px)}

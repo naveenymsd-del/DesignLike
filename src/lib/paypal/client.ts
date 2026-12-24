@@ -26,7 +26,8 @@ async function accessToken(): Promise<string> {
   return token.value;
 }
 
-async function call<T>(path: string, init: { method: "GET" | "POST"; body?: unknown; requestId?: string }): Promise<{ status: number; json: T }> {
+/** Authenticated PayPal REST call. Shared by orders (here) and subscriptions (./subscriptions.ts). */
+export async function call<T>(path: string, init: { method: "GET" | "POST"; body?: unknown; requestId?: string }): Promise<{ status: number; json: T }> {
   const res = await fetch(`${serverEnv.paypalApiBaseUrl}${path}`, {
     method: init.method,
     headers: {

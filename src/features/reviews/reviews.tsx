@@ -74,9 +74,9 @@ export async function Reviews({ slug, access }: { slug: string; access: Access }
           </Link>{" "}
           to write a review.
         </p>
-      ) : access.entitled && !mine ? (
+      ) : access.entitled && access.reason !== "subscription" && !mine ? (
         <ReviewForm slug={slug} />
-      ) : !access.entitled ? (
+      ) : !access.entitled || access.reason === "subscription" ? (
         <p className="text-sm text-graphite">Reviews for premium resources come from people who bought them.</p>
       ) : (
         <p className="text-sm text-graphite">Thanks for reviewing this resource.</p>

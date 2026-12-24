@@ -3,6 +3,8 @@ import { paypal } from "@/lib/paypal/client";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { applyRefund, audit, fulfil, verifyCapture, type OrderRowLite } from "@/features/checkout/service";
 import { decimalStringToMinor } from "@/lib/payments/money";
+import { syncFromPayPal } from "@/features/subscriptions/service";
+import { statusAnnouncedBy, subscriptionIdFromEvent } from "@/features/subscriptions/logic";
 
 interface WebhookEvent {
   id: string;
@@ -16,6 +18,10 @@ interface WebhookEvent {
     seller_receivable_breakdown?: { paypal_fee?: { value: string } };
     links?: { href: string; rel: string }[];
     supplementary_data?: { related_ids?: { order_id?: string } };
+    /** Subscription events: the PayPal plan. */
+    plan_id?: string;
+    /** PAYMENT.SALE.*: the subscription a recurring payment belongs to. */
+    billing_agreement_id?: string;
   };
 }
 
@@ -47,7 +53,13 @@ export async function POST(request: NextRequest) {
       resource_type: event.resource_type ?? null,
       resource_id: event.resource?.id ?? null,
       // Keep only what reconciliation needs; never store payer details.
-      payload: { status: event.resource?.status, amount: event.resource?.amount, custom_id: event.resource?.custom_id },
+      payload: {
+        status: event.resource?.status,
+        amount: event.resource?.amount,
+        custom_id: event.resource?.custom_id,
+        plan_id: event.resource?.plan_id,
+        billing_agreement_id: event.resource?.billing_agreement_id,
+      },
       status: "received",
     })
     .select("id")
@@ -128,6 +140,29 @@ export async function POST(request: NextRequest) {
           processedBy: null,
         });
         await mark("processed");
+        break;
+      }
+      case "BILLING.SUBSCRIPTION.ACTIVATED":
+      case "BILLING.SUBSCRIPTION.UPDATED":
+      case "BILLING.SUBSCRIPTION.CANCELLED":
+      case "BILLING.SUBSCRIPTION.SUSPENDED":
+      case "BILLING.SUBSCRIPTION.EXPIRED":
+      case "BILLING.SUBSCRIPTION.PAYMENT.FAILED":
+      case "PAYMENT.SALE.COMPLETED": {
+        // Never trust the event body for state: re-read the subscription from
+        // PayPal (this also makes out-of-order deliveries harmless).
+        const subscriptionId = subscriptionIdFromEvent(event);
+        if (!subscriptionId) {
+          await mark("ignored", "not a subscription event");
+          break;
+        }
+        const result = await syncFromPayPal(subscriptionId, undefined, db);
+        if (!result.ok) {
+          await mark("ignored", result.reason);
+          break;
+        }
+        const announced = statusAnnouncedBy(event.event_type);
+        await mark("processed", announced && announced !== result.status ? `event said ${announced}; PayPal now reports ${result.status}` : undefined);
         break;
       }
       default:

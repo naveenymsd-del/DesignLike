@@ -2,6 +2,10 @@
  * Policy pages. These are working drafts written for DesignLike's actual
  * behaviour (PayPal checkout in USD, moderated creator marketplace, private
  * downloads). Have them reviewed by a qualified lawyer before public launch.
+ *
+ * The DesignLike Pro subscription sections (terms, licence, refunds) are a
+ * DRAFT written with placeholder prices: the owner must review them, and
+ * confirm prices in src/config/plans.ts, before subscriptions go live.
  */
 export interface LegalDoc {
   slug: string;
@@ -11,7 +15,7 @@ export interface LegalDoc {
   body: string[];
 }
 
-const updated = "2026-12-23";
+const updated = "2026-12-24";
 
 export const legalDocs: LegalDoc[] = [
   {
@@ -28,6 +32,12 @@ export const legalDocs: LegalDoc[] = [
       "Each resource carries a licence shown on its page. Free resources use the DesignLike free licence and premium resources use the standard licence; the licence policy explains both. Buying a resource gives you a licence to use it, not ownership of the underlying work.",
       "## Purchases and prices",
       "Prices are shown in US dollars and checkout is processed by PayPal. Access unlocks once PayPal confirms the payment to us. We don't store your card details. Your bank or PayPal may charge currency conversion or international fees outside our control. Domestic payments in Indian rupees are not offered at this time.",
+      "## Subscriptions (DesignLike Pro): draft, owner to review",
+      "DesignLike Pro is an optional subscription billed monthly or yearly in US dollars through PayPal, at the price shown on the pricing page when you subscribe. While your subscription is active you can download and copy every premium resource in the library, including premium resources added during your subscription.",
+      "Renewal: your subscription renews automatically at the end of each billing period, and PayPal charges the then-current price for your plan, until you cancel. If we change the price of a plan we'll tell you by email at least 30 days before it applies to your next renewal, and you can cancel before then.",
+      "Cancelling: cancel any time from Billing in your dashboard, or from the automatic payments section of your PayPal account. Cancelling stops future charges straight away. You keep Pro access until the end of the period you've already paid for, and then it ends. We don't charge cancellation fees.",
+      "Failed payments: if PayPal can't take a renewal payment it will retry. If the payment still fails, PayPal suspends the subscription and premium access pauses until it's reactivated or you subscribe again.",
+      "Access only comes from payments PayPal confirms to us. Resources you bought individually stay yours whether or not you subscribe.",
       "## Creators",
       "If you sell on DesignLike you must own, or have the right to license, everything you submit. Submissions are reviewed before publication and we may decline or remove any resource. The creator guidelines and the creator agreement you accept when approved form part of these terms.",
       "## Acceptable use",
@@ -78,6 +88,8 @@ export const legalDocs: LegalDoc[] = [
       "Prompts are licensed the same way as other resources. Output you generate from a prompt belongs to you, subject to the terms of the AI tool you used. Don't republish the prompt text itself.",
       "## Fonts and third-party code",
       "Where a resource depends on open-source packages or fonts, those keep their own licences, listed on the resource page.",
+      "## DesignLike Pro (subscription): draft, owner to review",
+      "Premium resources you download or copy while your subscription is active are licensed under the standard licence terms, except that you may use them in any number of end products while you're subscribed. End products you complete while subscribed stay licensed after your subscription ends. After it ends you may not use Pro resources in new end products unless you subscribe again or buy them individually. The no-resale and no-redistribution rules apply in full.",
       "## If a licence ends",
       "If a purchase is refunded or reversed, the licence for that purchase ends and you should stop using the resource in new work.",
     ],
@@ -96,6 +108,10 @@ export const legalDocs: LegalDoc[] = [
       "Open a refund request from Billing in your dashboard, or contact support with your order reference. Refunds go back through PayPal to your original payment method. PayPal decides how long the money takes to arrive.",
       "## After a refund",
       "Access to the resource is removed and the licence for that purchase ends.",
+      "## Subscriptions (DesignLike Pro): draft, owner to review",
+      "You can cancel any time and keep access until the end of the period you've paid for, so we don't refund the unused part of a monthly or yearly period after you cancel.",
+      "We'll refund a subscription payment if you were charged after you cancelled, charged twice for the same period, or charged without your authorisation, or if premium access didn't work and we couldn't fix it. If you ask within 14 days of your first yearly payment and haven't downloaded or copied any premium resource, we'll refund it in full. Ask from Billing or through support with your PayPal subscription ID.",
+      "A refunded subscription payment ends Pro access for that period. Where the law where you live gives you further rights to cancel or get money back, those rights apply.",
     ],
   },
   {

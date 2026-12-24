@@ -1,6 +1,6 @@
 /**
  * Hand-written row types for the DesignLike Postgres schema
- * (supabase/migrations/20261223000001…10). They mirror the SQL exactly:
+ * (supabase/migrations/20261223000001…20261224000012). They mirror the SQL exactly:
  * `timestamptz` → ISO string, `jsonb` → Json, `text[]` → string[],
  * nullable columns → `| null`.
  *
@@ -408,6 +408,27 @@ export interface PurchaseRow {
   updated_at: Timestamp;
 }
 
+/** DesignLike Pro (20261224000012_subscriptions.sql). Service-role writes only. */
+export type SubscriptionPlan = "monthly" | "yearly";
+export type DbSubscriptionStatus = "approval_pending" | "active" | "suspended" | "cancelled" | "expired";
+
+export interface SubscriptionRow {
+  id: Uuid;
+  user_id: Uuid;
+  provider: "paypal";
+  provider_subscription_id: string;
+  provider_plan_id: string | null;
+  plan: SubscriptionPlan;
+  status: DbSubscriptionStatus;
+  current_period_end: Timestamp | null;
+  cancel_at_period_end: boolean;
+  cancelled_at: Timestamp | null;
+  last_payment_at: Timestamp | null;
+  last_synced_at: Timestamp | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+}
+
 export interface PaymentEventRow {
   id: Uuid;
   provider: "paypal";
@@ -671,5 +692,8 @@ export interface DatabaseFunctions {
   };
   is_admin: { args: Record<string, never>; returns: boolean };
   is_creator: { args: Record<string, never>; returns: boolean };
+  /** Free + published, owner, admin, active purchase, or active Pro subscription (published premium). */
   has_entitlement: { args: { p_resource_id: Uuid }; returns: boolean };
+  /** authenticated (self only; admins any user) and service_role */
+  has_active_subscription: { args: { p_user_id: Uuid }; returns: boolean };
 }

@@ -12,6 +12,7 @@ import { posterSpecFor } from "@/library/poster-palette";
 import { TierChip } from "@/components/ui/badge";
 import { getRelated, getResource } from "@/features/catalog/queries";
 import { getAccess as getAccessUncached, type Access } from "@/features/entitlements/check";
+import { isSubscriptionConfigured } from "@/lib/env.server";
 import { ResourcePreview, defaultValues } from "@/components/resource/resource-preview";
 import { ResourceGrid } from "@/components/resource/resource-card";
 import { Playground } from "@/features/playground/playground";
@@ -498,7 +499,7 @@ async function PurchasePanel({ resource }: { resource: Resource }) {
 
       {owned && (
         <p className="flex items-center gap-2 rounded-full bg-success-wash px-3 py-1.5 text-sm font-medium text-success">
-          <IconShieldCheck aria-hidden className="size-4" /> {access.reason === "purchased" ? "You own this resource" : "Full access"}
+          <IconShieldCheck aria-hidden className="size-4" /> {access.reason === "purchased" ? "You own this resource" : access.reason === "subscription" ? "Included with DesignLike Pro" : "Full access"}
         </p>
       )}
 
@@ -529,6 +530,15 @@ async function PurchasePanel({ resource }: { resource: Resource }) {
           <p className="text-xs leading-relaxed text-graphite">
             Checkout runs on PayPal in USD. Your download unlocks as soon as PayPal confirms the payment.
           </p>
+          {isSubscriptionConfigured() && (
+            <p className="text-sm text-ink-2">
+              Or unlock every premium piece with{" "}
+              <Link href="/pricing" className="font-medium text-cobalt underline-offset-4 hover:underline">
+                DesignLike Pro
+              </Link>
+              .
+            </p>
+          )}
         </div>
       )}
 
