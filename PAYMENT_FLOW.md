@@ -60,7 +60,8 @@ Admins issue refunds from the admin orders area. This calls `refundCapture()` wi
 
 ## India and currency
 
-- Indian PayPal accounts **cannot receive domestic payments**; they can receive international payments in supported currencies. DesignLike therefore sells in **USD only**, `site_settings.checkout.inr_enabled = false`, and no INR price is shown or converted.
+- Indian PayPal accounts **cannot receive domestic payments**; they can receive international payments in supported currencies. One-time purchases therefore sell in **USD only** through PayPal (`site_settings.checkout.inr_enabled = false`).
+- **DesignLike Pro** can also be paid in **INR through Razorpay** (UPI AutoPay including PhonePe, Google Pay and Paytm, cards, netbanking). The INR prices are set separately by the owner in `src/config/plans.ts` (`inrPriceMinor`); nothing is converted from USD. See "DesignLike Pro through Razorpay" below.
 - Payment fees, currency conversion and any taxes PayPal applies are disclosed on the checkout page. No FX rate is hard-coded anywhere.
 - To add an India-domestic gateway later, implement `PaymentProvider`, add its routes, and enable INR prices per resource. Fulfilment and entitlements don't change.
 - Automated PayPal Payouts to creators are **not** used. Enable them only after confirming account eligibility for the Payouts API in each country.
@@ -136,9 +137,84 @@ From Billing, **Cancel renewal** (two-step confirm) calls `POST /v1/billing/subs
 ### Owner setup (sandbox first)
 
 1. Confirm prices in `src/config/plans.ts`. The current values are placeholders.
-2. With sandbox credentials in `.env.local`, run `npm run paypal:create-plans` (try `-- --dry-run` first). Copy the printed `PAYPAL_PLAN_ID_MONTHLY` and `PAYPAL_PLAN_ID_YEARLY` into `.env.local`.
+2. With the PayPal credentials set in Vercel, open **Admin → Settings → Payment plans** and click **Create PayPal plans** (idempotent: existing matching plans are listed, not duplicated). Or, with sandbox credentials in `.env.local`, run `npm run paypal:create-plans` (try `-- --dry-run` first). Copy the printed `PAYPAL_PLAN_ID_MONTHLY` and `PAYPAL_PLAN_ID_YEARLY` into `.env.local`.
 3. Apply the migration `20261224000012_subscriptions.sql` (`npx supabase db push`, or paste it into the SQL editor).
 4. In the PayPal app's webhook, also subscribe to: `BILLING.SUBSCRIPTION.ACTIVATED`, `BILLING.SUBSCRIPTION.UPDATED`, `BILLING.SUBSCRIPTION.CANCELLED`, `BILLING.SUBSCRIPTION.SUSPENDED`, `BILLING.SUBSCRIPTION.EXPIRED`, `BILLING.SUBSCRIPTION.PAYMENT.FAILED`, `PAYMENT.SALE.COMPLETED`.
 5. Set `NEXT_PUBLIC_SITE_URL` to the public URL (PayPal's return URL is built from it), then restart the server, or rebuild because `/pricing` is prerendered.
 6. Test in sandbox: subscribe with a sandbox personal account. Billing should show Active with a renewal date, and a premium download should work without a purchase. Cancel: status Cancelled, access until the period end, no further sandbox charges. Resend a webhook: one `payment_events` row and no duplicate notification. Test a subscription for another plan id: it's ignored.
 7. Review the draft subscription terms in `src/content/legal.ts` (terms, licence, refunds). Then repeat steps 2 and 4 with **live** credentials (`npm run paypal:create-plans -- --live`).
+
+## DesignLike Pro through Razorpay (India, INR)
+
+PayPal stays the international option in USD. Razorpay is the Indian option in INR: UPI AutoPay (PhonePe, Google Pay, Paytm or any UPI app), cards and netbanking. Money settles from Razorpay straight to the owner's bank account; DesignLike never holds funds. Both providers write to the same `subscriptions` table with the same statuses, so entitlement (`isSubscriptionEntitling()` / `has_active_subscription()`) treats them identically.
+
+### Components
+
+| Piece | File |
+|---|---|
+| INR prices (**placeholders: ₹499/month, ₹3,999/year, owner-editable, never converted**), provider helpers, default-provider rule | `src/config/plans.ts` |
+| Pure rules: Razorpay status mapping, row derivation, webhook routing | `src/features/subscriptions/razorpay-logic.ts` |
+| HMAC-SHA256 checks (checkout + webhook), constant-time | `src/lib/razorpay/signature.ts` |
+| REST client (create, fetch, cancel at cycle end), basic auth, no SDK | `src/lib/razorpay/api.ts`, server-only wrapper `src/lib/razorpay/client.ts` |
+| Start (server action), sync, cancel | `src/features/subscriptions/actions.ts`, `service.ts` (`startRazorpaySubscription`, `syncFromRazorpay`) |
+| Checkout success verification | `POST /api/subscriptions/razorpay/verify` |
+| Webhook | `POST /api/razorpay/webhook` |
+| Pricing card: currency/provider choice, Checkout.js | `src/features/subscriptions/pro-plan-card.tsx` |
+| Plan creation (idempotent) | `src/lib/payments/plan-setup.ts`, used by `scripts/razorpay-create-plans.ts` and Admin → Settings → Payment plans |
+| Migration allowing `provider = 'razorpay'` | `supabase/migrations/20261224000014_razorpay.sql` |
+
+### Configuration ("off" unless complete)
+
+`isRazorpaySubscriptionConfigured()` is true only when `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `RAZORPAY_PLAN_ID_MONTHLY`, `RAZORPAY_PLAN_ID_YEARLY` and `NEXT_PUBLIC_RAZORPAY_KEY_ID` (equal to `RAZORPAY_KEY_ID`) are set, plus the Supabase service role. Otherwise the INR option says "UPI payments aren't open yet" and has no button. PayPal is independent (`isPayPalSubscriptionConfigured()`); `isSubscriptionConfigured()` means "either".
+
+### Sequence
+
+1. `/pricing` shows the Pro card with two labelled choices: **USD, PayPal** and **INR, UPI and cards**. It starts on INR when Vercel's `x-vercel-ip-country` header is `IN`, otherwise on USD (falling back to whichever provider is configured). The header is read inside `<Suspense>`. The visitor can switch; prices and the currency label change with the choice, so nothing changes silently.
+2. Choosing INR preloads Checkout.js from `https://checkout.razorpay.com/v1/checkout.js` (only this card loads it).
+3. **Subscribe** calls `startRazorpaySubscriptionAction(plan)`: validates the plan, requires sign-in, rate-limits, refuses if already subscribed, then `POST /v1/subscriptions` with the plan id from env, `total_count` (120 monthly / 10 yearly, i.e. renews until cancelled), `customer_notify: 1` and **`notes.user_id` set on the server**. The row is stored as `approval_pending`.
+4. The browser opens Checkout with `key` + `subscription_id`. The buyer approves a UPI AutoPay mandate (or a card / netbanking mandate) and pays the first charge.
+5. Checkout's handler posts `razorpay_payment_id`, `razorpay_subscription_id`, `razorpay_signature` to `/api/subscriptions/razorpay/verify`. The route re-authenticates the user, checks the **HMAC-SHA256 of `payment_id|subscription_id` with the key secret (constant-time)**, then **fetches the subscription from Razorpay** and records it only if `notes.user_id` is this user and `plan_id` is one of ours. It answers `active` or `pending` and the card sends the user to Billing.
+6. The webhook does the same independently, so access arrives even if the tab closes.
+
+### Status mapping (Razorpay → ours)
+
+| Razorpay | Ours | Access |
+|---|---|---|
+| `created`, `authenticated` | `approval_pending` | none |
+| `active` | `active` | until `current_end` + 7 days |
+| `pending` (renewal failed, Razorpay retrying) | `active` | same grace as PayPal retries |
+| `halted` (retries exhausted), `paused` | `suspended` | none |
+| `cancelled`, `completed` | `cancelled` | until `current_end` |
+| `expired` | `expired` | none |
+
+`current_period_end` = `current_end`; `last_payment_at` = `current_start` once `paid_count > 0` (Razorpay charges at the start of each cycle).
+
+### Webhook
+
+`POST /api/razorpay/webhook` verifies `X-Razorpay-Signature` (HMAC-SHA256 of the **raw body** with `RAZORPAY_WEBHOOK_SECRET`, constant-time), deduplicates on `payment_events (provider='razorpay', provider_event_id = X-Razorpay-Event-Id)` (falls back to a SHA-256 of the body), then re-reads the subscription and upserts. Handled events: `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.paused`, `subscription.resumed`, `subscription.updated`. Anything else is stored as `ignored`. Razorpay failures return 500 so Razorpay retries.
+
+### Cancel
+
+Billing → **Cancel renewal** calls `POST /v1/subscriptions/{id}/cancel` with `cancel_at_cycle_end: 1` on the server. Razorpay keeps the subscription active until the cycle ends and charges nothing more. We set `cancel_at_period_end = true`, and the sync stores the row as `cancelled` with access to `current_period_end`. Revoking the mandate in the UPI app ends in the same place through the `subscription.cancelled` / `halted` webhook.
+
+### CSP
+
+`next.config.ts` adds only Razorpay's checkout origins: `script-src https://checkout.razorpay.com https://cdn.razorpay.com`, `frame-src https://api.razorpay.com https://checkout.razorpay.com`, `connect-src https://api.razorpay.com https://lumberjack.razorpay.com https://checkout.razorpay.com`, `img-src https://cdn.razorpay.com`, and `payment=` for `https://api.razorpay.com`. Razorpay publishes no official CSP list; if the browser console shows a blocked Razorpay origin in Test Mode, add that exact origin.
+
+### Not implemented yet
+
+- Refunds of Razorpay subscription payments are done by hand in the Razorpay dashboard. Refunding doesn't cancel the subscription; cancel it too if access should end.
+- Subscription payments don't appear in the Billing "Payment history" table (that lists one-time orders).
+- One-time purchases in INR (Razorpay Orders) are not built.
+
+### Owner setup (Test Mode first)
+
+1. Sign up at [razorpay.com](https://razorpay.com) and complete KYC (PAN, bank account, business details). Settlements go to that bank account.
+2. In the dashboard, make sure **Subscriptions** is enabled and ask Razorpay support to enable **UPI AutoPay** (recurring UPI) on the account if it isn't already.
+3. Switch the dashboard to **Test Mode**. Account & Settings → API Keys → generate a key. Note the key id (`rzp_test_…`) and secret.
+4. Settings → Webhooks → **Add new webhook**: URL `https://designlike.vercel.app/api/razorpay/webhook`, a long random secret you make up, and these active events: `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.paused`, `subscription.resumed`, `subscription.updated`.
+5. In Vercel → Project → Settings → Environment Variables add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (the webhook secret from step 4) and `NEXT_PUBLIC_RAZORPAY_KEY_ID` (same value as `RAZORPAY_KEY_ID`). Redeploy.
+6. Apply the migration `20261224000014_razorpay.sql` (`npx supabase db push`, or paste it into the Supabase SQL editor).
+7. Confirm the INR prices in `src/config/plans.ts` (`inrPriceMinor`, in paise). Then open **Admin → Settings → Payment plans** and click **Create Razorpay plans** (or run `npm run razorpay:create-plans -- --dry-run`, then without `--dry-run`). Copy the two shown values into `RAZORPAY_PLAN_ID_MONTHLY` and `RAZORPAY_PLAN_ID_YEARLY` in Vercel and redeploy. Running it again lists the same plans instead of duplicating them.
+8. Test on `/pricing` → INR: subscribe, pay with the test UPI id `success@razorpay` (or `failure@razorpay` to see a failure). Billing should show Active, INR through Razorpay, with a renewal date, and premium downloads should work. Cancel renewal: status Cancelled with access until the period end. In the webhook's dashboard page, resend an event: `payment_events` keeps one row.
+9. Review the draft terms in `src/content/legal.ts`. Then switch the dashboard to **Live Mode**, generate live keys (`rzp_live_…`), create a live webhook with the same URL and events, replace the four key/secret env vars in Vercel, redeploy, and click **Create Razorpay plans** again (live plans are separate). Put the new live plan ids in Vercel and redeploy.

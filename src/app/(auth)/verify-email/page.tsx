@@ -15,10 +15,10 @@ export default function VerifyEmailPage({ searchParams }: PageProps<"/verify-ema
       </Suspense>
       <p className="text-sm text-graphite">
         Didn&apos;t get it? Check spam, or{" "}
-        <Link href="/sign-up" className="text-cobalt underline">
-          sign up again
+        <Link href="/sign-in" className="text-cobalt underline">
+          sign in with an email code
         </Link>{" "}
-        with the correct address.
+        instead. It confirms the address too.
       </p>
     </div>
   );

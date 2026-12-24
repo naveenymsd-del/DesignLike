@@ -8,8 +8,8 @@ import { cancelSubscriptionAction, type SubscriptionActionState } from "./action
 
 const initial: SubscriptionActionState = { ok: false };
 
-/** Two-step cancel: reveal the confirmation, then cancel renewal at PayPal on the server. */
-export function CancelSubscriptionForm({ accessUntil }: { accessUntil: string | null }) {
+/** Two-step cancel: reveal the confirmation, then cancel renewal at PayPal or Razorpay on the server. */
+export function CancelSubscriptionForm({ accessUntil, provider }: { accessUntil: string | null; provider: "paypal" | "razorpay" }) {
   const [open, setOpen] = useState(false);
   const [state, formAction, pending] = useActionState(cancelSubscriptionAction, initial);
 
@@ -34,7 +34,7 @@ export function CancelSubscriptionForm({ accessUntil }: { accessUntil: string | 
   return (
     <form action={formAction} className="flex max-w-xl flex-col gap-4 rounded-panel border border-rule bg-sheet p-5">
       <p className="text-sm text-ink-2">
-        PayPal stops charging you straight away. {accessUntil ? `You keep Pro access until ${accessUntil}.` : "You keep access until the end of the period you've paid for."} Payments already made
+        {provider === "razorpay" ? "Razorpay won't charge your UPI AutoPay mandate or card again." : "PayPal stops charging you straight away."} {accessUntil ? `You keep Pro access until ${accessUntil}.` : "You keep access until the end of the period you've paid for."} Payments already made
         aren&apos;t refunded for the unused part of a period.
       </p>
       <input type="hidden" name="confirm" value="yes" />

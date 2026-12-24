@@ -42,7 +42,7 @@ export function SetupRequired({ feature, vars }: { feature: string; vars: string
       <p>
         Add {vars.map((v, i) => (
           <span key={v}>
-            <code className="font-mono text-[0.85em]">{v}</code>
+            <code className="font-mono text-[0.85em] [overflow-wrap:anywhere]">{v}</code>
             {i < vars.length - 1 ? ", " : ""}
           </span>
         ))}{" "}

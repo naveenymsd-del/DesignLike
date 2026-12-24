@@ -22,9 +22,12 @@ export const metadata: Metadata = {
   title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
   description: site.description,
   applicationName: site.name,
-  openGraph: { type: "website", siteName: site.name, title: `${site.name} — ${site.tagline}`, description: site.description, url: site.url },
-  twitter: { card: "summary_large_image", title: `${site.name} — ${site.tagline}`, description: site.description },
-  alternates: { canonical: "/" },
+  // Site-wide share fields only. Title/description are left to each page (crawlers fall back to
+  // <title> and the meta description), so a page's share card never shows the home page's text.
+  openGraph: { type: "website", siteName: site.name },
+  twitter: { card: "summary_large_image" },
+  // No root canonical: pages set their own. A root `canonical: "/"` would be inherited by
+  // every page that doesn't, marking it a duplicate of the home page.
 };
 
 export const viewport: Viewport = {

@@ -106,7 +106,7 @@ function mountSunbeamDust(canvas: HTMLCanvasElement, o: SunbeamOptions): () => v
   function painting() {
     bg.width = Math.max(1, Math.round(w));
     bg.height = Math.max(1, Math.round(h));
-    const g = bg.getContext("2d");
+    const g = bg.getContext("2d", { willReadFrequently: true });
     if (!g) return;
     const wall = g.createLinearGradient(0, 0, 0, h);
     wall.addColorStop(0, "#2c1e15");

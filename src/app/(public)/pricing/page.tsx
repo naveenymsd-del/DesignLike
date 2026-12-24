@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { headers } from "next/headers";
 import { PageHeader } from "@/components/layout/page-header";
 import { licenses } from "@/content/licenses";
 import { getCatalog } from "@/features/catalog/queries";
@@ -7,13 +9,14 @@ import { buttonClass } from "@/components/ui/button";
 import { TierChip } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/utils";
 import { RESOURCE_TYPE_LABELS, type ResourceType } from "@/types/catalog";
-import { isSubscriptionConfigured } from "@/lib/env.server";
+import { isPayPalSubscriptionConfigured, isRazorpaySubscriptionConfigured } from "@/lib/env.server";
 import { ProPlanCard } from "@/features/subscriptions/pro-plan-card";
-import { PRO_NAME } from "@/config/plans";
+import { defaultBillingProvider, PRO_NAME } from "@/config/plans";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Most of DesignLike is free. Unlock every premium piece with DesignLike Pro, monthly or yearly, or buy single pieces once. USD through PayPal.",
+  description:
+    "Most of DesignLike is free. Unlock every premium piece with DesignLike Pro, monthly or yearly: USD through PayPal, or INR with UPI and cards through Razorpay. Or buy single pieces once.",
   alternates: { canonical: "/pricing" },
 };
 
@@ -21,6 +24,16 @@ function plural(n: number, label: string): string {
   const lower = label.toLowerCase();
   if (n === 1) return `1 ${lower}`;
   return `${n} ${lower.endsWith("y") && !lower.endsWith("ey") ? `${lower.slice(0, -1)}ies` : lower.endsWith("s") ? lower : `${lower}s`}`;
+}
+
+/**
+ * Reads the visitor's country (Vercel's x-vercel-ip-country) to pick the
+ * starting currency. Request data, so it renders inside <Suspense>.
+ */
+async function ProPlanSection({ includes }: { includes: string[] }) {
+  const country = (await headers()).get("x-vercel-ip-country");
+  const available = { paypal: isPayPalSubscriptionConfigured(), razorpay: isRazorpaySubscriptionConfigured() };
+  return <ProPlanCard available={available} defaultProvider={defaultBillingProvider(country, available)} includes={includes} />;
 }
 
 export default async function PricingPage() {
@@ -49,7 +62,7 @@ export default async function PricingPage() {
     <>
       <PageHeader
         title="Every premium piece, or just the one you need."
-        intro={`${free} of ${resources.length} resources are free. ${PRO_NAME} unlocks all ${premium.length} premium pieces for one monthly or yearly price, or buy a single piece once. Charged in US dollars through PayPal.`}
+        intro={`${free} of ${resources.length} resources are free. ${PRO_NAME} unlocks all ${premium.length} premium pieces for one monthly or yearly price, or buy a single piece once. Pro is charged in US dollars through PayPal${isRazorpaySubscriptionConfigured() ? ", or in Indian rupees with UPI and cards through Razorpay" : ""}; single pieces in US dollars through PayPal.`}
       />
       <section className="grid gap-3 px-[var(--gutter)] pb-3 pt-6 lg:grid-cols-3">
         <div className="flex flex-col rounded-[20px] border border-rule bg-mat p-8 md:p-10">
@@ -69,7 +82,9 @@ export default async function PricingPage() {
             browse free resources
           </Link>
         </div>
-        <ProPlanCard available={isSubscriptionConfigured()} includes={includes} />
+        <Suspense fallback={<div aria-hidden className="skeleton min-h-[38rem] rounded-[20px] lg:col-span-2" />}>
+          <ProPlanSection includes={includes} />
+        </Suspense>
       </section>
 
       <section className="px-[var(--gutter)] pb-6 pt-0">
@@ -118,9 +133,20 @@ export default async function PricingPage() {
 
       <section className="grid gap-3 px-[var(--gutter)] pb-6 pt-3 md:grid-cols-3">
         {[
-          ["How payment works", "Checkout runs on PayPal in USD. Your bank may add conversion or international fees. Access unlocks once PayPal confirms the payment to us, never from the browser alone."],
-          ["Renewal and cancelling", "Pro renews automatically at the end of each month or year. Cancel from Billing in your account (or in PayPal) and you won't be charged again; you keep access until the paid period ends."],
-          ["Paying from India", "Indian PayPal accounts can pay international merchants, but domestic INR checkout isn't offered yet. We'll add an India-friendly option when it's properly tested."],
+          [
+            "How payment works",
+            `Pro: pay in US dollars with PayPal${isRazorpaySubscriptionConfigured() ? ", or in Indian rupees with UPI AutoPay, cards or netbanking through Razorpay. Each currency has its own price; nothing is converted" : ""}. Single pieces are charged in USD through PayPal, and your bank may add conversion fees. Access unlocks once the payment provider confirms the payment to us, never from the browser alone.`,
+          ],
+          [
+            "Renewal and cancelling",
+            "Pro renews automatically at the end of each month or year. Cancel from Billing in your account (or in PayPal, or your UPI app's AutoPay settings) and you won't be charged again; you keep access until the paid period ends.",
+          ],
+          [
+            "Paying from India",
+            isRazorpaySubscriptionConfigured()
+              ? "Choose INR on the Pro card to subscribe with UPI AutoPay (PhonePe, Google Pay, Paytm or any UPI app), a card or netbanking, through Razorpay. Single pieces are USD-only for now."
+              : "INR subscriptions with UPI and cards through Razorpay aren't open yet. Indian PayPal accounts can already pay in USD.",
+          ],
         ].map(([t, b]) => (
           <div key={t} className="rounded-[20px] bg-mat-deep p-7">
             <h2 className="text-[1.125rem] font-semibold tracking-[-0.025em]">{t}</h2>

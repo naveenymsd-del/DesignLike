@@ -2,19 +2,22 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { configuredPlanIds, isSubscriptionConfigured } from "@/lib/env.server";
+import { configuredPlanIds, configuredRazorpayPlanIds, isPayPalSubscriptionConfigured, isRazorpaySubscriptionConfigured, serverEnv } from "@/lib/env.server";
 import { PaymentError } from "@/lib/payments/provider";
 import { cancelPayPalSubscription, createPayPalSubscription, getPayPalSubscription } from "@/lib/paypal/subscriptions";
+import { razorpay } from "@/lib/razorpay/client";
 import { site } from "@/config/site";
-import { plans, PRO_NAME, type PlanId } from "@/config/plans";
+import { planPrice, plans, PRO_NAME, type BillingProvider, type PlanId } from "@/config/plans";
 import type { SessionUser } from "@/lib/auth/session";
 import { isSubscriptionEntitling, type StoredSubscription, type SubscriptionStatus, type SubscriptionWrite } from "./logic";
-import { syncSubscription, type SyncDeps, type SyncResult } from "./sync";
+import { RAZORPAY_TOTAL_COUNT } from "./razorpay-logic";
+import { syncRazorpaySubscription, syncSubscription, type SyncDeps, type SyncResult } from "./sync";
 
 type Admin = NonNullable<ReturnType<typeof createSupabaseAdminClient>>;
 
 export interface UserSubscription {
   id: string;
+  provider: BillingProvider;
   provider_subscription_id: string;
   plan: PlanId;
   status: SubscriptionStatus;
@@ -25,7 +28,7 @@ export interface UserSubscription {
   created_at: string;
 }
 
-const USER_COLS = "id, provider_subscription_id, plan, status, current_period_end, cancel_at_period_end, cancelled_at, last_payment_at, created_at";
+const USER_COLS = "id, provider, provider_subscription_id, plan, status, current_period_end, cancel_at_period_end, cancelled_at, last_payment_at, created_at";
 
 function admin(): Admin {
   const db = createSupabaseAdminClient();
@@ -37,17 +40,16 @@ async function audit(db: Admin, actorId: string | null, action: string, entityId
   await db.from("audit_logs").insert({ actor_id: actorId, action, entity_type: "subscription", entity_id: entityId, metadata });
 }
 
-/** Real dependencies for syncSubscription(): PayPal GET + service-role writes. */
-function deps(db: Admin): SyncDeps {
+/** Service-role storage shared by both providers' syncs. */
+function storeDeps(db: Admin, provider: BillingProvider): Omit<SyncDeps, "fetchSubscription"> {
   return {
-    fetchSubscription: getPayPalSubscription,
-    configuredPlanIds: configuredPlanIds(),
+    configuredPlanIds: provider === "razorpay" ? configuredRazorpayPlanIds() : configuredPlanIds(),
     now: () => new Date(),
     async findStored(id: string) {
       const { data } = await db
         .from("subscriptions")
-        .select("user_id, provider_subscription_id, plan, status, current_period_end, cancelled_at")
-        .eq("provider", "paypal")
+        .select("user_id, provider_subscription_id, plan, status, current_period_end, cancelled_at, cancel_at_period_end")
+        .eq("provider", provider)
         .eq("provider_subscription_id", id)
         .maybeSingle<StoredSubscription>();
       return data ?? null;
@@ -68,15 +70,23 @@ function deps(db: Admin): SyncDeps {
         type: "order",
         link: "/dashboard/billing",
       });
-      await audit(db, null, "subscription.activated", row.provider_subscription_id, { plan: row.plan });
+      await audit(db, null, "subscription.activated", row.provider_subscription_id, { plan: row.plan, provider: row.provider });
     },
   };
 }
 
 /** Re-reads the subscription from PayPal and stores the result. Used by the return route, cancel and the webhook. */
 export async function syncFromPayPal(providerSubscriptionId: string, expectedUserId?: string, db: Admin = admin()): Promise<SyncResult> {
-  const result = await syncSubscription(deps(db), providerSubscriptionId, expectedUserId);
-  if (!result.ok) await audit(db, expectedUserId ?? null, "subscription.sync_rejected", providerSubscriptionId, { reason: result.reason });
+  const result = await syncSubscription({ ...storeDeps(db, "paypal"), fetchSubscription: getPayPalSubscription }, providerSubscriptionId, expectedUserId);
+  if (!result.ok) await audit(db, expectedUserId ?? null, "subscription.sync_rejected", providerSubscriptionId, { reason: result.reason, provider: "paypal" });
+  return result;
+}
+
+/** Re-reads the subscription from Razorpay and stores the result. Used by the checkout verify route, cancel and the webhook. */
+export async function syncFromRazorpay(providerSubscriptionId: string, expectedUserId?: string, db: Admin = admin()): Promise<SyncResult> {
+  const api = razorpay();
+  const result = await syncRazorpaySubscription({ ...storeDeps(db, "razorpay"), fetchSubscription: (id) => api.getSubscription(id) }, providerSubscriptionId, expectedUserId);
+  if (!result.ok) await audit(db, expectedUserId ?? null, "subscription.sync_rejected", providerSubscriptionId, { reason: result.reason, provider: "razorpay" });
   return result;
 }
 
@@ -99,7 +109,7 @@ async function entitlingSubscription(db: Admin, userId: string): Promise<UserSub
  * Returns PayPal's approval URL. Nothing is granted until PayPal confirms.
  */
 export async function startSubscription(user: SessionUser, planId: PlanId): Promise<{ approveUrl: string }> {
-  if (!isSubscriptionConfigured()) throw new PaymentError("Subscriptions aren't available yet.", "not_configured", 503);
+  if (!isPayPalSubscriptionConfigured()) throw new PaymentError("PayPal subscriptions aren't available yet.", "not_configured", 503);
   const paypalPlanId = configuredPlanIds()[planId];
   if (!paypalPlanId) throw new PaymentError("That plan isn't available yet.", "not_configured", 503);
   const db = admin();
@@ -126,21 +136,67 @@ export async function startSubscription(user: SessionUser, planId: PlanId): Prom
     status: "approval_pending",
   });
   if (error) throw new PaymentError("We couldn't start the subscription. Try again.", "store_failed", 500);
-  await audit(db, user.id, "subscription.checkout_started", id, { plan: planId, price_minor: plans[planId].priceMinor });
+  await audit(db, user.id, "subscription.checkout_started", id, { plan: planId, provider: "paypal", price_minor: plans[planId].priceMinor, currency: "USD" });
   return { approveUrl };
 }
 
 /**
- * Cancels the user's active subscription at PayPal (no more renewals) and
- * re-syncs. Access continues until current_period_end.
+ * Starts Razorpay checkout (INR: UPI AutoPay, cards, netbanking) for a plan.
+ * The plan id and notes.user_id are chosen here on the server; the client only
+ * names "monthly" or "yearly". Returns what Checkout.js needs to open. Nothing
+ * is granted until the signed checkout response is verified and the
+ * subscription is read back from Razorpay (or the webhook arrives).
+ */
+export async function startRazorpaySubscription(user: SessionUser, planId: PlanId): Promise<{ subscriptionId: string; keyId: string }> {
+  if (!isRazorpaySubscriptionConfigured()) throw new PaymentError("UPI payments aren't open yet.", "not_configured", 503);
+  const razorpayPlanId = configuredRazorpayPlanIds()[planId];
+  if (!razorpayPlanId) throw new PaymentError("That plan isn't available yet.", "not_configured", 503);
+  const db = admin();
+
+  const current = await entitlingSubscription(db, user.id);
+  if (current?.status === "active") throw new PaymentError(`You already have ${PRO_NAME}. Manage it in Billing.`, "already_subscribed", 409);
+
+  const created = await razorpay().createSubscription({ planId: razorpayPlanId, totalCount: RAZORPAY_TOTAL_COUNT[planId], userId: user.id, plan: planId });
+
+  const { error } = await db.from("subscriptions").insert({
+    user_id: user.id,
+    provider: "razorpay",
+    provider_subscription_id: created.id,
+    provider_plan_id: razorpayPlanId,
+    plan: planId,
+    status: "approval_pending",
+  });
+  if (error) throw new PaymentError("We couldn't start the subscription. Try again.", "store_failed", 500);
+  const price = planPrice(planId, "razorpay");
+  await audit(db, user.id, "subscription.checkout_started", created.id, { plan: planId, provider: "razorpay", price_minor: price.amountMinor, currency: price.currency });
+  return { subscriptionId: created.id, keyId: serverEnv.razorpayKeyId };
+}
+
+/**
+ * Cancels renewal of the user's active subscription at its provider and
+ * re-syncs. PayPal ends it now; Razorpay at the end of the cycle
+ * (cancel_at_cycle_end). Either way access continues until current_period_end.
  */
 export async function cancelSubscription(user: SessionUser, reason: string): Promise<UserSubscription> {
   const db = admin();
   const current = await entitlingSubscription(db, user.id);
   if (!current || current.status !== "active") throw new PaymentError("You don't have an active subscription to cancel.", "not_found", 404);
-  await cancelPayPalSubscription(current.provider_subscription_id, reason || "Cancelled by the subscriber on designlike.app");
-  const result = await syncFromPayPal(current.provider_subscription_id, user.id, db);
-  await audit(db, user.id, "subscription.cancelled_by_user", current.provider_subscription_id, { synced: result.ok });
+  let synced = false;
+  if (current.provider === "razorpay") {
+    // Razorpay stops renewal at the end of this cycle and keeps the subscription active until then.
+    await razorpay().cancelSubscriptionAtCycleEnd(current.provider_subscription_id);
+    const { error } = await db.from("subscriptions").update({ cancel_at_period_end: true }).eq("id", current.id);
+    if (error) throw new PaymentError("Razorpay cancelled the renewal, but we couldn't record it. Refresh Billing in a minute.", "store_failed", 500);
+    try {
+      synced = (await syncFromRazorpay(current.provider_subscription_id, user.id, db)).ok;
+    } catch {
+      // The cancel itself succeeded at Razorpay; the webhook will bring the row up to date.
+    }
+  } else {
+    await cancelPayPalSubscription(current.provider_subscription_id, reason || "Cancelled by the subscriber on designlike.app");
+    synced = (await syncFromPayPal(current.provider_subscription_id, user.id, db)).ok;
+  }
+  await audit(db, user.id, "subscription.cancelled_by_user", current.provider_subscription_id, { synced, provider: current.provider });
   const { data } = await db.from("subscriptions").select(USER_COLS).eq("id", current.id).maybeSingle<UserSubscription>();
   return data ?? current;
 }

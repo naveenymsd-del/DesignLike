@@ -4,7 +4,7 @@ import { blogPosts } from "@/content/editorial";
 import { PageHeader } from "@/components/layout/page-header";
 import { ArticleBody } from "@/components/layout/article-body";
 import { formatDate } from "@/lib/utils";
-import { site } from "@/config/site";
+import { shareImage, site } from "@/config/site";
 
 export function generateStaticParams() {
   return blogPosts.map((p) => ({ slug: p.slug }));
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const { slug } = await params;
   const p = blogPosts.find((x) => x.slug === slug);
   return p
-    ? { title: p.title, description: p.summary, alternates: { canonical: `/blog/${p.slug}` }, openGraph: { type: "article", title: p.title, description: p.summary } }
+    ? { title: p.title, description: p.summary, alternates: { canonical: `/blog/${p.slug}` }, openGraph: { type: "article", title: p.title, description: p.summary, images: [shareImage] } }
     : { title: "Not found" };
 }
 

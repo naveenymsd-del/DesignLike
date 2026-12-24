@@ -26,7 +26,7 @@ import { CopyButton } from "@/components/ui/copy-button";
 import { buttonClass } from "@/components/ui/button";
 import { licenses } from "@/content/licenses";
 import { formatDate, formatPrice } from "@/lib/utils";
-import { site } from "@/config/site";
+import { shareImage, site } from "@/config/site";
 import { recordView } from "@/features/catalog/record-view";
 import { FontSection } from "@/features/fonts/font-section";
 import { getFontFamily, usageCss } from "@/content/fonts";
@@ -50,8 +50,8 @@ export async function generateMetadata({ params }: PageProps<"/resources/[slug]"
     title,
     description: r.summary,
     alternates: { canonical: `/resources/${r.slug}` },
-    openGraph: { title, description: r.summary, url: `/resources/${r.slug}`, type: "article" },
-    twitter: { card: "summary_large_image", title, description: r.summary },
+    openGraph: { title, description: r.summary, url: `/resources/${r.slug}`, type: "article", images: [shareImage] },
+    twitter: { card: "summary_large_image", title, description: r.summary, images: [shareImage] },
   };
 }
 
@@ -177,7 +177,7 @@ async function ResourceView({ params }: { params: PageProps<"/resources/[slug]">
           />
         )}
 
-        <div className="mt-20 grid gap-16 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-20">
+        <div className="mt-20 grid grid-cols-1 gap-16 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-20">
           <div className="flex min-w-0 max-w-3xl flex-col gap-16">
             <section aria-labelledby="overview" className="flex flex-col gap-4">
               <h2 id="overview" className={h2Class}>

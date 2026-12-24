@@ -348,13 +348,13 @@ export function MotionLab() {
         </p>
       )}
 
-      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] xl:items-start">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(420px,520px)] xl:items-start">
         <ul className="order-2 grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2 xl:order-1">
           {visible.map((p) => (
             <PresetCard key={p.id} preset={p} selected={p.id === selected.id} onSelect={() => select(p.id)} reduced={reduced} />
           ))}
         </ul>
-        <div ref={detailRef} className="order-1 scroll-mt-24 xl:sticky xl:top-20 xl:order-2 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto xl:rounded-panel">
+        <div ref={detailRef} className="order-1 min-w-0 scroll-mt-24 xl:sticky xl:top-20 xl:order-2 xl:max-h-[calc(100vh-6rem)] xl:overflow-y-auto xl:rounded-panel">
           <DetailPanel key={selected.id} preset={selected} reduced={reduced} />
         </div>
       </div>

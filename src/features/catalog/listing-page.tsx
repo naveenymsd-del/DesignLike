@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import type { Metadata } from "next";
+import { shareImage } from "@/config/site";
 import type { ResourceType, Tier } from "@/types/catalog";
 import { PageHeader } from "@/components/layout/page-header";
 import { LibraryView, LibrarySkeleton } from "./library-view";
@@ -20,7 +21,7 @@ export function listingMetadata(c: ListingConfig): Metadata {
     title: c.metaTitle ?? c.title,
     description: c.intro,
     alternates: { canonical: c.path },
-    openGraph: { title: c.metaTitle ?? c.title, description: c.intro, url: c.path },
+    openGraph: { title: c.metaTitle ?? c.title, description: c.intro, url: c.path, images: [shareImage] },
   };
 }
 

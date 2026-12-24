@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { submitReportAction, REPORT_REASONS, type ReportState } from "./actions";
+import { submitReportAction, type ReportState } from "./actions";
+import { REPORT_REASONS } from "./reasons";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";

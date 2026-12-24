@@ -288,7 +288,8 @@ function ControlInput({
   onChange: (v: string | number | boolean) => void;
   idPrefix: string;
 }) {
-  const id = `${idPrefix}-${c.name}`;
+  // Namespaced so a control name like "panel" can never collide with the tab panel id.
+  const id = `${idPrefix}-control-${c.name}`;
   const label = (
     <label htmlFor={id} className="text-sm font-medium text-ink-2">
       {c.label}

@@ -29,6 +29,7 @@ Row types for app code: `src/types/database.ts`. Security checks: `supabase/test
 | `20261223000011_font_icon_animation_types.sql` | Adds the font, icon-set and animation resource types |
 | `20261224000012_subscriptions.sql` | `subscriptions` (DesignLike Pro), `has_active_subscription()`, `has_entitlement()` extended to active subscribers |
 | `20261224000013_free_access_and_user_stats.sql` | `is_verified_active_user()`, `has_entitlement()` requires a verified active account for free resources, `resource_access` usage log, `admin_user_stats()` |
+| `20261224000014_razorpay.sql` | `subscriptions.provider` and `payment_events.provider` allow `'razorpay'` (DesignLike Pro in INR); index on `(provider, provider_subscription_id)`. RLS and entitlement unchanged |
 
 ## ERD overview
 
@@ -124,11 +125,11 @@ Constraints worth knowing: `free ⇒ price_minor = 0`, `premium ⇒ price_minor 
 | `orders` | One checkout. `total = subtotal - discount` is enforced. `user_id` becomes NULL if the account is deleted (history kept). | `status` (`created`/`approved`/`paid`/`failed`/`cancelled`/`refunded`/`partially_refunded`), `payment_provider`, `provider_order_id` (unique), `provider_capture_id` (unique), `coupon_id`, `idempotency_key` (unique), `paid_at`, `failure_reason`, `metadata` |
 | `order_items` | Lines; unique `(order_id, resource_id)`. | `resource_id`, `creator_id`, `title_snapshot`, `unit_price_minor`, `currency` |
 | `purchases` | **Entitlements**; unique `(user_id, resource_id)` (upsert target). A refund sets `status = 'revoked'`; re-purchase must set it back to `active`. | `order_id`, `order_item_id`, `status`, `purchased_at`, `revoked_at`, `revoke_reason` |
-| `payment_events` | Webhook log; unique `(provider, provider_event_id)` is the idempotency key. Store a sanitised payload only. | `event_type`, `resource_type`, `resource_id` (PayPal id, text), `payload`, `status` (`received`/`processed`/`ignored`/`failed`), `processed_at`, `error` |
+| `payment_events` | Webhook log; unique `(provider, provider_event_id)` is the idempotency key. Store a sanitised payload only. | `event_type`, `resource_type`, `provider` (`paypal`/`razorpay`), `resource_id` (provider id, text), `payload`, `status` (`received`/`processed`/`ignored`/`failed`), `processed_at`, `error` |
 | `refund_requests` | Customer requests; at most one `pending` per order. | `reason` (10–2000 chars), `status` (`pending`/`approved`/`rejected`/`refunded`), `admin_notes`, `reviewed_by` |
 | `refunds` | Provider refunds. | `provider_refund_id` (unique), `amount_minor`, `status` (`pending`/`completed`/`failed`/`cancelled`), `reason`, `requested_by`, `processed_by`, `refund_request_id` |
 | `coupon_redemptions` | One per order (`order_id` unique). | `coupon_id`, `user_id`, `discount_minor` |
-| `subscriptions` | DesignLike Pro (PayPal Subscriptions v1). Written only by the service role after a server-side GET from PayPal. History is kept (one row per PayPal subscription). | `provider_subscription_id` (unique, upsert target), `provider_plan_id`, `plan` (`monthly`/`yearly`), `status` (`approval_pending`/`active`/`suspended`/`cancelled`/`expired`), `current_period_end`, `cancel_at_period_end`, `cancelled_at`, `last_payment_at`, `last_synced_at` |
+| `subscriptions` | DesignLike Pro: PayPal Subscriptions v1 (USD) or Razorpay Subscriptions (INR). Written only by the service role after a server-side GET from the provider. History is kept (one row per provider subscription). Entitlement ignores the provider. | `provider` (`paypal`/`razorpay`), `provider_subscription_id` (unique, upsert target), `provider_plan_id`, `plan` (`monthly`/`yearly`), `status` (`approval_pending`/`active`/`suspended`/`cancelled`/`expired`), `current_period_end`, `cancel_at_period_end` (Razorpay: renewal cancelled, active until the cycle ends), `cancelled_at`, `last_payment_at`, `last_synced_at` |
 
 ### Creators
 

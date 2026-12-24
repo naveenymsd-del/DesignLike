@@ -22,8 +22,8 @@ export function DashboardShell({
   return (
     <>
       <SiteHeader />
-      <div className="container-dl grid flex-1 gap-8 py-8 lg:grid-cols-[230px_minmax(0,1fr)]">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+      <div className="container-dl grid flex-1 grid-cols-1 gap-8 py-8 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <p className="mb-3 px-3 font-display text-lg font-semibold">{title}</p>
           <SideNav items={nav} />
         </aside>

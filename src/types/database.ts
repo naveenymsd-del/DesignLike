@@ -408,14 +408,15 @@ export interface PurchaseRow {
   updated_at: Timestamp;
 }
 
-/** DesignLike Pro (20261224000012_subscriptions.sql). Service-role writes only. */
+/** DesignLike Pro (20261224000012_subscriptions.sql, 20261224000014_razorpay.sql). Service-role writes only. */
 export type SubscriptionPlan = "monthly" | "yearly";
 export type DbSubscriptionStatus = "approval_pending" | "active" | "suspended" | "cancelled" | "expired";
 
 export interface SubscriptionRow {
   id: Uuid;
   user_id: Uuid;
-  provider: "paypal";
+  /** 20261224000014_razorpay.sql added "razorpay" (INR). */
+  provider: "paypal" | "razorpay";
   provider_subscription_id: string;
   provider_plan_id: string | null;
   plan: SubscriptionPlan;
@@ -431,7 +432,7 @@ export interface SubscriptionRow {
 
 export interface PaymentEventRow {
   id: Uuid;
-  provider: "paypal";
+  provider: "paypal" | "razorpay";
   provider_event_id: string;
   event_type: string;
   resource_type: string | null;

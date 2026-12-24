@@ -19,6 +19,7 @@ import { loaders as everydayControls } from "./sets/everyday-controls";
 import { loaders as storyWidgets } from "./sets/story-widgets";
 import { loaders as illustratedScenes } from "./sets/illustrated-scenes";
 import { loaders as editorialHeroes } from "./sets/editorial-heroes";
+import { loaders as cinematicHeroes } from "./sets/cinematic-heroes";
 
 const coreLoaders: Record<string, Loader> = {
   "obsidian-orbit": () => import("./previews/obsidian-orbit"),
@@ -76,4 +77,5 @@ export const previewLoaders: Record<string, Loader> = {
   ...storyWidgets,
   ...illustratedScenes,
   ...editorialHeroes,
+  ...cinematicHeroes,
 };

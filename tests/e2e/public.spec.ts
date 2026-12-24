@@ -77,3 +77,31 @@ test.describe("protected areas", () => {
     expect(h["x-powered-by"]).toBeUndefined();
   });
 });
+
+test.describe("sign-in", () => {
+  test("one page signs in and signs up, with no password field", async ({ page }) => {
+    await page.goto("/sign-in", { waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Sign in or create your account/);
+    await expect(page.locator("input[type=password]")).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "terms" })).toBeVisible();
+    // With Supabase configured the email step is shown; without it the page explains its setup.
+    const sendCode = page.getByRole("button", { name: "Send code" });
+    if (await sendCode.count()) {
+      await expect(page.getByLabel("Email")).toBeVisible();
+    } else {
+      await expect(page.getByText(/needs configuration/i)).toBeVisible();
+    }
+  });
+
+  test("/sign-up goes to /sign-in and keeps next", async ({ request }) => {
+    const res = await request.get("/sign-up?next=%2Fresources%2Faurora", { maxRedirects: 0 });
+    expect(res.status()).toBe(307);
+    expect(res.headers()["location"]).toContain("/sign-in?next=%2Fresources%2Faurora");
+  });
+
+  test("OAuth start rejects providers that aren't enabled", async ({ request }) => {
+    const res = await request.get("/auth/oauth?provider=myspace&next=%2Fexplore", { maxRedirects: 0 });
+    expect(res.status()).toBe(307);
+    expect(res.headers()["location"]).toContain("/sign-in?error=provider");
+  });
+});

@@ -24,7 +24,7 @@ export default function InspirationPage() {
           <InspirationBrowser
             items={inspiration}
             disciplines={disciplines}
-            posters={Object.fromEntries(inspiration.map((i) => [i.slug, <Poster key={i.slug} posterKey={i.poster} label={i.summary} className="absolute inset-0" />]))}
+            posters={Object.fromEntries(inspiration.map((i) => [i.slug, <Poster key={i.slug} posterKey={i.poster} label={i.summary} className="h-full w-full" />]))}
           />
         </Suspense>
       </section>

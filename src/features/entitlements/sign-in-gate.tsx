@@ -5,14 +5,14 @@ import { cn, safeRedirectPath } from "@/lib/utils";
 
 export type AccountGateReason = "sign_in_required" | "verify_email";
 
-/** Links to the auth pages that bring the visitor back to `next` afterwards (same-origin paths only). */
+/**
+ * Links to the single sign-in page (it also creates accounts), bringing the
+ * visitor back to `next` afterwards (same-origin paths only). `signUp` and
+ * `emailLink` are kept as aliases for older call sites.
+ */
 export function authHrefs(next: string) {
-  const back = encodeURIComponent(safeRedirectPath(next, "/"));
-  return {
-    signIn: `/sign-in?next=${back}`,
-    signUp: `/sign-up?next=${back}`,
-    emailLink: `/sign-in?method=link&next=${back}`,
-  };
+  const signIn = `/sign-in?next=${encodeURIComponent(safeRedirectPath(next, "/"))}`;
+  return { signIn, signUp: signIn, emailLink: signIn };
 }
 
 /**
@@ -56,30 +56,19 @@ export function SignInGate({
         </span>
         <div className="flex flex-col gap-1">
           <p className="text-base font-semibold tracking-[-0.01em]">
-            {verify ? `Confirm your email to get ${what}` : `Sign in with your email to get ${what}. It's free.`}
+            {verify ? `Confirm your email to get ${what}` : `Sign in to get ${what}. It's free.`}
           </p>
           <p className={cn("text-sm leading-relaxed", stage ? "text-stage-muted" : "text-graphite")}>
             {verify
-              ? "Open the confirmation link we emailed you, or send yourself a sign-in link. It confirms the address too."
-              : "Free pieces need a DesignLike account so we can keep the library free. No card needed."}
+              ? "Send yourself a sign-in code and enter it. That confirms the address in a few seconds."
+              : "Enter your email and we send you a code. No password, no card."}
           </p>
         </div>
       </div>
       <div className="flex flex-wrap gap-2">
-        {verify ? (
-          <Link href={href.emailLink} className={buttonClass(stage ? "stage" : "primary", "md")}>
-            Send me a sign-in link
-          </Link>
-        ) : (
-          <>
-            <Link href={href.signIn} className={buttonClass(stage ? "stage" : "primary", "md")}>
-              Sign in
-            </Link>
-            <Link href={href.signUp} className={buttonClass(stage ? "stage" : "outline", "md")}>
-              Create account
-            </Link>
-          </>
-        )}
+        <Link href={href.signIn} className={buttonClass(stage ? "stage" : "primary", "md")}>
+          {verify ? "Send me a code" : "Sign in or create an account"}
+        </Link>
       </div>
     </div>
   );

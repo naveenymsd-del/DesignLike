@@ -4,20 +4,12 @@ import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { authorize } from "@/lib/auth/session";
 import { rateLimit } from "@/lib/security/rate-limit";
+import { REPORT_REASONS } from "./reasons";
 
 export interface ReportState {
   ok: boolean;
   message?: string;
 }
-
-export const REPORT_REASONS = [
-  ["broken", "Code or download doesn't work"],
-  ["misleading", "Description doesn't match the resource"],
-  ["copyright", "Copied or infringing work"],
-  ["inappropriate", "Offensive or harmful content"],
-  ["malware", "Contains malicious code"],
-  ["other", "Something else"],
-] as const;
 
 export async function submitReportAction(_prev: ReportState, formData: FormData): Promise<ReportState> {
   const user = await authorize();

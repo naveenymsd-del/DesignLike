@@ -14,7 +14,7 @@ import { Notice } from "@/components/ui/notice";
 import { listMySubscriptions, type UserSubscription } from "@/features/subscriptions/service";
 import { isSubscriptionEntitling } from "@/features/subscriptions/logic";
 import { CancelSubscriptionForm } from "@/features/subscriptions/cancel-form";
-import { plans, PRO_NAME } from "@/config/plans";
+import { formatPlanPrice, planPrice, PRO_NAME, providerCurrency, providerLabel } from "@/config/plans";
 import { isSubscriptionConfigured } from "@/lib/env.server";
 
 export const metadata: Metadata = { title: "Billing" };
@@ -35,17 +35,17 @@ interface BillingOrder {
 const provider: Record<PaymentProvider, string> = { paypal: "PayPal", free: "No payment (free)", manual: "Manual" };
 
 const returnNotices: Record<string, { tone: "success" | "info" | "warning" | "danger"; title: string; body: string }> = {
-  active: { tone: "success", title: `${PRO_NAME} is active`, body: "PayPal confirmed your subscription. Every premium resource is unlocked." },
+  active: { tone: "success", title: `${PRO_NAME} is active`, body: "Your payment provider confirmed your subscription. Every premium resource is unlocked." },
   pending: {
     tone: "info",
-    title: "Waiting for PayPal to confirm",
-    body: "Your subscription is approved but PayPal hasn't confirmed the first payment yet. Access unlocks automatically when it does, usually within a few minutes. Don't subscribe again.",
+    title: "Waiting for the payment to be confirmed",
+    body: "Your subscription is approved but PayPal or Razorpay hasn't confirmed the first payment to us yet. Access unlocks automatically when it does, usually within a few minutes. Don't subscribe again.",
   },
   "checkout-cancelled": { tone: "warning", title: "Subscription not started", body: "You left PayPal before approving. Nothing was charged." },
   error: {
     tone: "danger",
     title: "We couldn't confirm that subscription",
-    body: "Nothing was unlocked. If PayPal shows a charge, contact support with your PayPal subscription ID and we'll sort it out.",
+    body: "Nothing was unlocked. If you were charged, contact support with the PayPal or Razorpay subscription ID and we'll sort it out.",
   },
 };
 
@@ -69,6 +69,8 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
   const subscriptions = await listMySubscriptions(user.id);
   const now = new Date();
   const current = subscriptions.find((s) => isSubscriptionEntitling(s, now)) ?? subscriptions.find((s) => s.status === "suspended") ?? null;
+  // Razorpay keeps a subscription active until the cycle ends after "cancel renewal"; show it as cancelled.
+  const renewalCancelled = current ? current.status === "cancelled" || (current.status === "active" && current.cancel_at_period_end) : false;
 
   const [orders, refunds, requests] = await Promise.all([
     db
@@ -116,7 +118,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
 
   return (
     <div className="flex flex-col gap-10">
-      <DashHeader title="Billing" intro="Your subscription, payments, refunds and refund requests. All amounts are in US dollars, charged through PayPal." />
+      <DashHeader title="Billing" intro="Your subscription, payments, refunds and refund requests. Single purchases are charged in US dollars through PayPal; Pro is billed in USD through PayPal or in INR through Razorpay, whichever you chose." />
 
       {notice && (
         <div aria-live="polite">
@@ -138,19 +140,22 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
                   {PRO_NAME}, {current.plan === "monthly" ? "monthly" : "yearly"}
                 </p>
                 <p className="text-sm text-graphite">
-                  {money(plans[current.plan].priceMinor)} per {current.plan === "monthly" ? "month" : "year"} (listed price)
+                  {formatPlanPrice(planPrice(current.plan, current.provider))} per {current.plan === "monthly" ? "month" : "year"}, {providerCurrency[current.provider]} through{" "}
+                  {providerLabel[current.provider]} (listed price)
                 </p>
               </div>
-              <Badge tone={subStatus[current.status][1]}>{subStatus[current.status][0]}</Badge>
+              {renewalCancelled ? <Badge tone="warning">Cancelled</Badge> : <Badge tone={subStatus[current.status][1]}>{subStatus[current.status][0]}</Badge>}
             </div>
             <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-[auto_1fr]">
-              {current.status === "active" && (
+              <dt className="text-graphite">Paid with</dt>
+              <dd>{current.provider === "razorpay" ? "Razorpay (UPI AutoPay, card or netbanking), INR" : "PayPal, USD"}</dd>
+              {current.status === "active" && !renewalCancelled && (
                 <>
                   <dt className="text-graphite">Next renewal</dt>
-                  <dd>{longDate(current.current_period_end) ?? "PayPal hasn't reported it yet"}</dd>
+                  <dd>{longDate(current.current_period_end) ?? `${providerLabel[current.provider]} hasn't reported it yet`}</dd>
                 </>
               )}
-              {current.status === "cancelled" && (
+              {renewalCancelled && (
                 <>
                   <dt className="text-graphite">Access until</dt>
                   <dd>{longDate(current.current_period_end)}, then it ends. No further charges.</dd>
@@ -165,13 +170,22 @@ export default async function BillingPage({ searchParams }: PageProps<"/dashboar
               <dt className="text-graphite">Subscription ID</dt>
               <dd className="break-all">{current.provider_subscription_id}</dd>
             </dl>
-            {current.status === "active" && <CancelSubscriptionForm accessUntil={longDate(current.current_period_end)} />}
-            {current.status === "suspended" && (
-              <p className="text-sm text-ink-2">
-                PayPal couldn&apos;t take the last payment, so premium access is paused. Update your payment method in your PayPal account; access returns when PayPal reactivates the subscription.
-              </p>
-            )}
-            {current.status === "cancelled" && (
+            {current.status === "active" && !renewalCancelled && <CancelSubscriptionForm provider={current.provider} accessUntil={longDate(current.current_period_end)} />}
+            {current.status === "suspended" &&
+              (current.provider === "razorpay" ? (
+                <p className="text-sm text-ink-2">
+                  Razorpay couldn&apos;t take the last payment after retrying (or the AutoPay mandate was paused), so premium access is paused. Check the mandate in your UPI app or bank, or start a new subscription from{" "}
+                  <Link href="/pricing" className="text-cobalt underline-offset-4 hover:underline">
+                    pricing
+                  </Link>
+                  .
+                </p>
+              ) : (
+                <p className="text-sm text-ink-2">
+                  PayPal couldn&apos;t take the last payment, so premium access is paused. Update your payment method in your PayPal account; access returns when PayPal reactivates the subscription.
+                </p>
+              ))}
+            {renewalCancelled && (
               <p className="text-sm text-ink-2">
                 Want it back after it ends? You can start a new subscription from{" "}
                 <Link href="/pricing" className="text-cobalt underline-offset-4 hover:underline">

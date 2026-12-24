@@ -4,8 +4,9 @@
  * downloads). Have them reviewed by a qualified lawyer before public launch.
  *
  * The DesignLike Pro subscription sections (terms, licence, refunds) are a
- * DRAFT written with placeholder prices: the owner must review them, and
- * confirm prices in src/config/plans.ts, before subscriptions go live.
+ * DRAFT written with placeholder prices (USD through PayPal, INR through
+ * Razorpay with UPI AutoPay): the owner must review them, and confirm both
+ * currencies' prices in src/config/plans.ts, before subscriptions go live.
  */
 export interface LegalDoc {
   slug: string;
@@ -31,13 +32,13 @@ export const legalDocs: LegalDoc[] = [
       "## Using resources",
       "Each resource carries a licence shown on its page. Free resources use the DesignLike free licence and premium resources use the standard licence; the licence policy explains both. Buying a resource gives you a licence to use it, not ownership of the underlying work.",
       "## Purchases and prices",
-      "Prices are shown in US dollars and checkout is processed by PayPal. Access unlocks once PayPal confirms the payment to us. We don't store your card details. Your bank or PayPal may charge currency conversion or international fees outside our control. Domestic payments in Indian rupees are not offered at this time.",
+      "Prices are shown in US dollars and checkout is processed by PayPal. Access unlocks once PayPal confirms the payment to us. We don't store your card details. Your bank or PayPal may charge currency conversion or international fees outside our control. Single purchases in Indian rupees are not offered at this time; DesignLike Pro can be paid in rupees (see below).",
       "## Subscriptions (DesignLike Pro): draft, owner to review",
-      "DesignLike Pro is an optional subscription billed monthly or yearly in US dollars through PayPal, at the price shown on the pricing page when you subscribe. While your subscription is active you can download and copy every premium resource in the library, including premium resources added during your subscription.",
-      "Renewal: your subscription renews automatically at the end of each billing period, and PayPal charges the then-current price for your plan, until you cancel. If we change the price of a plan we'll tell you by email at least 30 days before it applies to your next renewal, and you can cancel before then.",
-      "Cancelling: cancel any time from Billing in your dashboard, or from the automatic payments section of your PayPal account. Cancelling stops future charges straight away. You keep Pro access until the end of the period you've already paid for, and then it ends. We don't charge cancellation fees.",
-      "Failed payments: if PayPal can't take a renewal payment it will retry. If the payment still fails, PayPal suspends the subscription and premium access pauses until it's reactivated or you subscribe again.",
-      "Access only comes from payments PayPal confirms to us. Resources you bought individually stay yours whether or not you subscribe.",
+      "DesignLike Pro is an optional subscription billed monthly or yearly, at the price shown on the pricing page when you subscribe, either in US dollars through PayPal or in Indian rupees through Razorpay (UPI AutoPay, cards or netbanking). Each currency has its own price set by us; we don't convert between them, and you pay in the currency you choose at checkout. While your subscription is active you can download and copy every premium resource in the library, including premium resources added during your subscription.",
+      "Renewal: your subscription renews automatically at the end of each billing period, and PayPal or Razorpay charges the then-current price for your plan, until you cancel. With Razorpay you authorise a recurring mandate once (a UPI AutoPay mandate in your UPI app, such as PhonePe, Google Pay or Paytm, or a card or bank e-mandate); renewals are then charged to it automatically, and your bank or UPI app may notify you before each charge as Indian rules require. If we change the price of a plan we'll tell you by email at least 30 days before it applies to your next renewal, and you can cancel before then.",
+      "Cancelling: cancel any time from Billing in your dashboard, from the automatic payments section of your PayPal account, or (for Razorpay) by revoking the AutoPay mandate in your UPI app or bank. Cancelling stops future charges. You keep Pro access until the end of the period you've already paid for, and then it ends. We don't charge cancellation fees.",
+      "Failed payments: if PayPal or Razorpay can't take a renewal payment it will retry. If the payment still fails, the subscription is suspended (PayPal) or halted (Razorpay) and premium access pauses until it's reactivated or you subscribe again.",
+      "Access only comes from payments PayPal or Razorpay confirms to us. Resources you bought individually stay yours whether or not you subscribe.",
       "## Creators",
       "If you sell on DesignLike you must own, or have the right to license, everything you submit. Submissions are reviewed before publication and we may decline or remove any resource. The creator guidelines and the creator agreement you accept when approved form part of these terms.",
       "## Acceptable use",
@@ -63,7 +64,7 @@ export const legalDocs: LegalDoc[] = [
       "## Why we use it",
       "To provide your account and downloads, prevent fraud and abuse, process payments and refunds, pay creators, answer support requests, and send transactional emails. Newsletter emails go only to people who subscribe, and every issue has an unsubscribe link.",
       "## Service providers",
-      "Supabase hosts our database, authentication and file storage. PayPal processes payments. Our hosting provider serves the site. If email delivery is enabled, an email provider sends transactional messages. Each processes data only to provide its service to us.",
+      "Supabase hosts our database, authentication and file storage. PayPal processes payments in US dollars, and Razorpay processes DesignLike Pro payments in Indian rupees (draft, owner to review). Our hosting provider serves the site. If email delivery is enabled, an email provider sends transactional messages. Each processes data only to provide its service to us.",
       "## Cookies",
       "We use essential cookies to keep you signed in. We don't use advertising cookies.",
       "## Retention",
@@ -110,7 +111,7 @@ export const legalDocs: LegalDoc[] = [
       "Access to the resource is removed and the licence for that purchase ends.",
       "## Subscriptions (DesignLike Pro): draft, owner to review",
       "You can cancel any time and keep access until the end of the period you've paid for, so we don't refund the unused part of a monthly or yearly period after you cancel.",
-      "We'll refund a subscription payment if you were charged after you cancelled, charged twice for the same period, or charged without your authorisation, or if premium access didn't work and we couldn't fix it. If you ask within 14 days of your first yearly payment and haven't downloaded or copied any premium resource, we'll refund it in full. Ask from Billing or through support with your PayPal subscription ID.",
+      "We'll refund a subscription payment if you were charged after you cancelled, charged twice for the same period, or charged without your authorisation, or if premium access didn't work and we couldn't fix it. If you ask within 14 days of your first yearly payment and haven't downloaded or copied any premium resource, we'll refund it in full. Ask from Billing or through support with your PayPal or Razorpay subscription ID. Refunds of Razorpay payments go back to the UPI account, card or bank account you paid from.",
       "A refunded subscription payment ends Pro access for that period. Where the law where you live gives you further rights to cancel or get money back, those rights apply.",
     ],
   },

@@ -16,7 +16,8 @@
     "fonts:build": "tsx scripts/fonts/build.ts",
     "products:build": "tsx scripts/package-products.ts",
     "products:previews": "tsx scripts/capture-previews.ts",
-    "paypal:create-plans": "tsx scripts/paypal-create-plans.ts"
+    "paypal:create-plans": "tsx scripts/paypal-create-plans.ts",
+    "razorpay:create-plans": "tsx scripts/razorpay-create-plans.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

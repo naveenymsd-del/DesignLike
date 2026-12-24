@@ -128,11 +128,13 @@ export interface StoredSubscription {
   status: SubscriptionStatus;
   current_period_end: string | null;
   cancelled_at: string | null;
+  /** True once the subscriber cancelled renewal from Billing (Razorpay keeps "active" until the cycle ends). */
+  cancel_at_period_end?: boolean;
 }
 
 export interface SubscriptionWrite {
   user_id: string;
-  provider: "paypal";
+  provider: "paypal" | "razorpay";
   provider_subscription_id: string;
   provider_plan_id: string;
   plan: PlanId;
@@ -144,7 +146,7 @@ export interface SubscriptionWrite {
   last_synced_at: string;
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function planForPayPalPlanId(planId: string | undefined, configured: Partial<Record<PlanId, string>>): PlanId | null {
   if (!planId) return null;

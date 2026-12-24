@@ -2,7 +2,18 @@ import type { Metadata } from "next";
 import { DashHeader } from "@/components/dashboard/shell";
 import { Badge } from "@/components/ui/badge";
 import { isSupabaseConfigured, publicEnv } from "@/lib/env";
-import { isEmailConfigured, isPayPalConfigured, isServiceRoleConfigured, serverEnv } from "@/lib/env.server";
+import {
+  isEmailConfigured,
+  isPayPalConfigured,
+  isPayPalSubscriptionConfigured,
+  isRazorpaySubscriptionConfigured,
+  isServiceRoleConfigured,
+  serverEnv,
+} from "@/lib/env.server";
+import { razorpayMode } from "@/lib/payments/plan-setup";
+import { site } from "@/config/site";
+import { CopyButton } from "@/components/ui/copy-button";
+import { PaymentPlansPanel } from "@/features/admin/ui/payment-plans-panel";
 import { defaultCommission } from "@/config/site";
 import { saveCommissionAction, saveHomepageAction, saveSeoAction } from "@/features/admin/actions/settings";
 import { adminPage } from "@/features/admin/server";
@@ -35,6 +46,30 @@ export default async function SettingsPage() {
   const creatorBps = typeof commission.creator_share_bps === "number" ? commission.creator_share_bps : defaultCommission.creatorShareBps;
   const updated = (k: string) => (byKey.get(k) ? `Last saved ${formatDateTime(byKey.get(k)?.updated_at)}` : "Not saved yet; defaults apply.");
   const paypalMode = serverEnv.paypalApiBaseUrl.includes("sandbox") ? "Sandbox" : "Live";
+  const razorpayKeyMode = serverEnv.razorpayKeyId ? (razorpayMode(serverEnv.razorpayKeyId) === "live" ? "Live" : "Test Mode") : "Not set";
+  // Webhooks must reach the public deployment, never localhost.
+  const publicBase = site.url.startsWith("https://") ? site.url : "https://designlike.vercel.app";
+  const webhooks = [
+    { label: "PayPal webhook URL", url: `${publicBase}/api/paypal/webhook` },
+    { label: "Razorpay webhook URL", url: `${publicBase}/api/razorpay/webhook` },
+  ];
+  // Presence only (true/false). Values are never read into the page.
+  const paymentEnv: [string, boolean][] = [
+    ["PAYPAL_CLIENT_ID", Boolean(serverEnv.paypalClientId)],
+    ["PAYPAL_CLIENT_SECRET", Boolean(serverEnv.paypalClientSecret)],
+    ["PAYPAL_API_BASE_URL", Boolean(process.env.PAYPAL_API_BASE_URL)],
+    ["PAYPAL_WEBHOOK_ID", Boolean(serverEnv.paypalWebhookId)],
+    ["PAYPAL_PLAN_ID_MONTHLY", Boolean(serverEnv.paypalPlanIdMonthly)],
+    ["PAYPAL_PLAN_ID_YEARLY", Boolean(serverEnv.paypalPlanIdYearly)],
+    ["NEXT_PUBLIC_PAYPAL_CLIENT_ID", Boolean(publicEnv.paypalClientId)],
+    ["RAZORPAY_KEY_ID", Boolean(serverEnv.razorpayKeyId)],
+    ["RAZORPAY_KEY_SECRET", Boolean(serverEnv.razorpayKeySecret)],
+    ["RAZORPAY_WEBHOOK_SECRET", Boolean(serverEnv.razorpayWebhookSecret)],
+    ["RAZORPAY_PLAN_ID_MONTHLY", Boolean(serverEnv.razorpayPlanIdMonthly)],
+    ["RAZORPAY_PLAN_ID_YEARLY", Boolean(serverEnv.razorpayPlanIdYearly)],
+    ["NEXT_PUBLIC_RAZORPAY_KEY_ID", Boolean(serverEnv.razorpayPublicKeyId)],
+    ["SUPABASE_SERVICE_ROLE_KEY", isServiceRoleConfigured()],
+  ];
 
   return (
     <>
@@ -69,8 +104,8 @@ export default async function SettingsPage() {
             ]}
           />
           <p className="text-sm text-graphite">
-            Read-only: checkout currently charges in USD only and no INR gateway is implemented, so these values can&apos;t be changed from here without
-            misrepresenting what checkout does.
+            Read-only: one-time purchases charge in USD through PayPal only, so these values can&apos;t be changed from here without misrepresenting what
+            checkout does. DesignLike Pro subscriptions can also be paid in INR through Razorpay once it&apos;s configured (see Payment plans below).
           </p>
         </Section>
 
@@ -107,10 +142,54 @@ export default async function SettingsPage() {
               { label: "PayPal mode", value: <Badge tone={paypalMode === "Live" ? "premium" : "cobalt"}>{paypalMode}</Badge> },
               { label: "PayPal webhook id", value: <Flag on={Boolean(serverEnv.paypalWebhookId)} /> },
               { label: "PayPal client id (browser)", value: <Flag on={Boolean(publicEnv.paypalClientId)} /> },
+              { label: "Pro subscriptions via PayPal (USD)", value: <Flag on={isPayPalSubscriptionConfigured()} onLabel="Open" offLabel="Off" /> },
+              { label: "Razorpay keys", value: <Badge tone={razorpayKeyMode === "Live" ? "premium" : "cobalt"}>{razorpayKeyMode}</Badge> },
+              { label: "Pro subscriptions via Razorpay (INR, UPI)", value: <Flag on={isRazorpaySubscriptionConfigured()} onLabel="Open" offLabel="Off" /> },
               { label: "Transactional email", value: <Flag on={isEmailConfigured()} /> },
               { label: "Site URL", value: <Flag on={Boolean(process.env.NEXT_PUBLIC_SITE_URL)} offLabel="Using default" /> },
             ]}
           />
+        </Section>
+
+        <Section
+          title="Payment plans"
+          intro="Creates the DesignLike Pro monthly and yearly plans with this deployment's own keys (sandbox/test or live, whichever are set). Plans that already exist at the same price are listed, not duplicated."
+        >
+          <PaymentPlansPanel
+            paypal={{ ready: isPayPalConfigured(), mode: isPayPalConfigured() ? paypalMode : "Not set" }}
+            razorpay={{ ready: Boolean(serverEnv.razorpayKeyId && serverEnv.razorpayKeySecret), mode: razorpayKeyMode }}
+          />
+          <div>
+            <h3 className="font-display text-base font-semibold">Webhook URLs to register</h3>
+            <ul className="mt-2 flex flex-col gap-2 text-sm">
+              {webhooks.map((w) => (
+                <li key={w.url} className="flex flex-wrap items-center gap-2">
+                  <span className="text-graphite">{w.label}:</span>
+                  <code className="break-all font-mono">{w.url}</code>
+                  <CopyButton text={w.url} label="Copy URL" size="sm" variant="ghost" />
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="font-display text-base font-semibold">Payment environment variables</h3>
+            <p className="mt-1 text-sm text-graphite">Set or not set only. Values are never shown.</p>
+            <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+              {paymentEnv.map(([name, present]) => (
+                <div key={name} className="flex items-center justify-between gap-3 border-b border-rule-soft py-1.5">
+                  <dt>
+                    <code className="font-mono">{name}</code>
+                  </dt>
+                  <dd>
+                    <Flag on={present} onLabel="Set" offLabel="Not set" />
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {serverEnv.razorpayKeyId && serverEnv.razorpayPublicKeyId && serverEnv.razorpayKeyId !== serverEnv.razorpayPublicKeyId && (
+              <p className="mt-3 text-sm text-danger">NEXT_PUBLIC_RAZORPAY_KEY_ID must be the same key id as RAZORPAY_KEY_ID. Razorpay stays off until they match.</p>
+            )}
+          </div>
         </Section>
       </div>
     </>
