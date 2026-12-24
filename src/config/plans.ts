@@ -44,7 +44,7 @@ export interface Plan {
 export const PRO_NAME = "DesignLike Pro";
 
 export const plans: Record<PlanId, Plan> = {
-  // PLACEHOLDER prices, owner to confirm: $12 / ₹499 a month, $96 / ₹3,999 a year.
+  // INR prices confirmed by the owner 2026-12-24: ₹299 a month, ₹2,499 a year. USD ($12 / $96) still placeholders.
   monthly: {
     id: "monthly",
     name: "Pro Monthly",
@@ -52,7 +52,7 @@ export const plans: Record<PlanId, Plan> = {
     priceMinor: 1200,
     currency: "USD",
     envVar: "PAYPAL_PLAN_ID_MONTHLY",
-    inrPriceMinor: 49_900,
+    inrPriceMinor: 29_900,
     razorpayEnvVar: "RAZORPAY_PLAN_ID_MONTHLY",
   },
   yearly: {
@@ -62,7 +62,7 @@ export const plans: Record<PlanId, Plan> = {
     priceMinor: 9600,
     currency: "USD",
     envVar: "PAYPAL_PLAN_ID_YEARLY",
-    inrPriceMinor: 399_900,
+    inrPriceMinor: 249_900,
     razorpayEnvVar: "RAZORPAY_PLAN_ID_YEARLY",
   },
 };

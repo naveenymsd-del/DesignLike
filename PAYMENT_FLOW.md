@@ -152,7 +152,7 @@ PayPal stays the international option in USD. Razorpay is the Indian option in I
 
 | Piece | File |
 |---|---|
-| INR prices (**placeholders: ₹499/month, ₹3,999/year, owner-editable, never converted**), provider helpers, default-provider rule | `src/config/plans.ts` |
+| INR prices (**₹299/month, ₹2,499/year, confirmed by the owner; never converted**), provider helpers, default-provider rule | `src/config/plans.ts` |
 | Pure rules: Razorpay status mapping, row derivation, webhook routing | `src/features/subscriptions/razorpay-logic.ts` |
 | HMAC-SHA256 checks (checkout + webhook), constant-time | `src/lib/razorpay/signature.ts` |
 | REST client (create, fetch, cancel at cycle end), basic auth, no SDK | `src/lib/razorpay/api.ts`, server-only wrapper `src/lib/razorpay/client.ts` |
