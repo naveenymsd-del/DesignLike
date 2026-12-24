@@ -21,6 +21,9 @@ export const RESOURCE_TYPES = [
   "tool",
   "inspiration",
   "design-system",
+  "font",
+  "icon-set",
+  "animation",
 ] as const;
 export type ResourceType = (typeof RESOURCE_TYPES)[number];
 
@@ -38,6 +41,9 @@ export const RESOURCE_TYPE_LABELS: Record<ResourceType, string> = {
   tool: "Tool",
   inspiration: "Inspiration",
   "design-system": "Design system",
+  font: "Font",
+  "icon-set": "Icon set",
+  animation: "Animation",
 };
 
 export type Tier = "free" | "premium";
@@ -128,7 +134,36 @@ export interface GeneratedCode {
   html?: string;
 }
 
-export type LibraryGroup = "typography" | "background" | "interactive" | "effect" | "transition";
+export type LibraryGroup =
+  | "typography"
+  | "background"
+  | "interactive"
+  | "effect"
+  | "transition"
+  | "button"
+  | "card"
+  | "hover"
+  | "cursor"
+  | "three-d"
+  | "hero"
+  | "section"
+  | "dashboard";
+
+export const LIBRARY_GROUP_LABELS: Record<LibraryGroup, string> = {
+  typography: "Typography",
+  background: "Backgrounds",
+  interactive: "Interactive",
+  effect: "Effects",
+  transition: "Transitions",
+  button: "Buttons",
+  card: "Cards",
+  hover: "Hover effects",
+  cursor: "Cursors",
+  "three-d": "3D",
+  hero: "Hero sections",
+  section: "Sections",
+  dashboard: "Dashboards",
+};
 
 export interface LibraryEntry {
   key: string;

@@ -45,15 +45,18 @@ export function UserMenuButton({
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex size-10 items-center justify-center rounded-full bg-ink font-display font-bold text-white"
+        className="inline-flex h-9 max-w-[14rem] items-center gap-2 rounded-full border border-rule bg-mat pl-1 pr-3.5 text-sm font-medium text-ink hover:border-ink"
       >
-        <span aria-hidden>{initial}</span>
-        <span className="sr-only">Account menu for {name}</span>
+        <span aria-hidden className="grid size-7 place-items-center rounded-full bg-ink text-xs font-semibold text-white">
+          {initial}
+        </span>
+        <span className="truncate lowercase">{name}</span>
+        <span className="sr-only">, account menu</span>
       </button>
       {open && (
         <div
           id={menuId}
-          className="absolute right-0 top-12 w-60 overflow-hidden rounded-panel border border-rule bg-sheet shadow-lift-2 [animation:dl-rise_var(--dur-fast)_var(--ease-out)]"
+          className="absolute right-0 top-12 w-60 overflow-hidden rounded-panel border border-rule bg-mat shadow-lift-2 [animation:dl-rise_var(--dur-fast)_var(--ease-out)]"
         >
           <div className="border-b border-rule-soft px-4 py-3">
             <p className="truncate text-sm font-semibold">{name}</p>

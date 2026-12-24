@@ -23,7 +23,7 @@ export function NewsletterForm({ tone = "light" }: { tone?: "light" | "dark" }) 
           placeholder="you@studio.com"
           className={cn(
             "h-11 min-w-0 flex-1 rounded-control border px-3.5 text-sm",
-            dark ? "border-white/20 bg-white/5 text-white placeholder:text-white/40" : "border-rule bg-sheet text-ink",
+            dark ? "rounded-full border-rule bg-mat text-ink placeholder:text-graphite" : "rounded-full border-transparent bg-sheet-2 text-ink placeholder:text-graphite",
           )}
         />
         <button
@@ -31,13 +31,13 @@ export function NewsletterForm({ tone = "light" }: { tone?: "light" | "dark" }) 
           disabled={pending}
           className={cn(
             "h-11 rounded-control px-4 text-sm font-medium transition-colors disabled:opacity-60",
-            dark ? "bg-white text-ink hover:bg-lamp" : "bg-ink text-white hover:bg-ink-2",
+            "rounded-full bg-ink px-5 text-white hover:bg-[#2a2a31]",
           )}
         >
           {pending ? "Subscribing…" : "Subscribe"}
         </button>
       </div>
-      <p aria-live="polite" className={cn("min-h-5 text-xs", state?.ok ? (dark ? "text-[#9fe8c8]" : "text-success") : dark ? "text-[#ffb4ab]" : "text-danger")}>
+      <p aria-live="polite" className={cn("min-h-5 text-xs", state?.ok ? "text-success" : "text-danger")}>
         {state?.message}
       </p>
     </form>

@@ -1,39 +1,53 @@
 @import "tailwindcss";
+@import "../styles/motion.css";
 
 /*
- * DesignLike design tokens — "Light Table" direction.
- * Every colour, radius, shadow, duration and easing used in the product lives here.
- * Components reference these through Tailwind theme utilities (bg-mat, text-ink, rounded-slide…)
- * or directly through var(--token). See DESIGN_SYSTEM.md.
+ * DesignLike design tokens — "Open Gallery" direction (see docs/ART_DIRECTION.md).
+ * A white room where the work is the only colour. Action is an ink-black pill;
+ * the cobalt accent (#3D4BFF) is reserved for focus rings, links in body copy and
+ * selected filters. PRO is a dark chip with warm metallic type, FREE a quiet grey chip.
+ * Utility names (bg-mat, bg-sheet, text-ink, border-rule, bg-stage…) are stable across
+ * directions, so dashboards, admin and creator pages follow automatically.
+ * See DESIGN_SYSTEM.md for contrast figures.
  */
 
 :root {
-  /* Surfaces — the cool lightbox mat and the paper specimens laid on it */
-  --mat: #e8ebf0;
-  --mat-deep: #dde1e8;
-  --sheet: #ffffff;
-  --sheet-2: #f4f6f9;
+  color-scheme: light;
+
+  /* Surfaces */
+  --mat: #ffffff; /* page */
+  --mat-deep: #f7f7f8; /* recessed bands, footer */
+  --sheet: #ffffff; /* panels, inputs */
+  --sheet-2: #f4f4f6; /* pill fills, hover rows, quiet panels */
 
   /* Ink */
-  --ink: #141620;
-  --ink-2: #33384a;
-  --graphite: #565c6e;
-  --rule: #c7ccd6;
-  --rule-soft: #d9dde5;
+  --ink: #16161a; /* 17.9:1 on white */
+  --ink-2: #3b3b43; /* body copy, 10.9:1 */
+  --graphite: #6e6e78; /* secondary text, 5.0:1 on white, 4.6:1 on sheet-2 */
+  --rule: #ececef;
+  --rule-soft: #f2f2f4;
 
-  /* Accents — cobalt for action, magenta for premium/value, lamp for light */
-  --cobalt: #2433ff;
-  --cobalt-ink: #1a24c2;
-  --cobalt-wash: #e4e7ff;
-  --magenta: #c8166a;
-  --magenta-wash: #fbe3ee;
+  /* Accent — cobalt, for focus, links in copy and selected filters only.
+     (The `magenta` utilities are kept for older markup and now resolve to warm metal.) */
+  --cobalt: #3d4bff; /* 5.6:1 on white; white text on it 5.6:1 */
+  --cobalt-deep: #3d4bff;
+  --cobalt-ink: #2c38e0; /* hover */
+  --cobalt-wash: #eef0ff;
+  --magenta: #7a5a1f; /* warm metal as text on light: 6.4:1 */
+  --magenta-deep: #5f4516;
+  --magenta-wash: #f6efe0;
   --lamp: #fff2c2;
 
-  /* Stage — the dark inset where live previews play */
-  --stage: #0d0f1e;
-  --stage-2: #171a30;
-  --stage-rule: #2a2f4d;
-  --stage-text: #e9ebff;
+  /* Premium chip — dark body, warm metallic type */
+  --metal-1: #c9a86a;
+  --metal-2: #f1ddb0;
+  --chip-pro: #16161a;
+
+  /* Stage — where live previews play (dark, so the work glows) */
+  --stage: #0d0e14;
+  --stage-2: #17181f;
+  --stage-rule: #2a2c38;
+  --stage-text: #eef0ff;
   --stage-muted: #9ca2c4;
 
   /* Status (always paired with an icon or text, never colour alone) */
@@ -44,16 +58,20 @@
   --danger: #b3261e;
   --danger-wash: #fbe2df;
 
-  /* Radii — hierarchy, not one radius for everything */
+  /* Radii */
   --r-slide: 6px; /* specimen mounts */
-  --r-control: 10px; /* inputs, buttons */
-  --r-panel: 18px; /* large panels, dialogs */
+  --r-control: 10px; /* inputs, textareas (buttons and filters are pills via rounded-full) */
+  --r-card: 8px; /* gallery previews */
+  --r-panel: 16px; /* panels, dialogs */
   --r-pill: 999px;
 
-  /* Elevation — cool-tinted, lifted off the mat */
-  --lift-0: 0 1px 0 rgb(20 22 32 / 0.06);
-  --lift-1: 0 1px 0 rgb(20 22 32 / 0.06), 0 10px 22px -14px rgb(22 26 60 / 0.35);
-  --lift-2: 0 1px 0 rgb(20 22 32 / 0.05), 0 24px 48px -22px rgb(22 26 60 / 0.45);
+  /* Elevation — used sparingly: menus and dialogs only */
+  --lift-0: 0 0 0 0 transparent;
+  --lift-1:
+    0 1px 2px rgb(22 22 26 / 0.05), 0 8px 24px -12px rgb(22 22 26 / 0.12);
+  --lift-2:
+    0 2px 6px rgb(22 22 26 / 0.06), 0 24px 48px -20px rgb(22 22 26 / 0.22);
+  --glow-cobalt: 0 8px 24px -10px rgb(61 75 255 / 0.45);
 
   /* Motion */
   --dur-fast: 140ms;
@@ -62,13 +80,16 @@
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Focus */
-  --focus: 0 0 0 2px var(--sheet), 0 0 0 4px var(--cobalt);
+  --focus-ring: #3d4bff;
+  --focus: 0 0 0 2px #ffffff, 0 0 0 4px var(--focus-ring);
 
   /* Layout */
-  --gutter: clamp(1rem, 3vw, 2rem);
-  --max: 1360px;
+  --gutter: clamp(1rem, 2.4vw, 2rem);
+  --max: 1440px;
+  --header-h: 4rem;
 }
 
 @theme inline {
@@ -82,9 +103,11 @@
   --color-rule: var(--rule);
   --color-rule-soft: var(--rule-soft);
   --color-cobalt: var(--cobalt);
+  --color-cobalt-deep: var(--cobalt-deep);
   --color-cobalt-ink: var(--cobalt-ink);
   --color-cobalt-wash: var(--cobalt-wash);
   --color-magenta: var(--magenta);
+  --color-magenta-deep: var(--magenta-deep);
   --color-magenta-wash: var(--magenta-wash);
   --color-lamp: var(--lamp);
   --color-stage: var(--stage);
@@ -101,115 +124,102 @@
 
   --radius-slide: var(--r-slide);
   --radius-control: var(--r-control);
+  --radius-card: var(--r-card);
   --radius-panel: var(--r-panel);
 
   --shadow-lift-0: var(--lift-0);
   --shadow-lift-1: var(--lift-1);
   --shadow-lift-2: var(--lift-2);
+  --shadow-glow: var(--glow-cobalt);
 
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", monospace;
+  /* One family: Geist for display and interface, Geist Mono for code only. */
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
   --ease-out-dl: var(--ease-out);
   --ease-spring-dl: var(--ease-spring);
+  --ease-expo-dl: var(--ease-expo);
 
-  /* Type scale — major third on a 16px base */
+  /* Type scale — calm and large at the top, nothing decorative */
   --text-micro: 0.75rem;
+  --text-caption: 0.8125rem;
   --text-small: 0.875rem;
   --text-body: 1rem;
-  --text-lead: 1.25rem;
-  --text-h4: 1.5625rem;
-  --text-h3: 1.953rem;
-  --text-h2: clamp(2rem, 4vw, 3.05rem);
-  --text-h1: clamp(2.6rem, 7vw, 5.4rem);
-  --text-mega: clamp(3.2rem, 11vw, 9.5rem);
+  --text-lead: 1.0625rem;
+  --text-h4: 1.375rem;
+  --text-h3: 1.75rem;
+  --text-h2: clamp(1.75rem, 3vw, 2.25rem);
+  --text-h1: clamp(2.5rem, 5.2vw, 4.5rem);
+  --text-mega: clamp(2.9rem, 7.4vw, 6.5rem);
 
   --breakpoint-xs: 26rem;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+    background: var(--mat);
+  }
+
+  body {
+    background: var(--mat);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--cobalt);
+    color: #fff;
+  }
 }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 5rem;
-}
-
-body {
-  background: var(--mat);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.6;
-  text-rendering: optimizeLegibility;
-}
-
-/* The mat has a faint measurement grid, like a cutting mat on a light table */
-.mat-grid {
-  background-color: var(--mat);
-  background-image:
-    linear-gradient(to right, rgb(20 22 32 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(20 22 32 / 0.045) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-  text-wrap: balance;
-}
-
-p {
-  text-wrap: pretty;
-}
-
-::selection {
-  background: var(--cobalt);
-  color: #fff;
-}
-
+/* Unlayered on purpose: the focus ring must win over any utility shadow. */
 :focus-visible {
   outline: none;
   box-shadow: var(--focus);
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
-/* Stage surfaces need a focus ring that reads on dark */
 .stage :focus-visible {
-  box-shadow: 0 0 0 2px var(--stage), 0 0 0 4px #8f99ff;
+  box-shadow:
+    0 0 0 2px var(--stage),
+    0 0 0 4px #9aa3ff;
 }
 
-/* Specimen mount: crop marks drawn at the four corners */
+/* Kept for pages outside the public shell that still reference it; renders as plain white. */
+.mat-grid {
+  background-color: var(--mat);
+}
+
+/* Retired decoration: crop marks are no longer drawn. Class kept so older markup stays valid. */
 .specimen {
   position: relative;
-}
-.specimen::before,
-.specimen::after {
-  content: "";
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  pointer-events: none;
-  border-color: var(--graphite);
-  opacity: 0.55;
-}
-.specimen::before {
-  top: -7px;
-  left: -7px;
-  border-top: 1px solid;
-  border-left: 1px solid;
-}
-.specimen::after {
-  bottom: -7px;
-  right: -7px;
-  border-bottom: 1px solid;
-  border-right: 1px solid;
 }
 
 .stage {
@@ -223,14 +233,15 @@ p {
   left: 1rem;
   top: -4rem;
   z-index: 100;
-  padding: 0.6rem 1rem;
+  padding: 0.6rem 1.1rem;
   background: var(--ink);
   color: #fff;
-  border-radius: var(--r-control);
+  font-weight: 500;
+  border-radius: var(--r-pill);
   transition: top var(--dur-fast) var(--ease-out);
 }
 .skip-link:focus {
-  top: 1rem;
+  top: 0.75rem;
 }
 
 .container-dl {
@@ -238,6 +249,13 @@ p {
   max-width: var(--max);
   margin-inline: auto;
   padding-inline: var(--gutter);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Prose for long-form pages (legal, help, blog) */
@@ -293,14 +311,27 @@ p {
   tab-size: 2;
 }
 
+input[type="range"] {
+  accent-color: var(--ink);
+}
+
 @keyframes dl-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes dl-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 
@@ -314,10 +345,171 @@ p {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, var(--mat-deep) 0%, var(--sheet-2) 50%, var(--mat-deep) 100%);
+  background: linear-gradient(90deg, var(--sheet-2) 0%, #fafafa 50%, var(--sheet-2) 100%);
   background-size: 200% 100%;
   animation: dl-shimmer 1.6s linear infinite;
   border-radius: var(--r-slide);
+}
+
+/* Prices, counts and other figures line up. */
+.tabular,
+output,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------------ tier chips */
+/* PRO: small dark chip, warm metallic type. FREE: light grey chip, ink type. Both carry text. */
+.chip-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  height: 1.375rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chip-free {
+  background: var(--sheet-2);
+  color: var(--ink);
+}
+.chip-pro {
+  background: linear-gradient(180deg, #2a2a31, var(--chip-pro));
+  box-shadow:
+    inset 0 0 0 1px rgb(241 221 176 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.chip-pro > span {
+  background: linear-gradient(100deg, var(--metal-1) 0%, var(--metal-2) 48%, var(--metal-1) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.chip-pro > span:first-child {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ------------------------------------------------------------------ gallery tiles */
+/* The frame stays put; only the picture inside lifts. A soft light passes over it on hover. */
+.tile-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--sheet-2);
+}
+.tile-media {
+  position: absolute;
+  inset: 0;
+  transition: transform 800ms var(--ease-expo);
+}
+.tile-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(22 22 26 / 0.06);
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  transition: background-position 1200ms var(--ease-expo);
+}
+@media (hover: hover) {
+  .group:hover .tile-media {
+    transform: scale(1.03);
+  }
+  .group:hover .tile-frame::after {
+    background-position: -30% 0;
+  }
+}
+
+/* ------------------------------------------------------------------ poster frames */
+/* Shown until a live preview is ready: a designed still, never empty black. */
+.poster-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: opacity 700ms var(--ease-out);
+}
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.2 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+.live-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 700ms var(--ease-out);
+}
+.live-layer[data-ready="true"] {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ studio sweep */
+/* The backdrop behind the detail-page stage: a seamless light-grey sweep lit from above-left. */
+.studio-sweep {
+  background:
+    radial-gradient(120% 80% at 25% 0%, #ffffff 0%, rgb(255 255 255 / 0) 60%),
+    radial-gradient(90% 60% at 50% 115%, #dedee4 0%, rgb(222 222 228 / 0) 70%),
+    linear-gradient(180deg, #f5f5f7 0%, #ececf0 100%);
+}
+
+/* ------------------------------------------------------------------ home entrance */
+/* One orchestrated entrance, home page only. Lines rise out of a mask, then the wall settles. */
+@keyframes dl-line {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes dl-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(56px) scale(0.96);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.enter-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.enter-line > span {
+  display: block;
+  animation: dl-line 1100ms var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+.enter-fade {
+  animation: dl-rise 900ms var(--ease-expo) both;
+  animation-delay: var(--d, 500ms);
+}
+.enter-tile {
+  animation: dl-settle 1400ms var(--ease-expo) both;
+  animation-delay: calc(var(--i, 0) * 110ms + 380ms);
 }
 
 @media (prefers-reduced-motion: reduce) {

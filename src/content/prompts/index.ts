@@ -1,7 +1,8 @@
 import type { PromptEntry } from "@/types/catalog";
+import { conceptPrompts } from "./concepts";
+import { sectionPrompts } from "./sections";
 
-// Prompt entries live in sibling files and are appended here by the content workstream.
-export const prompts: PromptEntry[] = [];
+export const prompts: PromptEntry[] = [...conceptPrompts, ...sectionPrompts];
 
 export function getPrompt(slug: string) {
   return prompts.find((p) => p.slug === slug);

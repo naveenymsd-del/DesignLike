@@ -1,0 +1,170 @@
+{
+  "ovra": {
+    "slug": "ovra",
+    "name": "Ovra",
+    "version": "1.000",
+    "glyphCount": 112,
+    "chars": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz .,:;!?'\"`‘’“”-–—_()[]{}/\\|+−=×÷<>^~*#%&@$€£¥°•·…",
+    "kerningPairs": {
+      "Regular": 891,
+      "Bold": 931
+    },
+    "files": [
+      {
+        "name": "Ovra-Regular.otf",
+        "bytes": 16212,
+        "style": "Regular",
+        "format": "otf"
+      },
+      {
+        "name": "Ovra-Regular.woff2",
+        "bytes": 7472,
+        "style": "Regular",
+        "format": "woff2"
+      },
+      {
+        "name": "Ovra-Bold.otf",
+        "bytes": 16436,
+        "style": "Bold",
+        "format": "otf"
+      },
+      {
+        "name": "Ovra-Bold.woff2",
+        "bytes": 7484,
+        "style": "Bold",
+        "format": "woff2"
+      }
+    ],
+    "zip": {
+      "name": "Ovra-DesignLike.zip",
+      "bytes": 35476
+    },
+    "basePath": "/fonts/designlike/ovra/"
+  },
+  "kestril": {
+    "slug": "kestril",
+    "name": "Kestril",
+    "version": "1.000",
+    "glyphCount": 112,
+    "chars": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz .,:;!?'\"`‘’“”-–—_()[]{}/\\|+−=×÷<>^~*#%&@$€£¥°•·…",
+    "kerningPairs": {
+      "Regular": 832,
+      "Bold": 850
+    },
+    "files": [
+      {
+        "name": "Kestril-Regular.otf",
+        "bytes": 16656,
+        "style": "Regular",
+        "format": "otf"
+      },
+      {
+        "name": "Kestril-Regular.woff2",
+        "bytes": 7224,
+        "style": "Regular",
+        "format": "woff2"
+      },
+      {
+        "name": "Kestril-Bold.otf",
+        "bytes": 16728,
+        "style": "Bold",
+        "format": "otf"
+      },
+      {
+        "name": "Kestril-Bold.woff2",
+        "bytes": 7364,
+        "style": "Bold",
+        "format": "woff2"
+      }
+    ],
+    "zip": {
+      "name": "Kestril-DesignLike.zip",
+      "bytes": 34823
+    },
+    "basePath": "/fonts/designlike/kestril/"
+  },
+  "tumla": {
+    "slug": "tumla",
+    "name": "Tumla",
+    "version": "1.000",
+    "glyphCount": 112,
+    "chars": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz .,:;!?'\"`‘’“”-–—_()[]{}/\\|+−=×÷<>^~*#%&@$€£¥°•·…",
+    "kerningPairs": {
+      "Regular": 813,
+      "Bold": 771
+    },
+    "files": [
+      {
+        "name": "Tumla-Regular.otf",
+        "bytes": 23508,
+        "style": "Regular",
+        "format": "otf"
+      },
+      {
+        "name": "Tumla-Regular.woff2",
+        "bytes": 11284,
+        "style": "Regular",
+        "format": "woff2"
+      },
+      {
+        "name": "Tumla-Bold.otf",
+        "bytes": 23392,
+        "style": "Bold",
+        "format": "otf"
+      },
+      {
+        "name": "Tumla-Bold.woff2",
+        "bytes": 11632,
+        "style": "Bold",
+        "format": "woff2"
+      }
+    ],
+    "zip": {
+      "name": "Tumla-DesignLike.zip",
+      "bytes": 52794
+    },
+    "basePath": "/fonts/designlike/tumla/"
+  },
+  "ledra": {
+    "slug": "ledra",
+    "name": "Ledra",
+    "version": "1.000",
+    "glyphCount": 112,
+    "chars": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz !\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~€£¥°•·…–—−×÷‘’“”",
+    "kerningPairs": {
+      "Regular": 0,
+      "Bold": 0
+    },
+    "files": [
+      {
+        "name": "Ledra-Regular.otf",
+        "bytes": 44216,
+        "style": "Regular",
+        "format": "otf"
+      },
+      {
+        "name": "Ledra-Regular.woff2",
+        "bytes": 2816,
+        "style": "Regular",
+        "format": "woff2"
+      },
+      {
+        "name": "Ledra-Bold.otf",
+        "bytes": 44180,
+        "style": "Bold",
+        "format": "otf"
+      },
+      {
+        "name": "Ledra-Bold.woff2",
+        "bytes": 2880,
+        "style": "Bold",
+        "format": "woff2"
+      }
+    ],
+    "zip": {
+      "name": "Ledra-DesignLike.zip",
+      "bytes": 14295
+    },
+    "basePath": "/fonts/designlike/ledra/"
+  }
+}

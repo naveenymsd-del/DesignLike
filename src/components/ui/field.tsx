@@ -2,9 +2,9 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export const inputClass =
-  "w-full rounded-control border border-rule bg-sheet px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-graphite/70 " +
+  "w-full rounded-control border border-rule bg-sheet px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-graphite " +
   "transition-[border-color,box-shadow] duration-150 hover:border-graphite focus-visible:border-cobalt " +
-  "aria-[invalid=true]:border-danger disabled:bg-sheet-2";
+  "aria-[invalid=true]:border-danger disabled:bg-sheet-2 disabled:text-graphite";
 
 interface FieldProps {
   id: string;

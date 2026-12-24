@@ -1,0 +1,44 @@
+/*
+ * DesignLike motion tokens. Generated from src/lib/motion/tokens.ts (motionCss()).
+ * Springs are CSS linear() easings paired with their settle duration:
+ *   transition: transform var(--dur-spring-snappy) var(--ease-spring-snappy);
+ * Under prefers-reduced-motion every duration collapses to a near-instant value,
+ * so state still changes and transitionend still fires.
+ */
+:root {
+  --ease-spring-snappy: linear(0, 0.0061 1.25%, 0.015 2%, 0.0273 2.75%, 0.061 4.25%, 0.1041 5.75%, 0.1542 7.25%, 0.2092 8.75%, 0.4559 15%, 0.5591 17.75%, 0.6116 19.25%, 0.6609 20.75%, 0.7069 22.25%, 0.7493 23.75%, 0.8178 26.5%, 0.8501 28%, 0.8789 29.5%, 0.9045 31%, 0.9271 32.5%, 0.9466 34%, 0.9661 35.75%, 0.9937 39%, 1.0119 42.25%, 1.0239 46%, 1.0293 50.25%, 1.0276 56.75%, 1.0109 72%, 1.0042 80.5%, 1.0003 90.75%, 1);
+  --dur-spring-snappy: 400ms;
+  --ease-spring-soft: linear(0, 0.0047 1.25%, 0.0212 2.75%, 0.047 4.25%, 0.0859 6%, 0.1248 7.5%, 0.1743 9.25%, 0.3788 16%, 0.4723 19.25%, 0.5638 22.75%, 0.6442 26.25%, 0.7087 29.5%, 0.7675 33%, 0.8194 36.75%, 0.8612 40.5%, 0.9001 45%, 0.9306 49.75%, 0.9553 55.25%, 0.9731 61.25%, 0.9854 68%, 0.9933 76%, 0.9977 85.75%, 1);
+  --dur-spring-soft: 580ms;
+  --ease-spring-bouncy: linear(0, 0.0011 0.25%, 0.0093 0.75%, 0.0164 1%, 0.0358 1.5%, 0.048 1.75%, 0.0771 2.25%, 0.1117 2.75%, 0.1512 3.25%, 0.2181 4%, 0.3181 5%, 0.3985 5.75%, 0.6746 8.25%, 0.8045 9.5%, 0.8766 10.25%, 0.9433 11%, 1.004 11.75%, 1.0408 12.25%, 1.0904 13%, 1.1196 13.5%, 1.1457 14%, 1.179 14.75%, 1.1975 15.25%, 1.2196 16%, 1.2353 16.75%, 1.2451 17.5%, 1.2493 18.25%, 1.2472 19.25%, 1.2406 20%, 1.2261 21%, 1.2118 21.75%, 1.1891 22.75%, 1.055 27.75%, 1.025 29%, 0.999 30.25%, 0.9737 31.75%, 0.9579 33%, 0.9468 34.25%, 0.9395 35.75%, 0.938 37.5%, 0.9425 39.25%, 0.9528 41.25%, 0.9847 46%, 0.9991 48.5%, 1.0098 51.25%, 1.0149 54%, 1.0143 57.75%, 1.0005 66.75%, 0.9964 72%, 1.0008 89.25%, 1);
+  --dur-spring-bouncy: 1070ms;
+  --ease-spring-gentle: linear(0, 0.0054 1.5%, 0.0234 3.25%, 0.0514 5%, 0.0925 7%, 0.1341 8.75%, 0.1793 10.5%, 0.3856 18%, 0.4773 21.5%, 0.567 25.25%, 0.6463 29%, 0.7063 32.25%, 0.762 35.75%, 0.8091 39.25%, 0.851 43%, 0.8909 47.5%, 0.9244 52.5%, 0.9509 58%, 0.9704 64%, 0.9842 70.75%, 0.9932 78.5%, 0.9984 88.25%, 1);
+  --dur-spring-gentle: 720ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-quart: cubic-bezier(0.5, 0, 0.75, 0);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --dur-instant: 90ms;
+  --dur-quick: 160ms;
+  --dur-moderate: 260ms;
+  --dur-deliberate: 420ms;
+  --dur-unhurried: 640ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ease-spring-snappy: linear(0, 1);
+    --dur-spring-snappy: 1ms;
+    --ease-spring-soft: linear(0, 1);
+    --dur-spring-soft: 1ms;
+    --ease-spring-bouncy: linear(0, 1);
+    --dur-spring-bouncy: 1ms;
+    --ease-spring-gentle: linear(0, 1);
+    --dur-spring-gentle: 1ms;
+    --dur-instant: 1ms;
+    --dur-quick: 1ms;
+    --dur-moderate: 1ms;
+    --dur-deliberate: 1ms;
+    --dur-unhurried: 1ms;
+  }
+}

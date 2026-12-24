@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 type Tone = "neutral" | "cobalt" | "premium" | "success" | "warning" | "danger" | "stage";
 
 const tones: Record<Tone, string> = {
-  neutral: "bg-sheet-2 text-ink-2 border-rule-soft",
+  neutral: "bg-sheet-2 text-ink-2 border-transparent",
   cobalt: "bg-cobalt-wash text-cobalt-ink border-transparent",
   premium: "bg-magenta-wash text-magenta border-transparent",
   success: "bg-success-wash text-success border-transparent",
@@ -28,5 +28,16 @@ export function Badge({ tone = "neutral", children, className }: { tone?: Tone; 
 }
 
 export function TierBadge({ tier }: { tier: "free" | "premium" }) {
-  return tier === "free" ? <Badge tone="success">Free</Badge> : <Badge tone="premium">Premium</Badge>;
+  return <TierChip premium={tier === "premium"} />;
+}
+
+/** Card and listing tier tag. PRO is a dark chip with warm metallic text; FREE a light grey chip. */
+export function TierChip({ premium, price, className }: { premium: boolean; price?: string; className?: string }) {
+  if (!premium) return <span className={cn("chip-tier chip-free", className)}>Free</span>;
+  return (
+    <span className={cn("chip-tier chip-pro", className)}>
+      <span>PRO</span>
+      {price && <span>{price}</span>}
+    </span>
+  );
 }

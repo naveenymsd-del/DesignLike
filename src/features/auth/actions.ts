@@ -84,20 +84,22 @@ export async function signUpAction(_prev: AuthState, formData: FormData): Promis
   const supabase = await createSupabaseServerClient();
   if (!supabase) return notConfigured;
 
+  // New accounts land on onboarding unless they came from somewhere specific (e.g. the creator application).
+  const next = safeRedirectPath(String(formData.get("next") ?? ""), "/onboarding");
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       // display_name is a convenience copy only. Roles are never read from user metadata.
       data: { display_name: parsed.data.displayName },
-      emailRedirectTo: `${await origin()}/auth/confirm?next=/onboarding`,
+      emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) {
     if (error.code === "weak_password") return { ok: false, fieldErrors: { password: "Choose a stronger password." } };
     return { ok: false, message: "We couldn't create the account. Try again, or sign in if you already have one." };
   }
-  if (data.session) redirect("/onboarding");
+  if (data.session) redirect(next);
   redirect(`/verify-email?email=${encodeURIComponent(parsed.data.email)}`);
 }
 

@@ -17,6 +17,14 @@ const groupType: Record<LibraryGroup, ResourceType> = {
   interactive: "component",
   effect: "animated-component",
   transition: "animated-component",
+  button: "component",
+  card: "component",
+  hover: "animated-component",
+  cursor: "animated-component",
+  "three-d": "3d",
+  hero: "section",
+  section: "section",
+  dashboard: "section",
 };
 const groupCategory: Record<LibraryGroup, string> = {
   typography: "animated-components",
@@ -24,6 +32,14 @@ const groupCategory: Record<LibraryGroup, string> = {
   interactive: "ui-components",
   effect: "animated-components",
   transition: "animated-components",
+  button: "ui-components",
+  card: "ui-components",
+  hover: "animated-components",
+  cursor: "animated-components",
+  "three-d": "3d",
+  hero: "sections",
+  section: "sections",
+  dashboard: "sections",
 };
 
 const libraryResources: Resource[] = library.map((e) => ({

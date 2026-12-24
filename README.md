@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DesignLike
 
-## Getting Started
+**Design beyond the expected.** DesignLike is a library of original design resources: live animated components with playgrounds, website concepts, sections, backgrounds, AI prompts and a prompt builder, an inspiration library, 15 browser design tools, and a moderated creator marketplace with PayPal checkout.
 
-First, run the development server:
+Built with Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, Supabase (Auth, Postgres with RLS, Storage) and PayPal Orders v2.
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local     # values can stay empty for a first look
+npm run dev                    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With no environment values the public site works fully from the in-repo catalogue: browsing, search, previews, playgrounds for free components, free prompts, the prompt builder, tools and inspiration. Account, checkout and dashboard features show a clear "needs configuration" state until you connect the services below.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server (Turbopack) |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run typecheck` | Generates route types (`next typegen`) and runs `tsc` |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | Browser tests (Playwright) against a production build. Run `npm run build` first and `npx playwright install chromium` once |
+| `npm run check` | typecheck + lint + unit tests |
+| `npm run seed:generate` | Writes `supabase/seed.sql` from the in-repo catalogue |
 
-## Learn More
+> Windows note: if Vitest fails with `Cannot read properties of undefined (reading 'config')`, run it from a path whose drive letter matches the real casing (e.g. `D:\DesignLike`, not `d:\…`).
 
-To learn more about Next.js, take a look at the following resources:
+## Connecting Supabase
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a project at supabase.com. In **Project settings → API**, copy the Project URL, the publishable (anon) key and the service-role key into `.env.local`:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY`: server only. Never prefix it with `NEXT_PUBLIC_`, and never paste it anywhere public.
+2. Apply the schema. Either use the CLI (`supabase link --project-ref <ref>`, then `supabase db push`), or run each file in `supabase/migrations/` in order in the SQL editor.
+3. Load the catalogue: run `supabase/seed.sql` (it's idempotent; regenerate it with `npm run seed:generate` after changing content).
+4. In **Authentication → URL configuration**, set the Site URL to your `NEXT_PUBLIC_SITE_URL` and add `<site>/auth/confirm` as a redirect URL. Point the email templates' links at `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=<type>`.
+5. **First administrator.** Sign up normally with the admin's email address and confirm it. Then, in the SQL editor (which runs as a privileged role and can't be reached from the app), run:
+   ```sql
+   select public.bootstrap_first_admin('<admin email>');
+   ```
+   This only works while no admin exists. Admins can't be created from the app, and users can't promote themselves: the database rejects role changes from anyone but an active admin or the server.
+6. Optional: run `supabase/tests/rls_checks.sql` (`supabase test db`) to check the policies.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Connecting PayPal (sandbox first)
 
-## Deploy on Vercel
+1. At developer.paypal.com, create a **Sandbox** REST app and copy its client ID and secret into `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET`. Keep `PAYPAL_API_BASE_URL=https://api-m.sandbox.paypal.com`.
+2. Add a webhook pointing to `https://<your-site>/api/paypal/webhook`, with the events `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.DENIED`, `PAYMENT.CAPTURE.DECLINED`, `PAYMENT.CAPTURE.REFUNDED` and `PAYMENT.CAPTURE.REVERSED`. Copy its ID into `PAYPAL_WEBHOOK_ID`. Webhooks need a public URL: use a deployed preview or a tunnel.
+3. Test with sandbox buyer accounts. See PAYMENT_FLOW.md for the full test checklist.
+4. Go live only after the sandbox checklist passes **and** the legal pages are reviewed. Then swap in Live credentials, set `PAYPAL_API_BASE_URL=https://api-m.paypal.com` and create a live webhook.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Checkout is USD through PayPal's international flow. Indian buyers can pay with internationally enabled cards or PayPal balances. Domestic INR checkout isn't offered (see PAYMENT_FLOW.md).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Email (optional)
+
+Set `EMAIL_PROVIDER_API_KEY` and `EMAIL_FROM_ADDRESS` (Resend-compatible API, or override `EMAIL_PROVIDER_API_URL`). Without them no transactional email is sent and the app never claims otherwise. Supabase still sends its own auth emails.
+
+## Deploying to Vercel
+
+1. Import the repository, framework preset Next.js.
+2. Add the same environment variables for Production and Preview (sandbox credentials for Preview).
+3. Set `NEXT_PUBLIC_SITE_URL` to the production URL, and update the Supabase redirect URLs and the PayPal webhook URL to match.
+
+## Documentation
+
+- PRODUCT_REQUIREMENTS.md: what we're building and why
+- PROJECT_PLAN.md: phases and scope
+- TECHNICAL_ARCHITECTURE.md: structure, rendering, boundaries
+- DATABASE_SCHEMA.md: tables, RLS, storage, functions
+- SECURITY.md: threat model and controls
+- PAYMENT_FLOW.md: checkout, webhooks, refunds, commission
+- DESIGN_SYSTEM.md: the "Light Table" visual system
+- TESTING_PLAN.md: what's tested and how
+- IMPLEMENTATION_STATUS.md: what's done, what's pending, what needs your input
+- docs/ENGINEERING_RULES.md: rules for anyone changing the code
+
+## Content and licensing
+
+Every resource, preview, prompt and inspiration study in this repository is original DesignLike work. External inspiration entries are labelled as external and link out without copying. Legal pages under `/legal` are drafts and need review by a lawyer before launch.

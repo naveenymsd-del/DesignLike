@@ -1,7 +1,7 @@
 "use client";
 
+import { IconCheck, IconCopy } from "@/components/icons";
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
 import { useToast } from "./toast";
 import { buttonClass } from "./button";
 
@@ -61,7 +61,7 @@ export function CopyButton({
 
   return (
     <button type="button" onClick={handle} className={buttonClass(variant, size, className)}>
-      {copied ? <Check aria-hidden className="size-4" /> : <Copy aria-hidden className="size-4" />}
+      {copied ? <IconCheck aria-hidden className="size-4" /> : <IconCopy aria-hidden className="size-4" />}
       <span>{copied ? "Copied" : label}</span>
     </button>
   );

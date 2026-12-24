@@ -1,7 +1,291 @@
 import type { InspirationEntry } from "@/types/catalog";
 
-// Appended by the content workstream.
-export const inspiration: InspirationEntry[] = [];
+// Studio studies (origin "original") are DesignLike's own work. External
+// entries are attributed links to public sites, described in our own words;
+// their posters are abstract DesignLike cards, never reproductions.
+
+export const inspiration: InspirationEntry[] = [
+  {
+    slug: "receipt-paper-landing",
+    title: "Receipt-paper landing study",
+    discipline: "Websites",
+    summary: "A landing page laid out as one long thermal receipt, with itemised features and a running total.",
+    notes:
+      "The receipt is a format everyone already knows how to read: items on the left, amounts on the right, a total at the bottom. Setting a product page in that format turns features into line items and pricing into the sum, so the page explains itself without a single icon. Perforated edges and a monospaced figure column do the rest of the work; the body copy stays in a plain sans so it doesn't become a costume.\n\nWhat makes it hold together is restraint. There is one column, one accent colour for the total, and no imagery. The joke would wear thin if every element played along, so the headline and call to action are set normally and only the list of features commits to the receipt.",
+    poster: "insp-receipt-paper-landing",
+    tags: ["landing page", "monospace", "single column", "concept"],
+    origin: "original",
+    relatedResourceSlugs: ["plainspoken-pricing", "quiet-launch-hero"],
+  },
+  {
+    slug: "calm-density-dashboard",
+    title: "Calm density dashboard",
+    discipline: "Interfaces",
+    summary: "A data-heavy dashboard that stays readable through tabular figures, quiet rules and a single accent.",
+    notes:
+      "Dense interfaces fail when every element competes. This study keeps a lot of data on screen but gives it a strict hierarchy: one accent colour reserved for the thing that needs attention, tabular numerals so columns line up, and hairline rules instead of boxed cards. Labels sit in a smaller, lighter weight so the figures carry the page.\n\nThe lesson is that calm comes from consistency rather than from removing information. Every chart shares an axis style, every table shares a row height, and spacing steps come from one scale. Once those rules hold, the eye learns the page quickly and the density stops feeling like noise.",
+    poster: "insp-calm-density-dashboard",
+    tags: ["dashboard", "data", "tables", "hierarchy"],
+    origin: "original",
+    relatedResourceSlugs: ["plate-figures-stats"],
+  },
+  {
+    slug: "tidewater-identity",
+    title: "Tidewater identity study",
+    discipline: "Branding",
+    summary: "An identity for a fictional ferry service built from a wave-derived monogram and timetable typography.",
+    notes:
+      "Tidewater is an invented ferry line, used here to test how far one drawn idea can stretch. The monogram is a T whose crossbar is a single wave, and the same wave becomes a divider, a loading indicator and the pattern on tickets. Navy and sand give the system its weather, and timetable-style tabular figures make schedules the hero of the brand.\n\nIt works because the identity is useful before it is decorative. The strongest expression of the brand is the timetable itself, set so clearly that passengers trust it. Everything else, from signage to the app icon, borrows from that same typographic discipline.",
+    poster: "insp-tidewater-identity",
+    tags: ["identity", "monogram", "transport", "fictional brand"],
+    origin: "original",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "easing-ladder",
+    title: "Easing ladder",
+    discipline: "Motion",
+    summary: "A ladder of dots, each crossing the same distance with a different easing curve, drawn beside its curve.",
+    notes:
+      "Easing is easier to feel than to describe, so this study puts curves side by side. Each rung of the ladder moves a dot across the same distance in the same time, and the curve that drives it is drawn next to it. Linear looks mechanical, ease-out feels responsive, and the spring overshoots just enough to feel physical.\n\nUsed as a reference, it settles arguments quickly. Teams can agree that entering elements use one curve and leaving elements another, then point at the ladder instead of debating adjectives. The study is a reminder that motion decisions are design decisions and belong in the system with colour and type.",
+    poster: "insp-easing-ladder",
+    tags: ["easing", "motion tokens", "reference", "timing"],
+    origin: "original",
+    relatedResourceSlugs: ["ticker-headline-hero"],
+  },
+  {
+    slug: "folded-paper-illustration",
+    title: "Folded paper illustration",
+    discipline: "Illustration",
+    summary: "Flat illustrations built from folded paper shapes with a strict two-tone shading rule.",
+    notes:
+      "Every shape in this set is treated as a sheet of paper with one fold. The lit face takes the base colour and the folded face takes a single darker tone, so depth comes from geometry rather than gradients. That one rule keeps a whole family of illustrations consistent, even when different people draw them.\n\nThe constraint is what makes the style practical for product work. Illustrations stay light in file size, recolour easily for dark themes, and never fight with interface elements for attention. Adding a third tone was tested and rejected: it made the pieces look rendered instead of folded.",
+    poster: "insp-folded-paper-illustration",
+    tags: ["illustration", "flat", "paper", "system"],
+    origin: "original",
+    relatedResourceSlugs: ["specimen-bento-features"],
+  },
+  {
+    slug: "grid-gig-poster",
+    title: "Grid gig poster",
+    discipline: "Posters",
+    summary: "A concert poster on a strict modular grid, with heavy numerals and a single red block.",
+    notes:
+      "The poster is built on a six-column grid and every element snaps to it, including the date numerals, which are set large enough to become the image. A single red block marks the headliner, and everything else is black on off-white. The fictional line-up reads in order of importance without any change in colour.\n\nThe study shows how much a grid can carry on its own. Without photography or illustration, hierarchy comes from scale and position alone, and the one colour accent lands harder because it is the only one. It is a useful exercise before designing any page that has to sell a single date.",
+    poster: "insp-grid-gig-poster",
+    tags: ["poster", "grid", "typography", "swiss"],
+    origin: "original",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "weight-as-emphasis",
+    title: "Weight as emphasis",
+    discipline: "Typography",
+    summary: "A sentence whose weight rises word by word, testing variable fonts as a way to show emphasis.",
+    notes:
+      "Instead of switching to bold for the important word, this study raises the weight gradually across a sentence so emphasis builds as you read. A variable font makes the steps smooth, and the line keeps one size and one colour throughout, so weight is the only thing that changes.\n\nIt works best for short statements where the end of the sentence is the point. In body copy it would be tiring, but in a headline it gives a sense of direction without animation. The study also checks that widths don't jump between weights, which matters if the effect is ever animated.",
+    poster: "insp-weight-as-emphasis",
+    tags: ["variable fonts", "headline", "emphasis", "type"],
+    origin: "original",
+    relatedResourceSlugs: ["ticker-headline-hero"],
+  },
+  {
+    slug: "isometric-shelf",
+    title: "Isometric shelf",
+    discipline: "3D",
+    summary: "An isometric shelf of product boxes drawn in SVG, showing how much depth three tones can fake.",
+    notes:
+      "This shelf has no 3D engine behind it: each box is three flat faces on an isometric grid, coloured top, left and right in fixed tones. Because the light direction never changes, a whole catalogue of boxes can be generated from one rule and still feel like a single scene.\n\nIt is a good fit for product grids and pricing pages where real 3D would be heavy. The study also shows the limit: isometric scenes cannot rotate, so they suit still compositions and simple hover lifts rather than anything the user is meant to spin.",
+    poster: "insp-isometric-shelf",
+    tags: ["isometric", "svg", "3d", "product"],
+    origin: "original",
+    relatedResourceSlugs: ["specimen-bento-features"],
+  },
+  {
+    slug: "broken-grid-experiment",
+    title: "Broken grid experiment",
+    discipline: "Experimental",
+    summary: "Overlapping columns that break a strict grid on purpose, to find where tension helps and where it hurts.",
+    notes:
+      "The page starts on a regular twelve-column grid and then breaks it deliberately: an image crosses the gutter, a headline overlaps a column, a caption hangs into the margin. Each break is measured against the grid it departs from, so the layout feels intentional rather than careless.\n\nThe finding is that one or two breaks per screen add energy, and more than that turns into clutter. Reading order also has to survive the overlaps, so text never sits under anything and the source order stays logical for screen readers even when the visual order is playful.",
+    poster: "insp-broken-grid-experiment",
+    tags: ["layout", "grid", "editorial", "experiment"],
+    origin: "original",
+    relatedResourceSlugs: ["margin-note-features"],
+  },
+  {
+    slug: "ordered-dither-gradient",
+    title: "Ordered dither gradient",
+    discipline: "Digital art",
+    summary: "A sky gradient rendered with a 4×4 ordered dither in just two inks.",
+    notes:
+      "Ordered dithering turns a smooth gradient into a pattern of on and off pixels using a fixed threshold matrix. With only two inks, the sky in this piece still reads as a gradual change from light to dark, because the eye averages the pattern. The texture is crisp at any size and has a printed, slightly retro feel.\n\nFor interfaces it offers an alternative to soft gradients that can look generic. A dithered band works as a section divider or a hero backdrop, prints well, and compresses to almost nothing. The study is a reminder that limitations can produce a more distinctive surface than unlimited colour.",
+    poster: "insp-ordered-dither-gradient",
+    tags: ["dither", "pixel", "gradient", "generative"],
+    origin: "original",
+    relatedResourceSlugs: ["signal-cta-band"],
+  },
+  {
+    slug: "magnetic-list",
+    title: "Magnetic list interaction",
+    discipline: "Creative interactions",
+    summary: "A list whose rows lean slightly toward the pointer and reveal a small preview chip beside it.",
+    notes:
+      "Each row in this list shifts a few pixels toward the pointer as it approaches, and a small preview chip follows alongside. The movement is small enough that the list stays readable, but it makes the whole thing feel attentive, as if it is listening for a choice.\n\nThe study sets firm limits: the lean is capped at a few pixels, the effect is off for touch and reduced motion, and keyboard focus gets the same preview without any movement. Those limits are what keep a playful interaction from getting in the way of the list's actual job.",
+    poster: "insp-magnetic-list",
+    tags: ["hover", "pointer", "list", "micro-interaction"],
+    origin: "original",
+    relatedResourceSlugs: ["dock-command-nav"],
+  },
+  {
+    slug: "empty-states-that-teach",
+    title: "Empty states that teach",
+    discipline: "Interfaces",
+    summary: "A set of empty states that each show the next action instead of a sad illustration.",
+    notes:
+      "An empty screen is often a new user's first impression, and most products waste it on an illustration and a vague sentence. Each state in this set answers three things instead: what will appear here, why it is empty now, and the single action that fills it. A small sketch of the filled state shows what success looks like.\n\nThe study treats empty states as onboarding that happens in place. Because the copy is specific to each screen, users learn the product by using it, and support questions about where things went drop away. The illustrations are kept small so the action stays the focus.",
+    poster: "insp-empty-states-that-teach",
+    tags: ["empty states", "onboarding", "ux writing", "interface"],
+    origin: "original",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "kinetic-wordmark",
+    title: "Kinetic wordmark",
+    discipline: "Motion",
+    summary: "A wordmark whose letters assemble from stacked bars, studied frame by frame.",
+    notes:
+      "The wordmark is built from horizontal bars that slide into place to form each letter, so the logo can assemble on load and come apart on exit. The still frame is designed first and the motion second, which means the mark works perfectly well when nothing moves.\n\nIt shows how a brand can own a motion idea that scales down. The full animation runs once on a launch page, a shortened version plays in the loading indicator, and the bar rhythm reappears in dividers. Under reduced motion the finished mark simply appears.",
+    poster: "insp-kinetic-wordmark",
+    tags: ["wordmark", "logo animation", "brand motion", "bars"],
+    origin: "original",
+    relatedResourceSlugs: ["colophon-footer"],
+  },
+  {
+    slug: "moire-field-poster",
+    title: "Moiré field poster",
+    discipline: "Digital art",
+    summary: "Two fields of fine lines laid over each other at a slight angle, producing interference patterns.",
+    notes:
+      "Moiré appears when two regular patterns overlap at a small angle or spacing difference. This poster layers two line fields, one rotated a few degrees, and lets the interference draw large, slow bands that neither field contains on its own. Changing the angle by a single degree changes the whole composition.\n\nIt is a study in emergent form, and a warning too: the same effect appears by accident on screens when fine stripes are scaled. Used deliberately and at large sizes it is striking, but it belongs in artwork and backgrounds, never behind text.",
+    poster: "insp-moire-field-poster",
+    tags: ["moire", "generative", "lines", "poster"],
+    origin: "original",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "recent-design",
+    title: "Recent Design",
+    discipline: "Websites",
+    summary: "An external gallery of recently published websites, useful for keeping an eye on current patterns.",
+    notes:
+      "Recent Design is an external site, not DesignLike work. It collects recently launched websites, which makes it a handy place to see how live sites currently handle heroes, navigation and pricing.\n\nUse it to study patterns rather than to copy pages. When something catches your eye, note the idea behind it, such as how a page sequences its proof, and rebuild that idea in your own visual language.",
+    poster: "insp-recent-design",
+    tags: ["external", "gallery", "websites"],
+    origin: "external",
+    externalUrl: "https://recent.design/",
+    externalCredit: "Recent Design",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "curated-design",
+    title: "Curated Design",
+    discipline: "Websites",
+    summary: "An external, hand-picked collection of web design, organised for browsing by type and style.",
+    notes:
+      "Curated Design is an external site, not DesignLike work. It gathers selected websites and lets you browse them by category, which is useful when you need several references for one kind of page.\n\nIt is a good place to compare how different products approach the same problem, for example a pricing page or an about page, before deciding what your own version needs to do.",
+    poster: "insp-curated-design",
+    tags: ["external", "gallery", "curation"],
+    origin: "external",
+    externalUrl: "https://curated.design/",
+    externalCredit: "Curated Design",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "getlayers",
+    title: "Layers",
+    discipline: "Interfaces",
+    summary: "An external design resource worth browsing for interface and product presentation ideas.",
+    notes:
+      "Layers is an external site, not DesignLike work. It is worth visiting to look at how product interfaces and visual work are presented and shared.\n\nWhen you study it, focus on structure: how screens are grouped, how detail is revealed, and how product stories are told. Then apply those lessons with your own components and type.",
+    poster: "insp-getlayers",
+    tags: ["external", "interfaces", "product design"],
+    origin: "external",
+    externalUrl: "https://www.getlayers.ai/",
+    externalCredit: "Layers",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "motionsites-backgrounds",
+    title: "Motion Sites backgrounds",
+    discipline: "Motion",
+    summary: "An external collection of animated website backgrounds, useful for studying ambient motion.",
+    notes:
+      "Motion Sites is an external site, not DesignLike work. Its backgrounds section gathers animated backdrops, which makes it a quick way to compare ambient motion styles side by side.\n\nWhile browsing, pay attention to pace and contrast: the best backgrounds move slowly and stay low in contrast so text on top stays readable. Whatever you build, remember to pause it off-screen and respect reduced motion.",
+    poster: "insp-motionsites-backgrounds",
+    tags: ["external", "backgrounds", "motion"],
+    origin: "external",
+    externalUrl: "https://motionsites.ai/backgrounds",
+    externalCredit: "Motion Sites",
+    relatedResourceSlugs: ["signal-cta-band"],
+  },
+  {
+    slug: "threeui",
+    title: "ThreeUI",
+    discipline: "3D",
+    summary: "An external site focused on 3D in web interfaces, useful for studying where depth earns its place.",
+    notes:
+      "ThreeUI is an external site, not DesignLike work. It is a place to explore how 3D elements are used inside web interfaces.\n\nStudy it with one question in mind: does the depth help someone understand or use the product? Note the cases where it clearly does, and weigh the performance cost before bringing 3D into your own pages.",
+    poster: "insp-threeui",
+    tags: ["external", "3d", "webgl"],
+    origin: "external",
+    externalUrl: "https://threeui.com/",
+    externalCredit: "ThreeUI",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "ascii-magic",
+    title: "ASCII Magic",
+    discipline: "Digital art",
+    summary: "An external site about ASCII art, a good starting point for text-based visual experiments.",
+    notes:
+      "ASCII Magic is an external site, not DesignLike work. Its ASCII section is a useful starting point for exploring images made from characters.\n\nText-based visuals can give a product a distinctive, technical voice. If you experiment with them, keep the characters decorative and hidden from screen readers, and provide real text for anything that carries meaning.",
+    poster: "insp-ascii-magic",
+    tags: ["external", "ascii", "text art"],
+    origin: "external",
+    externalUrl: "https://www.ascii-magic.com/ascii/",
+    externalCredit: "ASCII Magic",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "originkit",
+    title: "OriginKit",
+    discipline: "Interfaces",
+    summary: "An external site of interface building blocks, useful for comparing component patterns.",
+    notes:
+      "OriginKit is an external site, not DesignLike work. It is worth browsing to compare how common interface pieces are put together.\n\nUse it to check your own components against other approaches: which states are covered, how spacing is handled, how dense the defaults are. Then make the decisions that fit your product rather than lifting a pattern whole.",
+    poster: "insp-originkit",
+    tags: ["external", "components", "interfaces"],
+    origin: "external",
+    externalUrl: "https://www.originkit.dev/",
+    externalCredit: "OriginKit",
+    relatedResourceSlugs: [],
+  },
+  {
+    slug: "componentry",
+    title: "Componentry",
+    discipline: "Interfaces",
+    summary: "An external site about UI components, useful for studying interaction patterns and states.",
+    notes:
+      "Componentry is an external site, not DesignLike work. It is a place to look at interface components and how they behave.\n\nWhen studying components anywhere, look past the default state. The interesting decisions are in focus, loading, error and empty states, and in how a component responds to keyboard input.",
+    poster: "insp-componentry",
+    tags: ["external", "components", "interaction"],
+    origin: "external",
+    externalUrl: "https://componentry.dev/",
+    externalCredit: "Componentry",
+    relatedResourceSlugs: [],
+  },
+];
 
 export function getInspiration(slug: string) {
   return inspiration.find((i) => i.slug === slug);

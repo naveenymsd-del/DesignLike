@@ -1,30 +1,28 @@
 import Link from "next/link";
 import { footerNav, site } from "@/config/site";
-import { LogoMark } from "./logo";
+import { Logo } from "./logo";
 import { NewsletterForm } from "@/features/newsletter/newsletter-form";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-rule bg-ink text-white/80">
-      <div className="container-dl grid gap-12 py-16 lg:grid-cols-[1.2fr_2fr]">
+    <footer className="mt-auto border-t border-rule bg-mat text-ink-2">
+      <div className="grid gap-14 px-[var(--gutter)] pb-14 pt-16 lg:grid-cols-[1.1fr_2fr]">
         <div className="flex flex-col gap-6">
-          <p className="inline-flex items-center gap-2 font-display text-2xl font-bold tracking-tight text-white">
-            <LogoMark className="size-8 text-white" /> DesignLike
-          </p>
-          <p className="max-w-sm font-display text-3xl leading-tight text-white">{site.tagline}</p>
+          <Logo />
+          <p className="max-w-sm text-[1.75rem] font-semibold leading-[1.05] tracking-[-0.04em] text-ink">{site.tagline}</p>
           <div className="max-w-sm">
-            <p className="mb-2 text-sm">New resources, once a fortnight. No filler.</p>
-            <NewsletterForm tone="dark" />
+            <p className="mb-3 text-[0.875rem] text-graphite">New resources, once a fortnight. No filler.</p>
+            <NewsletterForm />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 xl:grid-cols-5">
           {footerNav.map((group) => (
             <div key={group.title}>
-              <h2 className="mb-3 font-sans text-sm font-semibold tracking-normal text-white">{group.title}</h2>
-              <ul className="flex flex-col gap-2">
+              <h2 className="mb-4 font-sans text-[0.8125rem] font-medium lowercase tracking-normal text-ink">{group.title}</h2>
+              <ul className="flex flex-col gap-2.5">
                 {group.links.map((l) => (
                   <li key={l.href}>
-                    <Link href={l.href} className="text-sm text-white/65 transition-colors hover:text-white">
+                    <Link href={l.href} className="rounded-sm text-[0.875rem] lowercase text-graphite transition-colors hover:text-ink">
                       {l.label}
                     </Link>
                   </li>
@@ -34,11 +32,9 @@ export function SiteFooter() {
           ))}
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-dl flex flex-col gap-2 py-5 text-xs text-white/50 sm:flex-row sm:justify-between">
-          <p>© 2026 DesignLike. Original work by DesignLike Studio and credited creators.</p>
-          <p>Prices are shown in USD. Checkout is processed by PayPal.</p>
-        </div>
+      <div className="flex flex-col gap-2 border-t border-rule px-[var(--gutter)] py-6 text-[0.8125rem] text-graphite sm:flex-row sm:justify-between">
+        <p>© 2026 DesignLike. Original work by DesignLike Studio and credited creators.</p>
+        <p>Prices are shown in USD. Checkout is processed by PayPal.</p>
       </div>
     </footer>
   );

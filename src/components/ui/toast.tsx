@@ -1,7 +1,7 @@
 "use client";
 
+import { IconCheck, IconClose, IconInfo, IconWarning } from "@/components/icons";
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
-import { Check, Info, TriangleAlert, X } from "lucide-react";
 
 type ToastTone = "success" | "info" | "error";
 interface ToastItem {
@@ -45,19 +45,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
-            className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-control bg-ink px-4 py-3 text-sm text-white shadow-lift-2 [animation:dl-rise_var(--dur-base)_var(--ease-out)]"
+            className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-full bg-ink px-4 py-2.5 text-sm text-white shadow-lift-2 [animation:dl-rise_var(--dur-base)_var(--ease-out)]"
           >
-            {t.tone === "success" && <Check aria-hidden className="size-4 shrink-0 text-[#9fe8c8]" />}
-            {t.tone === "info" && <Info aria-hidden className="size-4 shrink-0 text-[#b9c0ff]" />}
-            {t.tone === "error" && <TriangleAlert aria-hidden className="size-4 shrink-0 text-[#ffb4ab]" />}
+            {t.tone === "success" && <IconCheck aria-hidden className="size-4 shrink-0 text-[#9fe8c8]" />}
+            {t.tone === "info" && <IconInfo aria-hidden className="size-4 shrink-0 text-[#c4b5ff]" />}
+            {t.tone === "error" && <IconWarning aria-hidden className="size-4 shrink-0 text-[#ffb4ab]" />}
             <span className="flex-1">{t.message}</span>
             <button
               type="button"
               onClick={() => dismiss(t.id)}
-              className="rounded p-1 text-white/70 hover:text-white"
+              className="rounded-full p-1 text-white/70 hover:text-white"
               aria-label="Dismiss notification"
             >
-              <X aria-hidden className="size-3.5" />
+              <IconClose aria-hidden className="size-3.5" />
             </button>
           </div>
         ))}

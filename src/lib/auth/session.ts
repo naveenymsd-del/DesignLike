@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -21,7 +22,7 @@ export interface SessionUser {
  * it comes from public.profiles.role, which only admins (or the bootstrap
  * procedure in supabase/migrations) can change.
  */
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async function getSessionUser(): Promise<SessionUser | null> {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
 
@@ -43,7 +44,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     role: (profile?.role as Role | undefined) ?? "customer",
     status: (profile?.status as AccountStatus | undefined) ?? "active",
   };
-}
+});
 
 /** For pages: redirect to sign-in when signed out; suspended accounts are sent to a notice page. */
 export async function requireUser(nextPath = "/dashboard"): Promise<SessionUser> {

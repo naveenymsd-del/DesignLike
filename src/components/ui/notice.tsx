@@ -1,15 +1,15 @@
+import { IconAlertCircle, IconCheckCircle, IconInfo, IconTool } from "@/components/icons";
 import type { ReactNode } from "react";
-import { CircleAlert, CircleCheck, Info, Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Tone = "info" | "success" | "warning" | "danger" | "setup";
 
-const tones: Record<Tone, { box: string; Icon: typeof Info }> = {
-  info: { box: "bg-cobalt-wash text-ink border-cobalt/20", Icon: Info },
-  success: { box: "bg-success-wash text-ink border-success/20", Icon: CircleCheck },
-  warning: { box: "bg-warning-wash text-ink border-warning/25", Icon: CircleAlert },
-  danger: { box: "bg-danger-wash text-ink border-danger/25", Icon: CircleAlert },
-  setup: { box: "bg-sheet text-ink border-dashed border-graphite/50", Icon: Wrench },
+const tones: Record<Tone, { box: string; Icon: typeof IconInfo }> = {
+  info: { box: "bg-cobalt-wash text-ink border-cobalt/30 [&>svg]:text-cobalt", Icon: IconInfo },
+  success: { box: "bg-success-wash text-ink border-success/30 [&>svg]:text-success", Icon: IconCheckCircle },
+  warning: { box: "bg-warning-wash text-ink border-warning/30 [&>svg]:text-warning", Icon: IconAlertCircle },
+  danger: { box: "bg-danger-wash text-ink border-danger/30 [&>svg]:text-danger", Icon: IconAlertCircle },
+  setup: { box: "bg-sheet text-ink border-dashed border-graphite/60 [&>svg]:text-graphite", Icon: IconTool },
 };
 
 export function Notice({

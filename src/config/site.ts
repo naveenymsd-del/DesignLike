@@ -26,11 +26,19 @@ export const footerNav = [
       { href: "/sections", label: "Website sections" },
       { href: "/ui-components", label: "UI components" },
       { href: "/components", label: "Animated components" },
-      { href: "/backgrounds", label: "Backgrounds" },
-      { href: "/3d", label: "3D resources" },
-      { href: "/prompts", label: "AI prompts" },
       { href: "/free", label: "Free resources" },
       { href: "/premium", label: "Premium resources" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { href: "/backgrounds", label: "Backgrounds" },
+      { href: "/animations", label: "Animations" },
+      { href: "/fonts", label: "Fonts" },
+      { href: "/icons", label: "Icons" },
+      { href: "/3d", label: "3D resources" },
+      { href: "/prompts", label: "AI prompts" },
     ],
   },
   {

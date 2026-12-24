@@ -20,6 +20,9 @@ export const categories: Category[] = [
   { slug: "prompts", name: "AI prompts", description: "Structured build briefs for Claude Code, Cursor, ChatGPT and Codex.", types: ["prompt"], href: "/prompts" },
   { slug: "tools", name: "Design tools", description: "Browser tools that output CSS you can paste.", types: ["tool"], href: "/tools" },
   { slug: "inspiration", name: "Inspiration", description: "Studio studies and attributed references.", types: ["inspiration"], href: "/inspiration" },
+  { slug: "fonts", name: "Fonts", description: "Original DesignLike typefaces with live type testers.", types: ["font"], href: "/fonts" },
+  { slug: "icons", name: "Icons", description: "Original icon sets drawn on one grid, static and animated.", types: ["icon-set"], href: "/icons" },
+  { slug: "animations", name: "Animations", description: "Motion presets and spring curves you can paste as CSS.", types: ["animation"], href: "/animations" },
   { slug: "design-systems", name: "Design systems", description: "Token sets and foundations.", types: ["design-system", "figma"], href: "/explore?type=design-system" },
 ];
 

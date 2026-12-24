@@ -1,0 +1,42 @@
+# Security
+
+## Reporting
+
+Email security reports to the support address in `src/config/site.ts` with "Security" in the subject. Please don't open public issues for vulnerabilities.
+
+## Assets and threats
+
+| Asset | Main threats | Controls |
+|---|---|---|
+| Accounts | credential stuffing, enumeration, session theft | Supabase Auth (hashed passwords, never stored by us); rate-limited auth actions; identical responses for unknown emails; HttpOnly cookies refreshed in the proxy; `auth.getUser()` on the server |
+| Roles | self-promotion to creator/admin | Roles live only in `profiles.role`. A DB trigger blocks role/status changes except by an active admin or the server roles. The sign-up trigger ignores role metadata. The first admin can only be created with `bootstrap_first_admin()` from the SQL editor. No email allow-list in code |
+| Premium content | code, prompts or files fetched without paying | Generators and full prompts stay server-side. They're released by server actions/routes after `getAccess()`. Gated DB tables (`component_sources`, `prompt_contents`) are readable only when entitled. Files sit in a private bucket and are served as 60-second signed URLs after an entitlement check |
+| Payments | forged success, amount tampering, replayed webhooks | Prices come from the DB. Orders are created server-side. Capture is verified against amount, currency and reference. The client redirect is never proof. Webhooks are verified with PayPal's verify-webhook-signature API. Events are deduplicated by a unique key. Fulfilment is idempotent (guarded status transition, upserts on unique keys) |
+| Payment data | card data exposure | Card details never touch DesignLike. PayPal hosts payment entry |
+| Secrets | leaks to the browser or logs | Service-role, PayPal and email keys are read only in `server-only` modules (`env.server.ts`, `supabase/admin.ts`, `paypal/client.ts`). Logs record ids and error codes, never tokens or payloads with personal data. `.env*` is gitignored except `.env.example` |
+| Creator uploads | malware, SVG script injection, oversize files | Bucket MIME allow-lists and size limits. SVG isn't allowed in public buckets. Uploads are confined to the owner's folder by storage policy. Every submission is moderated before publication |
+| Data integrity | cross-user reads and writes | RLS on every table (the migration fails if any public table lacks it). Revoked default privileges as a second layer. Append-only audit log |
+
+## Web protections
+
+- **Headers** (`next.config.ts`): CSP (self + PayPal + Supabase; `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`, HSTS, `poweredByHeader: false`, and `X-Robots-Tag: noindex` on private areas.
+- **CSRF**: server actions are protected by Next's origin checks. JSON routes that change state (`/api/checkout/*`) also check `isSameOrigin`. The webhook is authenticated by its signature, not cookies.
+- **Open redirects**: `safeRedirectPath` accepts only same-site relative paths (rejects `//` and `/\`).
+- **XSS**: React escaping. The only `dangerouslySetInnerHTML` is server-generated Shiki output from our own code and JSON-LD built with `JSON.stringify`. Email templates escape all interpolated values. Notification links must be relative paths (DB check).
+- **Rate limiting**: in-memory fixed window per instance (`lib/security/rate-limit.ts`) on auth, reviews, reports, tickets, downloads and checkout. For multi-instance production, back it with Redis or Postgres.
+- **Validation**: zod on every server action and route input. Playground values are sanitised against each component's control definitions before code generation.
+
+## Authorization layers
+
+1. `src/proxy.ts`: optimistic redirect only.
+2. `requireUser` / `requireRole` in every protected page; `authorize()` in every server action.
+3. RLS in Postgres.
+4. Service-role client only after (2), for fulfilment, webhooks, downloads and admin operations.
+
+## Known limitations / before launch
+
+- The rate limiter isn't shared across instances.
+- Live-preview implementations ship to the browser by necessity (they render on the page). The code generators and downloadable sources don't.
+- Legal documents are drafts.
+- Temporary upload cleanup needs a scheduled job (documented in DATABASE_SCHEMA.md).
+- Run `supabase/tests/rls_checks.sql` against the real project after applying the migrations. Locally the checks were run on PGlite with Supabase stubs, not a real Supabase stack.
