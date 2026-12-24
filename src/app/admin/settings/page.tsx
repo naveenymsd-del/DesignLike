@@ -67,7 +67,6 @@ export default async function SettingsPage() {
     ["RAZORPAY_WEBHOOK_SECRET", Boolean(serverEnv.razorpayWebhookSecret)],
     ["RAZORPAY_PLAN_ID_MONTHLY", Boolean(serverEnv.razorpayPlanIdMonthly)],
     ["RAZORPAY_PLAN_ID_YEARLY", Boolean(serverEnv.razorpayPlanIdYearly)],
-    ["NEXT_PUBLIC_RAZORPAY_KEY_ID", Boolean(serverEnv.razorpayPublicKeyId)],
     ["SUPABASE_SERVICE_ROLE_KEY", isServiceRoleConfigured()],
   ];
 
@@ -186,9 +185,6 @@ export default async function SettingsPage() {
                 </div>
               ))}
             </dl>
-            {serverEnv.razorpayKeyId && serverEnv.razorpayPublicKeyId && serverEnv.razorpayKeyId !== serverEnv.razorpayPublicKeyId && (
-              <p className="mt-3 text-sm text-danger">NEXT_PUBLIC_RAZORPAY_KEY_ID must be the same key id as RAZORPAY_KEY_ID. Razorpay stays off until they match.</p>
-            )}
           </div>
         </Section>
       </div>

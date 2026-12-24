@@ -165,7 +165,7 @@ PayPal stays the international option in USD. Razorpay is the Indian option in I
 
 ### Configuration ("off" unless complete)
 
-`isRazorpaySubscriptionConfigured()` is true only when `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `RAZORPAY_PLAN_ID_MONTHLY`, `RAZORPAY_PLAN_ID_YEARLY` and `NEXT_PUBLIC_RAZORPAY_KEY_ID` (equal to `RAZORPAY_KEY_ID`) are set, plus the Supabase service role. Otherwise the INR option says "UPI payments aren't open yet" and has no button. PayPal is independent (`isPayPalSubscriptionConfigured()`); `isSubscriptionConfigured()` means "either".
+`isRazorpaySubscriptionConfigured()` is true only when `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `RAZORPAY_PLAN_ID_MONTHLY`, `RAZORPAY_PLAN_ID_YEARLY` are set (values are trimmed), plus the Supabase service role. Otherwise the INR option says "UPI payments aren't open yet" and has no button. PayPal is independent (`isPayPalSubscriptionConfigured()`); `isSubscriptionConfigured()` means "either".
 
 ### Sequence
 
@@ -213,7 +213,7 @@ Billing → **Cancel renewal** calls `POST /v1/subscriptions/{id}/cancel` with `
 2. In the dashboard, make sure **Subscriptions** is enabled and ask Razorpay support to enable **UPI AutoPay** (recurring UPI) on the account if it isn't already.
 3. Switch the dashboard to **Test Mode**. Account & Settings → API Keys → generate a key. Note the key id (`rzp_test_…`) and secret.
 4. Settings → Webhooks → **Add new webhook**: URL `https://designlike.vercel.app/api/razorpay/webhook`, a long random secret you make up, and these active events: `subscription.authenticated`, `subscription.activated`, `subscription.charged`, `subscription.pending`, `subscription.halted`, `subscription.cancelled`, `subscription.completed`, `subscription.paused`, `subscription.resumed`, `subscription.updated`.
-5. In Vercel → Project → Settings → Environment Variables add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (the webhook secret from step 4) and `NEXT_PUBLIC_RAZORPAY_KEY_ID` (same value as `RAZORPAY_KEY_ID`). Redeploy.
+5. In Vercel → Project → Settings → Environment Variables add `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (the webhook secret from step 4). Redeploy. Checkout gets the key id from the server action, so no public copy of it is needed.
 6. Apply the migration `20261224000014_razorpay.sql` (`npx supabase db push`, or paste it into the Supabase SQL editor).
 7. Confirm the INR prices in `src/config/plans.ts` (`inrPriceMinor`, in paise). Then open **Admin → Settings → Payment plans** and click **Create Razorpay plans** (or run `npm run razorpay:create-plans -- --dry-run`, then without `--dry-run`). Copy the two shown values into `RAZORPAY_PLAN_ID_MONTHLY` and `RAZORPAY_PLAN_ID_YEARLY` in Vercel and redeploy. Running it again lists the same plans instead of duplicating them.
 8. Test on `/pricing` → INR: subscribe, pay with the test UPI id `success@razorpay` (or `failure@razorpay` to see a failure). Billing should show Active, INR through Razorpay, with a renewal date, and premium downloads should work. Cancel renewal: status Cancelled with access until the period end. In the webhook's dashboard page, resend an event: `payment_events` keeps one row.

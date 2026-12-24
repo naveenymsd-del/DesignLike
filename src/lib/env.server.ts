@@ -2,23 +2,21 @@ import "server-only";
 
 export const serverEnv = {
   supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "",
-  paypalClientId: process.env.PAYPAL_CLIENT_ID ?? "",
-  paypalClientSecret: process.env.PAYPAL_CLIENT_SECRET ?? "",
-  paypalApiBaseUrl: process.env.PAYPAL_API_BASE_URL ?? "https://api-m.sandbox.paypal.com",
-  paypalWebhookId: process.env.PAYPAL_WEBHOOK_ID ?? "",
+  paypalClientId: (process.env.PAYPAL_CLIENT_ID ?? "").trim(),
+  paypalClientSecret: (process.env.PAYPAL_CLIENT_SECRET ?? "").trim(),
+  paypalApiBaseUrl: (process.env.PAYPAL_API_BASE_URL ?? "").trim() || "https://api-m.sandbox.paypal.com",
+  paypalWebhookId: (process.env.PAYPAL_WEBHOOK_ID ?? "").trim(),
   /** PayPal billing plan ids for DesignLike Pro (create them with `npm run paypal:create-plans`). */
-  paypalPlanIdMonthly: process.env.PAYPAL_PLAN_ID_MONTHLY ?? "",
-  paypalPlanIdYearly: process.env.PAYPAL_PLAN_ID_YEARLY ?? "",
+  paypalPlanIdMonthly: (process.env.PAYPAL_PLAN_ID_MONTHLY ?? "").trim(),
+  paypalPlanIdYearly: (process.env.PAYPAL_PLAN_ID_YEARLY ?? "").trim(),
   /** Razorpay (India, INR): API key pair from Dashboard → Account & Settings → API Keys. */
-  razorpayKeyId: process.env.RAZORPAY_KEY_ID ?? "",
-  razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET ?? "",
+  razorpayKeyId: (process.env.RAZORPAY_KEY_ID ?? "").trim(),
+  razorpayKeySecret: (process.env.RAZORPAY_KEY_SECRET ?? "").trim(),
   /** The secret you typed when creating the Razorpay webhook (not the API secret). */
-  razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? "",
+  razorpayWebhookSecret: (process.env.RAZORPAY_WEBHOOK_SECRET ?? "").trim(),
   /** Razorpay plan ids for DesignLike Pro (create them with `npm run razorpay:create-plans`). */
-  razorpayPlanIdMonthly: process.env.RAZORPAY_PLAN_ID_MONTHLY ?? "",
-  razorpayPlanIdYearly: process.env.RAZORPAY_PLAN_ID_YEARLY ?? "",
-  /** Public key id for Checkout.js. Must be the same key as RAZORPAY_KEY_ID. */
-  razorpayPublicKeyId: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "",
+  razorpayPlanIdMonthly: (process.env.RAZORPAY_PLAN_ID_MONTHLY ?? "").trim(),
+  razorpayPlanIdYearly: (process.env.RAZORPAY_PLAN_ID_YEARLY ?? "").trim(),
   emailApiKey: process.env.EMAIL_PROVIDER_API_KEY ?? "",
   emailFrom: process.env.EMAIL_FROM_ADDRESS ?? "",
 };
@@ -71,7 +69,6 @@ export function isRazorpaySubscriptionConfigured(): boolean {
       serverEnv.razorpayWebhookSecret &&
       serverEnv.razorpayPlanIdMonthly &&
       serverEnv.razorpayPlanIdYearly &&
-      serverEnv.razorpayPublicKeyId === serverEnv.razorpayKeyId &&
       isServiceRoleConfigured(),
   );
 }
