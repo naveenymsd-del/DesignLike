@@ -1,7 +1,7 @@
 import "server-only";
 
 export const serverEnv = {
-  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || "",
   paypalClientId: process.env.PAYPAL_CLIENT_ID ?? "",
   paypalClientSecret: process.env.PAYPAL_CLIENT_SECRET ?? "",
   paypalApiBaseUrl: process.env.PAYPAL_API_BASE_URL ?? "https://api-m.sandbox.paypal.com",
@@ -14,7 +14,7 @@ export const serverEnv = {
 };
 
 export function isServiceRoleConfigured(): boolean {
-  return Boolean(serverEnv.supabaseServiceRoleKey && process.env.NEXT_PUBLIC_SUPABASE_URL);
+  return Boolean(serverEnv.supabaseServiceRoleKey && (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL));
 }
 
 export function isPayPalConfigured(): boolean {
