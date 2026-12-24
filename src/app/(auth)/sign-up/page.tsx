@@ -14,7 +14,11 @@ export default function SignUpPage({ searchParams }: PageProps<"/sign-up">) {
       <div>
         <h1 className="text-[length:var(--text-h2)] font-bold">Create your account</h1>
         <p className="mt-2 text-ink-2">
-          Save resources, build collections and keep your purchases in one place. Already have an account?{" "}
+          Free code, prompts and files, plus saved resources, collections and your purchases in one place. Prefer no password?{" "}
+          <Link href="/sign-in?method=link" className="font-medium text-cobalt underline-offset-4 hover:underline">
+            Get a sign-in link
+          </Link>{" "}
+          instead. Already have an account?{" "}
           <Link href="/sign-in" className="font-medium text-cobalt underline-offset-4 hover:underline">
             Sign in
           </Link>

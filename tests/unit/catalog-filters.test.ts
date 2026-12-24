@@ -68,6 +68,9 @@ describe("security helpers", () => {
     expect(safeRedirectPath("https://evil.example")).toBe("/dashboard");
     expect(safeRedirectPath("//evil.example")).toBe("/dashboard");
     expect(safeRedirectPath("/\\evil.example")).toBe("/dashboard");
+    expect(safeRedirectPath("/\t/evil.example")).toBe("/dashboard");
+    expect(safeRedirectPath("/resources/a\\b")).toBe("/dashboard");
+    expect(safeRedirectPath("/resources/aurora?x=1#y")).toBe("/resources/aurora?x=1#y");
     expect(safeRedirectPath(null, "/x")).toBe("/x");
   });
 

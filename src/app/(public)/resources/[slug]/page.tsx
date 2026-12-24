@@ -29,6 +29,10 @@ import { formatDate, formatPrice } from "@/lib/utils";
 import { site } from "@/config/site";
 import { recordView } from "@/features/catalog/record-view";
 import { FontSection } from "@/features/fonts/font-section";
+import { getFontFamily, usageCss } from "@/content/fonts";
+import { needsAccountForFree } from "@/features/subscriptions/logic";
+import { SignInGate } from "@/features/entitlements/sign-in-gate";
+import { recordCopyAction } from "@/features/entitlements/actions";
 
 /** Same entitlement check, deduplicated within one request (several sections ask for it). */
 const getAccess = cache((resource: Resource) => getAccessUncached(resource));
@@ -162,7 +166,16 @@ async function ResourceView({ params }: { params: PageProps<"/resources/[slug]">
           )}
         </section>
 
-        {resource.type === "font" && <FontSection slug={resource.slug} />}
+        {resource.type === "font" && (
+          <FontSection
+            slug={resource.slug}
+            usage={
+              <Suspense fallback={<div className="skeleton h-40 rounded-panel" />}>
+                <FontUsage resource={resource} />
+              </Suspense>
+            }
+          />
+        )}
 
         <div className="mt-20 grid gap-16 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-20">
           <div className="flex min-w-0 max-w-3xl flex-col gap-16">
@@ -241,7 +254,9 @@ async function ResourceView({ params }: { params: PageProps<"/resources/[slug]">
                 <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-ink-2">
                   {entry.install.length ? entry.install.map((s) => <li key={s}>{s}</li>) : <li>No dependencies beyond React. Copy the file into your project and import it.</li>}
                 </ol>
-                <CodeBlock code={entry.usage} lang="tsx" filename="Usage" copyLabel="Copy usage" />
+                <Suspense fallback={<div className="skeleton h-32 rounded-panel" />}>
+                  <UsageSection resource={resource} usage={entry.usage} />
+                </Suspense>
               </section>
             )}
 
@@ -393,9 +408,19 @@ async function ActionBar({ resource, hasCode }: { resource: Resource; hasCode: b
   const access = await getAccess(resource);
   const prompt = resource.promptSlug ? getPrompt(resource.promptSlug) : undefined;
   const free = resource.tier === "free";
+  const back = `/resources/${resource.slug}`;
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-2">
-      {access.entitled && prompt && !hasCode && <CopyButton text={renderPrompt(prompt)} label="copy prompt" variant="outline" size="md" copiedMessage={`${resource.title} copied`} />}
+      {access.entitled && prompt && !hasCode && (
+        <CopyButton
+          text={renderPrompt(prompt)}
+          label="copy prompt"
+          variant="outline"
+          size="md"
+          copiedMessage={`${resource.title} copied`}
+          onCopied={recordCopyAction.bind(null, resource.slug, "copy_prompt")}
+        />
+      )}
       {access.entitled && hasCode && (
         <a href="#preview" className={buttonClass("outline")}>
           get code
@@ -406,7 +431,15 @@ async function ActionBar({ resource, hasCode }: { resource: Resource; hasCode: b
         <a href="#licence" className={buttonClass("primary")}>
           <IconDownload aria-hidden className="size-4" /> {free ? "free download" : "your downloads"}
         </a>
-      ) : (
+      ) : access.reason === "sign_in_required" ? (
+        <Link href={`/sign-in?next=${encodeURIComponent(back)}`} className={buttonClass("primary")}>
+          sign in to get it free
+        </Link>
+      ) : access.reason === "verify_email" ? (
+        <Link href={`/sign-in?method=link&next=${encodeURIComponent(back)}`} className={buttonClass("primary")}>
+          confirm your email
+        </Link>
+      ) : free ? null : (
         <Link href={`/checkout/${resource.slug}`} className={buttonClass("primary")}>
           buy for <span className="tabular">{formatPrice(resource.price)}</span>
         </Link>
@@ -438,6 +471,7 @@ async function PlaygroundSection({ resource }: { resource: Resource }) {
       poster={posterSpecFor(entry)}
       hint={HINTS[entry.group]}
       locked={!access.entitled}
+      accountGate={needsAccountForFree(access.reason) ? access.reason : undefined}
       buyHref={`/checkout/${resource.slug}`}
     />
   );
@@ -446,7 +480,10 @@ async function PlaygroundSection({ resource }: { resource: Resource }) {
 async function PromptSection({ resource }: { resource: Resource }) {
   const prompt = getPrompt(resource.promptSlug!)!;
   const access = await getAccess(resource);
-  if (access.entitled) return <PromptPanel title={prompt.title} slug={prompt.slug} sections={prompt.sections} />;
+  if (access.entitled) return <PromptPanel title={prompt.title} slug={prompt.slug} sections={prompt.sections} resourceSlug={resource.slug} />;
+  // Free piece behind the sign-in gate: no prompt text at all, not even a teaser.
+  if (needsAccountForFree(access.reason)) return <SignInGate reason={access.reason} next={`/resources/${resource.slug}`} what="the prompt" />;
+  if (resource.tier === "free") return <p className="text-sm text-graphite">This account can&apos;t open resources right now.</p>;
   const teaser = prompt.sections.slice(0, 2);
   return (
     <div className="flex flex-col gap-4">
@@ -474,6 +511,24 @@ function PromptTeaser({ sections, total }: { sections: { heading: string; body: 
       </p>
     </div>
   );
+}
+
+/** The usage snippet, only for visitors who may copy the code. */
+async function UsageSection({ resource, usage }: { resource: Resource; usage: string }) {
+  const access = await getAccess(resource);
+  if (access.entitled) return <CodeBlock code={usage} lang="tsx" filename="Usage" copyLabel="Copy usage" />;
+  if (needsAccountForFree(access.reason)) return <SignInGate reason={access.reason} next={`/resources/${resource.slug}`} what="the usage code" />;
+  return <p className="text-sm text-graphite">The usage example unlocks with the code.</p>;
+}
+
+/** The @font-face snippet for a font resource, only for visitors who may copy it. */
+async function FontUsage({ resource }: { resource: Resource }) {
+  const f = getFontFamily(resource.slug);
+  if (!f) return null;
+  const access = await getAccess(resource);
+  if (access.entitled) return <CodeBlock code={usageCss(f)} lang="css" filename={`${f.slug}.css`} copyLabel="Copy CSS" />;
+  if (needsAccountForFree(access.reason)) return <SignInGate reason={access.reason} next={`/resources/${resource.slug}`} what="the CSS and the ZIP" />;
+  return <p className="text-sm text-graphite">The CSS unlocks with the font.</p>;
 }
 
 async function ReviewsSection({ resource }: { resource: Resource }) {
@@ -522,6 +577,10 @@ async function PurchasePanel({ resource }: { resource: Resource }) {
           ))}
           {resource.files.length === 0 && <li className="text-sm text-graphite">Everything for this resource is on this page.</li>}
         </ul>
+      ) : needsAccountForFree(access.reason) ? (
+        <SignInGate reason={access.reason} next={`/resources/${resource.slug}`} what={resource.files.length > 0 ? "the files" : "the code"} className="p-5" />
+      ) : resource.tier === "free" ? (
+        <p className="text-sm text-graphite">This account can&apos;t download resources right now. Contact support if you think that&apos;s a mistake.</p>
       ) : (
         <div className="flex flex-col gap-3">
           <Link href={`/checkout/${resource.slug}`} className={buttonClass("primary", "lg", "w-full")}>

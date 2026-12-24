@@ -14,6 +14,8 @@ export interface SessionUser {
   avatarUrl: string | null;
   role: Role;
   status: AccountStatus;
+  /** True once Supabase has confirmed the email address (email_confirmed_at is set). */
+  emailVerified: boolean;
 }
 
 /**
@@ -43,6 +45,7 @@ export const getSessionUser = cache(async function getSessionUser(): Promise<Ses
     avatarUrl: profile?.avatar_url ?? null,
     role: (profile?.role as Role | undefined) ?? "customer",
     status: (profile?.status as AccountStatus | undefined) ?? "active",
+    emailVerified: Boolean(auth.user.email_confirmed_at),
   };
 });
 

@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { getResource } from "@/features/catalog/queries";
 import { getAccess } from "@/features/entitlements/check";
 import { getLibraryEntry } from "@/library";
@@ -11,12 +11,14 @@ import { packModule, packStylesheet } from "@/features/motion-lab/export";
 import { createZip, quireZipEntries } from "@/components/icons/export";
 import { quireIcons } from "@/components/icons/registry";
 import { fontManifest, getFontFamily } from "@/content/fonts";
+import { logResourceAccess } from "@/features/entitlements/access-log";
 
 const PRIVATE_BUCKET = "private-resource-files";
 const noStore = { "Cache-Control": "private, no-store" };
 
 /**
- * Authorised downloads. Free files are open; premium files require a verified
+ * Authorised downloads. Free files need a signed-in, email-verified account
+ * while the sign-in gate is on (open otherwise); premium files require a verified
  * entitlement. Storage-backed files are served through a 60-second signed URL from
  * the private bucket, so no permanent public URL ever exists for premium files.
  */
@@ -32,12 +34,14 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/resource
 
   const access = await getAccess(resource);
   if (!access.entitled) {
-    if (!access.user) {
-      const signIn = new URL(`/sign-in?next=/resources/${slug}`, request.url);
-      return NextResponse.redirect(signIn, { headers: noStore });
-    }
-    return NextResponse.json({ error: "Purchase this resource to download it." }, { status: 403, headers: noStore });
+    const back = encodeURIComponent(`/resources/${slug}`);
+    if (!access.user) return NextResponse.redirect(new URL(`/sign-in?next=${back}`, request.url), { headers: noStore });
+    if (access.reason === "verify_email") return NextResponse.redirect(new URL(`/sign-in?method=link&next=${back}`, request.url), { headers: noStore });
+    const error = resource.tier === "free" ? "This account can't download resources right now." : "Purchase this resource to download it.";
+    return NextResponse.json({ error }, { status: 403, headers: noStore });
   }
+  const downloader = access.user;
+  if (downloader) after(() => logResourceAccess(downloader.id, slug, "download"));
 
   // Analytics + abuse monitoring (best effort; never blocks the download)
   const admin = createSupabaseAdminClient();

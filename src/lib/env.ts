@@ -14,3 +14,20 @@ export const publicEnv = {
 export function isSupabaseConfigured(): boolean {
   return Boolean(publicEnv.supabaseUrl && publicEnv.supabaseKey);
 }
+
+/**
+ * The free-resource sign-in gate. THE single switch for "free pieces need an account".
+ *
+ * - Supabase configured (URL + publishable key set): free code, prompts and
+ *   files are released only to a signed-in, email-verified, active user.
+ * - Supabase not configured: free pieces stay open to everyone, because there
+ *   is no way to sign in and locking everyone out would be a dead end. Sign-in
+ *   pages show their "needs configuration" state instead of a fake login.
+ *
+ * Setting the two env vars turns the gate on automatically; nothing else to flip.
+ * Used by getAccess() (server) and by UI that needs to know whether to show the
+ * sign-in prompt. See SECURITY.md, "Free resources and accounts".
+ */
+export function freeAccessRequiresSignIn(): boolean {
+  return isSupabaseConfigured();
+}

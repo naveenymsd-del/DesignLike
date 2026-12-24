@@ -12,6 +12,8 @@ export interface AuthState {
   ok: boolean;
   message?: string;
   fieldErrors?: Record<string, string>;
+  /** Passwordless sign-in: the address the link/code was sent to (step two of the form). */
+  sentTo?: string;
 }
 
 const email = z.email("Enter a valid email address.").max(254);
@@ -140,4 +142,62 @@ export async function resetPasswordAction(_prev: AuthState, formData: FormData):
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { ok: false, message: "We couldn't update your password. Request a new reset link." };
   redirect("/dashboard?password=updated");
+}
+
+/* ---------------------------------------------------------- passwordless */
+
+/** Supabase's own email throttle (per project) is reported honestly, not as a generic failure. */
+function otpErrorMessage(error: { code?: string; status?: number }): string {
+  if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+    return "Too many sign-in emails were sent recently. Wait a minute, then ask for a new link.";
+  }
+  if (error.code === "otp_disabled" || error.code === "email_provider_disabled") {
+    return "Email sign-in links are turned off for this site. Sign in with your password instead.";
+  }
+  return "We couldn't send the email. Check the address and try again.";
+}
+
+/**
+ * Step one: email a magic link (and a 6-digit code, when the Supabase email
+ * template includes {{ .Token }}). Creates the account on first use; following
+ * the link or entering the code confirms the address. No password involved.
+ */
+export async function emailLinkAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  if (!rateLimit(await clientKey("email-link"), 5, 60_000)) return { ok: false, message: "Too many requests. Wait a minute and try again." };
+  const parsed = z.object({ email }).safeParse({ email: formData.get("email") });
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrors(parsed.error) };
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return notConfigured;
+
+  const next = safeRedirectPath(String(formData.get("next") ?? ""), "/dashboard");
+  const { error } = await supabase.auth.signInWithOtp({
+    email: parsed.data.email,
+    options: {
+      shouldCreateUser: true,
+      emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent(next)}`,
+    },
+  });
+  if (error) return { ok: false, message: otpErrorMessage(error) };
+  return { ok: true, sentTo: parsed.data.email, message: `We sent a sign-in link to ${parsed.data.email}.` };
+}
+
+/** Step two (optional): the 6-digit code from the same email, for when the link opens on another device. */
+export async function verifyEmailCodeAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const sentTo = String(formData.get("email") ?? "");
+  if (!rateLimit(await clientKey("email-code"), 10, 60_000)) return { ok: false, sentTo, message: "Too many attempts. Wait a minute and try again." };
+  const parsed = z
+    .object({ email, token: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code from the email.") })
+    .safeParse({ email: sentTo, token: formData.get("token") });
+  if (!parsed.success) return { ok: false, sentTo, fieldErrors: fieldErrors(parsed.error) };
+
+  const supabase = await createSupabaseServerClient();
+  if (!supabase) return notConfigured;
+
+  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.token, type: "email" });
+  if (error) {
+    if (error.status === 429) return { ok: false, sentTo, message: "Too many attempts. Wait a minute and try again." };
+    return { ok: false, sentTo, fieldErrors: { token: "That code is wrong or has expired. Ask for a new link." } };
+  }
+  redirect(safeRedirectPath(String(formData.get("next") ?? ""), "/dashboard"));
 }

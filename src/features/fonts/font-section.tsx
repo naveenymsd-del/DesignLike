@@ -1,12 +1,16 @@
-import { CodeBlock } from "@/components/ui/code-block";
-import { cssFamily, fontManifest, formatBytes, getFontFamily, usageCss } from "@/content/fonts";
+import type { ReactNode } from "react";
+import { cssFamily, fontManifest, formatBytes, getFontFamily } from "@/content/fonts";
 import { FontFaceStyle } from "./font-face-style";
 import { FontTester } from "./font-tester";
 
 const h2Class = "scroll-mt-24 text-[1.6rem] font-semibold tracking-[-0.035em]";
 
-/** Type tester, file list and @font-face snippet for a font resource page. */
-export function FontSection({ slug }: { slug: string }) {
+/**
+ * Type tester, file list and the @font-face snippet slot for a font resource page.
+ * `usage` is rendered by the page after its entitlement check (FontUsage), so the
+ * snippet is only sent to visitors who may copy it.
+ */
+export function FontSection({ slug, usage }: { slug: string; usage: ReactNode }) {
   const f = getFontFamily(slug);
   if (!f) return null;
   const m = fontManifest(f.slug);
@@ -36,7 +40,7 @@ export function FontSection({ slug }: { slug: string }) {
           <p className="text-[0.95rem] leading-relaxed text-graphite">
             Copy the two WOFF2 files from the ZIP&apos;s web folder into your public fonts folder, then paste this CSS.
           </p>
-          <CodeBlock code={usageCss(f)} lang="css" filename={`${f.slug}.css`} copyLabel="Copy CSS" />
+          {usage}
         </div>
         <div className="flex flex-col gap-3">
           <h3 className="text-lg font-semibold tracking-[-0.02em]">In the ZIP</h3>

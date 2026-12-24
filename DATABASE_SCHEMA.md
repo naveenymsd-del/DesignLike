@@ -28,6 +28,7 @@ Row types for app code: `src/types/database.ts`. Security checks: `supabase/test
 | `20261223000010_storage.sql` | Storage buckets + `storage.objects` policies |
 | `20261223000011_font_icon_animation_types.sql` | Adds the font, icon-set and animation resource types |
 | `20261224000012_subscriptions.sql` | `subscriptions` (DesignLike Pro), `has_active_subscription()`, `has_entitlement()` extended to active subscribers |
+| `20261224000013_free_access_and_user_stats.sql` | `is_verified_active_user()`, `has_entitlement()` requires a verified active account for free resources, `resource_access` usage log, `admin_user_stats()` |
 
 ## ERD overview
 
@@ -113,6 +114,7 @@ Constraints worth knowing: `free ⇒ price_minor = 0`, `premium ⇒ price_minor 
 | `collection_items` | Unique `(collection_id, resource_id)`. | `sort_order` |
 | `recently_viewed` | Upsert target `onConflict: "user_id,resource_id"`. | `viewed_at` |
 | `downloads` | Download log written by the download route (service role). | `user_id`, `resource_id`, `file_id` (nullable), `file_name` |
+| `resource_access` | Usage log for the admin "active users" count: copies of code/prompts and downloads. Service-role inserts only, after the server's entitlement check. Keyed by slug because most pieces live in the in-repo catalogue. | `user_id`, `resource_slug`, `kind` (`download`/`copy_code`/`copy_prompt`), `created_at` |
 
 ### Commerce
 
@@ -162,7 +164,9 @@ Available balance = Σ net of `available` + `paid` earnings − Σ payout reques
 | Function | Who can execute | What it does |
 | --- | --- | --- |
 | `is_admin()`, `is_creator()` | everyone | Caller's active role (admins pass `is_creator`). SECURITY DEFINER. |
-| `has_entitlement(resource_id)` | everyone | Free + published, owner, admin, active purchase, or (published premium) active subscription. |
+| `has_entitlement(resource_id)` | everyone | Free + published **for a verified, active account** (`is_verified_active_user()`), owner, admin, active purchase, or (published premium) active subscription. |
+| `is_verified_active_user()` | everyone | Caller is signed in, `auth.users.email_confirmed_at` is set and `profiles.status = 'active'`. |
+| `admin_user_stats()` | service_role only | Counts: total and verified users, new in 7/30 days, distinct active users (from `resource_access` + `downloads`) in 30 days. Called by the admin overview after `requireRole("admin")`. |
 | `has_active_subscription(p_user_id)` | authenticated (self only; admins any), service_role | `active` until `current_period_end` + 7 days, `cancelled` until `current_period_end`. Mirrors `isSubscriptionEntitling()` in `src/features/subscriptions/logic.ts`. |
 | `can_view_resource(id)`, `can_edit_resource(id)` | everyone | Used by policies. |
 | `increment_download_count(p_resource_id)` | service_role | `download_count + 1` |
@@ -206,7 +210,7 @@ Available balance = Σ net of `available` + `paid` earnings − Σ payout reques
 | saved_resources, recently_viewed | – | all own | – | – |
 | collections | select public | select public + own; insert/update/delete own | – | – |
 | collection_items | select of public collections | + own collections; write only into own collections | – | – |
-| downloads | – | select own | – | select |
+| downloads, resource_access | – | select own | – | select |
 | orders, purchases, refunds, coupon_redemptions, subscriptions | – (no privilege) | select own | – | select |
 | order_items | – | select own (via order) | select own sales lines (`creator_id`) | select |
 | payment_events | – | – | – | select |

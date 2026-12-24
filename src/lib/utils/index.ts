@@ -32,5 +32,11 @@ export function formatDate(iso: string): string {
 export function safeRedirectPath(input: string | null | undefined, fallback = "/dashboard"): string {
   if (!input) return fallback;
   if (!input.startsWith("/") || input.startsWith("//") || input.startsWith("/\\")) return fallback;
+  // Backslashes and control characters: browsers strip tabs/newlines and treat "\" as "/",
+  // which can turn "/\t/evil.example" into a protocol-relative URL.
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    if (c < 0x20 || c === 0x7f || c === 0x5c) return fallback;
+  }
   return input;
 }

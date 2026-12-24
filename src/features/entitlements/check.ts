@@ -1,12 +1,17 @@
 import "server-only";
 import type { Resource } from "@/types/catalog";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { freeAccessRequiresSignIn } from "@/lib/env";
 import { getSessionUser, type SessionUser } from "@/lib/auth/session";
 import { resolveAccess, type AccessReason, type SubscriptionFacts } from "@/features/subscriptions/logic";
 
 export interface Access {
   user: SessionUser | null;
-  /** Free resources are always accessible; premium requires an active purchase, an active Pro subscription, or admin / owning creator. */
+  /**
+   * Free resources need a signed-in, email-verified, active account while the
+   * sign-in gate is on (freeAccessRequiresSignIn()), and are open otherwise.
+   * Premium requires an active purchase, an active Pro subscription, or admin / owning creator.
+   */
   entitled: boolean;
   reason: AccessReason;
 }
@@ -19,7 +24,16 @@ export interface Access {
  */
 export async function getAccess(resource: Pick<Resource, "slug" | "tier">): Promise<Access> {
   const user = await getSessionUser();
-  const base = { tier: resource.tier, user, now: new Date(), resourceFound: false, creatorId: null, hasActivePurchase: false, subscriptions: [] };
+  const base = {
+    tier: resource.tier,
+    user,
+    freeNeedsSignIn: freeAccessRequiresSignIn(),
+    now: new Date(),
+    resourceFound: false,
+    creatorId: null,
+    hasActivePurchase: false,
+    subscriptions: [],
+  };
   const early = resolveAccess(base);
   // Free, signed out, suspended and admin are decided without touching the database.
   if (resource.tier === "free" || !user || user.status !== "active" || user.role === "admin") return { user, ...early };
@@ -44,4 +58,25 @@ export async function getAccess(resource: Pick<Resource, "slug" | "tier">): Prom
     subscriptions: subscriptions.data ?? [],
   });
   return { user, ...decision };
+}
+
+/**
+ * For surfaces that aren't a single resource page (icon browser, motion lab):
+ * null when the caller may copy free pieces, otherwise why not. Same rule as
+ * getAccess() for a free resource.
+ */
+export async function getFreeAccountGate(): Promise<"sign_in_required" | "verify_email" | "locked" | null> {
+  const user = await getSessionUser();
+  const { entitled, reason } = resolveAccess({
+    tier: "free",
+    user,
+    freeNeedsSignIn: freeAccessRequiresSignIn(),
+    now: new Date(0),
+    resourceFound: true,
+    creatorId: null,
+    hasActivePurchase: false,
+    subscriptions: [],
+  });
+  if (entitled) return null;
+  return reason === "sign_in_required" || reason === "verify_email" ? reason : "locked";
 }

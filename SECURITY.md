@@ -17,11 +17,25 @@ Email security reports to the support address in `src/config/site.ts` with "Secu
 | Creator uploads | malware, SVG script injection, oversize files | Bucket MIME allow-lists and size limits. SVG isn't allowed in public buckets. Uploads are confined to the owner's folder by storage policy. Every submission is moderated before publication |
 | Data integrity | cross-user reads and writes | RLS on every table (the migration fails if any public table lacks it). Revoked default privileges as a second layer. Append-only audit log |
 
+## Free resources and accounts
+
+Free pieces need a DesignLike account so the owner knows how many people use the library.
+
+- **One switch**: `freeAccessRequiresSignIn()` in `src/lib/env.ts`. It is true exactly when `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` are set. Without them there is no way to sign in, so free pieces stay open and sign-in pages show their "needs configuration" state. Nobody is locked out silently and no login is faked.
+- **Rule** (`resolveAccess()`, unit-tested): with the gate on, a free piece is released only to a signed-in, email-verified (`email_confirmed_at`), active user. Otherwise the reason is `sign_in_required` or `verify_email`. Premium rules don't change.
+- **What stays public**: titles, descriptions, live previews, screenshots, the props table and dependency list (SEO and browsing).
+- **What is withheld server-side**: playground source (`initialCode` is null and `generateCodeAction` returns `locked`), the usage snippet, font `@font-face` CSS, prompt text (no teaser for free pieces), motion-lab code (`motionCodeAction`) and every file from `/api/resources/[slug]/download`. These are not hidden with CSS: they are never serialised for a visitor who isn't entitled.
+- **Database**: `has_entitlement()` applies the same rule to DB-stored free sources (`is_verified_active_user()`), migration `20261224000013`.
+- **Limits of the gate** (honest list): live previews ship their component code to the browser by necessity. Quire icon artwork ships to the browser to render, so `/icons` gates the copy and download controls, not the drawings. DesignLike font files sit in `public/` (the type tester needs them), so the ZIP link is gated but the static URL itself is not secret. Browser tools and the prompt builder work on the visitor's own input and stay open.
+- **Redirects after sign-in**: `next` goes through `safeRedirectPath`, which accepts same-origin relative paths only and rejects `//`, backslashes and control characters.
+- **Usage log**: copies and downloads by entitled users are inserted into `resource_access` with the service role. Users can read only their own rows; admins can read all. The admin overview reads aggregate counts via `admin_user_stats()` (service role only, after `requireRole("admin")`), never personal data.
+- **Passwordless email**: `signInWithOtp` (magic link plus optional 6-digit code) through Supabase. We never handle passwords for it. Supabase's email throttle is reported as such ("Too many sign-in emails were sent recently") and our own per-IP limit applies on top.
+
 ## Web protections
 
 - **Headers** (`next.config.ts`): CSP (self + PayPal + Supabase; `frame-ancestors 'none'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, a restrictive `Permissions-Policy`, HSTS, `poweredByHeader: false`, and `X-Robots-Tag: noindex` on private areas.
 - **CSRF**: server actions are protected by Next's origin checks. JSON routes that change state (`/api/checkout/*`) also check `isSameOrigin`. The webhook is authenticated by its signature, not cookies.
-- **Open redirects**: `safeRedirectPath` accepts only same-site relative paths (rejects `//` and `/\`).
+- **Open redirects**: `safeRedirectPath` accepts only same-site relative paths (rejects `//`, `/\`, any backslash and control characters).
 - **XSS**: React escaping. The only `dangerouslySetInnerHTML` is server-generated Shiki output from our own code and JSON-LD built with `JSON.stringify`. Email templates escape all interpolated values. Notification links must be relative paths (DB check).
 - **Rate limiting**: in-memory fixed window per instance (`lib/security/rate-limit.ts`) on auth, reviews, reports, tickets, downloads and checkout. For multi-instance production, back it with Redis or Postgres.
 - **Validation**: zod on every server action and route input. Playground values are sanitised against each component's control definitions before code generation.

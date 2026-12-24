@@ -13,13 +13,20 @@ import { useToast } from "@/components/ui/toast";
 import { ColorField, Panel, Segmented, Slider } from "@/tools/_kit/kit";
 import { downloadBlob, downloadText } from "@/tools/_kit/browser";
 import { cn } from "@/lib/utils";
+import { recordCopyAction } from "@/features/entitlements/actions";
+import { SignInGate, type AccountGateReason } from "@/features/entitlements/sign-in-gate";
+
+/** null: copy and download are open. "pending": the account check is still streaming in. */
+export type IconExportGate = AccountGateReason | "pending" | null;
+
+const logCopy = () => void recordCopyAction("quire-icons", "copy_code");
 
 type Mode = "outline" | "solid" | "animated";
 type Cat = IconCategory | "all";
 
 const animatedNames = new Set(animatedDefs.map((a) => a.name));
 
-export function IconBrowser() {
+export function IconBrowser({ exportGate = null }: { exportGate?: IconExportGate }) {
   const { toast } = useToast();
   const searchId = useId();
   const [query, setQuery] = useState("");
@@ -54,6 +61,7 @@ export function IconBrowser() {
     new Uint8Array(buf).set(zip);
     downloadBlob(new Blob([buf], { type: "application/zip" }), "quire-icons.zip");
     toast(`Downloaded ${quireIcons.length * 2 + animatedDefs.length} SVGs and the licence`);
+    logCopy();
   }
 
   return (
@@ -160,7 +168,7 @@ export function IconBrowser() {
       </div>
 
       <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24">
-        <IconDetail def={current} mode={mode} stroke={stroke} color={color} />
+        <IconDetail def={current} mode={mode} stroke={stroke} color={color} exportGate={exportGate} />
         <Panel title="Controls">
           <div className="flex flex-col gap-4">
             <Slider label="Size" value={size} onChange={setSize} min={16} max={48} step={4} unit="px" />
@@ -172,16 +180,22 @@ export function IconBrowser() {
           <p className="mb-3 text-sm text-ink-2">
             {quireIcons.length} outline and {quireIcons.length} solid SVGs, {animatedDefs.length} animated SVGs, plus the licence, in one ZIP.
           </p>
-          <Button onClick={downloadAll} icon={<IconDownload aria-hidden className="size-4" />} className="w-full">
-            Download all icons
-          </Button>
+          {exportGate === null ? (
+            <Button onClick={downloadAll} icon={<IconDownload aria-hidden className="size-4" />} className="w-full">
+              Download all icons
+            </Button>
+          ) : exportGate === "pending" ? (
+            <div className="skeleton h-11 rounded-full" aria-hidden />
+          ) : (
+            <p className="text-sm text-graphite">Sign in above to download the set.</p>
+          )}
         </Panel>
       </div>
     </div>
   );
 }
 
-function IconDetail({ def, mode, stroke, color }: { def: IconDef; mode: Mode; stroke: number; color: string }) {
+function IconDetail({ def, mode, stroke, color, exportGate }: { def: IconDef; mode: Mode; stroke: number; color: string; exportGate: IconExportGate }) {
   const anim = mode === "animated" ? getAnimatedDef(def.name) : undefined;
   const variant = mode === "solid" ? "solid" : "outline";
   const fileColor = color.toLowerCase() === "#16161a" ? undefined : color;
@@ -222,15 +236,24 @@ function IconDetail({ def, mode, stroke, color }: { def: IconDef; mode: Mode; st
           ))}
         </ul>
       )}
+      {exportGate === "pending" ? (
+        <div className="skeleton mt-4 h-24 rounded-control" aria-hidden />
+      ) : exportGate ? (
+        <SignInGate reason={exportGate} next="/icons" what="the SVG and JSX" className="mt-4 p-5" />
+      ) : (
+        <>
       <div className="mt-4 grid grid-cols-2 gap-2">
-        <CopyButton text={svg} label="Copy SVG" copiedMessage={`${def.name}.svg copied`} variant="primary" className="h-10" />
-        <CopyButton text={jsx} label="Copy JSX" copiedMessage={`${comp} copied`} className="h-10" />
+        <CopyButton text={svg} label="Copy SVG" copiedMessage={`${def.name}.svg copied`} variant="primary" className="h-10" onCopied={logCopy} />
+        <CopyButton text={jsx} label="Copy JSX" copiedMessage={`${comp} copied`} className="h-10" onCopied={logCopy} />
         <Button
           variant="outline"
           size="sm"
           className="col-span-2 h-10"
           icon={<IconDownload aria-hidden className="size-4" />}
-          onClick={() => downloadText(svg, `${def.name}${anim ? "-animated" : variant === "solid" ? "-solid" : ""}.svg`, "image/svg+xml;charset=utf-8")}
+          onClick={() => {
+            downloadText(svg, `${def.name}${anim ? "-animated" : variant === "solid" ? "-solid" : ""}.svg`, "image/svg+xml;charset=utf-8");
+            logCopy();
+          }}
         >
           Download {def.name}.svg
         </Button>
@@ -243,6 +266,8 @@ function IconDetail({ def, mode, stroke, color }: { def: IconDef; mode: Mode; st
       <p className="mt-2 flex items-center gap-1.5 text-xs text-graphite">
         <IconCopy aria-hidden className="size-3.5" /> Copy JSX gives a self-contained component you can paste into any React project.
       </p>
+        </>
+      )}
     </section>
   );
 }

@@ -5,6 +5,7 @@ import {
   isSubscriptionEntitling,
   mapPayPalStatus,
   planForPayPalPlanId,
+  needsAccountForFree,
   resolveAccess,
   statusAnnouncedBy,
   subscriptionIdFromEvent,
@@ -46,10 +47,11 @@ describe("isSubscriptionEntitling", () => {
 });
 
 describe("resolveAccess (premium = purchased OR active subscription)", () => {
-  const customer = { id: USER, role: "customer" as const, status: "active" as const };
+  const customer = { id: USER, role: "customer" as const, status: "active" as const, emailVerified: true };
   const facts = (over: Partial<AccessFacts>): AccessFacts => ({
     tier: "premium",
     user: customer,
+    freeNeedsSignIn: false,
     resourceFound: true,
     creatorId: null,
     hasActivePurchase: false,
@@ -58,8 +60,42 @@ describe("resolveAccess (premium = purchased OR active subscription)", () => {
     ...over,
   });
 
-  it("free is always open", () => {
+  it("free is open to everyone while the sign-in gate is off (Supabase not configured)", () => {
     expect(resolveAccess(facts({ tier: "free", user: null }))).toEqual({ entitled: true, reason: "free" });
+    expect(resolveAccess(facts({ tier: "free", user: { ...customer, emailVerified: false } }))).toEqual({ entitled: true, reason: "free" });
+  });
+
+  describe("free with the sign-in gate on", () => {
+    const free = (over: Partial<AccessFacts>) => facts({ tier: "free", freeNeedsSignIn: true, ...over });
+
+    it("signed-out visitors must sign in", () => {
+      expect(resolveAccess(free({ user: null }))).toEqual({ entitled: false, reason: "sign_in_required" });
+    });
+
+    it("signed-in but unverified users must confirm their email", () => {
+      expect(resolveAccess(free({ user: { ...customer, emailVerified: false } }))).toEqual({ entitled: false, reason: "verify_email" });
+    });
+
+    it("suspended users stay locked, verified or not", () => {
+      expect(resolveAccess(free({ user: { ...customer, status: "suspended" } }))).toEqual({ entitled: false, reason: "locked" });
+    });
+
+    it("a verified, active user gets free pieces without a purchase or subscription", () => {
+      expect(resolveAccess(free({ resourceFound: false }))).toEqual({ entitled: true, reason: "free" });
+      expect(resolveAccess(free({ user: { ...customer, role: "creator" } }))).toEqual({ entitled: true, reason: "free" });
+    });
+
+    it("the gate never changes premium rules", () => {
+      expect(resolveAccess(facts({ freeNeedsSignIn: true, user: null }))).toEqual({ entitled: false, reason: "signed-out" });
+      expect(resolveAccess(facts({ freeNeedsSignIn: true, hasActivePurchase: true }))).toEqual({ entitled: true, reason: "purchased" });
+      expect(resolveAccess(facts({ freeNeedsSignIn: false, hasActivePurchase: false }))).toEqual({ entitled: false, reason: "locked" });
+    });
+
+    it("only the account reasons route to the sign-in panel", () => {
+      expect(needsAccountForFree("sign_in_required")).toBe(true);
+      expect(needsAccountForFree("verify_email")).toBe(true);
+      for (const r of ["free", "locked", "signed-out", "purchased", "subscription", "admin", "owner"] as const) expect(needsAccountForFree(r)).toBe(false);
+    });
   });
 
   it("signed-out and suspended users are locked out of premium", () => {

@@ -33,11 +33,24 @@ export function isSubscriptionEntitling(sub: SubscriptionFacts, now: Date): bool
 
 /* ----------------------------------------------------------- access decision */
 
-export type AccessReason = "free" | "purchased" | "subscription" | "admin" | "owner" | "locked" | "signed-out";
+/**
+ * Why a resource is (or isn't) open to the caller.
+ * - `sign_in_required`: a free piece, the sign-in gate is on, nobody is signed in.
+ * - `verify_email`: a free piece, signed in, but the email address isn't confirmed yet.
+ * - `signed-out`: a premium piece and nobody is signed in.
+ */
+export type AccessReason = "free" | "purchased" | "subscription" | "admin" | "owner" | "locked" | "signed-out" | "sign_in_required" | "verify_email";
 
 export interface AccessFacts {
   tier: "free" | "premium";
-  user: { id: string; role: "customer" | "creator" | "admin"; status: "active" | "suspended" } | null;
+  user: { id: string; role: "customer" | "creator" | "admin"; status: "active" | "suspended"; emailVerified: boolean } | null;
+  /**
+   * True when free pieces need a signed-in, email-verified, active account.
+   * Comes from freeAccessRequiresSignIn() (src/lib/env.ts): on exactly when
+   * Supabase Auth is configured, so a deployment without accounts never locks
+   * everyone out.
+   */
+  freeNeedsSignIn: boolean;
   /** creator_id of the resource row the user can see, or null when no row is visible. */
   resourceFound: boolean;
   creatorId: string | null;
@@ -46,9 +59,18 @@ export interface AccessFacts {
   now: Date;
 }
 
-/** Premium access = free, admin, owning creator, active purchase, or an entitling subscription. */
+/**
+ * Free access = open (gate off), or a signed-in, active, email-verified user (gate on).
+ * Premium access = admin, owning creator, active purchase, or an entitling subscription.
+ */
 export function resolveAccess(f: AccessFacts): { entitled: boolean; reason: AccessReason } {
-  if (f.tier === "free") return { entitled: true, reason: "free" };
+  if (f.tier === "free") {
+    if (!f.freeNeedsSignIn) return { entitled: true, reason: "free" };
+    if (!f.user) return { entitled: false, reason: "sign_in_required" };
+    if (f.user.status !== "active") return { entitled: false, reason: "locked" };
+    if (!f.user.emailVerified) return { entitled: false, reason: "verify_email" };
+    return { entitled: true, reason: "free" };
+  }
   if (!f.user) return { entitled: false, reason: "signed-out" };
   if (f.user.status !== "active") return { entitled: false, reason: "locked" };
   if (f.user.role === "admin") return { entitled: true, reason: "admin" };
@@ -57,6 +79,11 @@ export function resolveAccess(f: AccessFacts): { entitled: boolean; reason: Acce
   if (f.hasActivePurchase) return { entitled: true, reason: "purchased" };
   if (f.subscriptions.some((s) => isSubscriptionEntitling(s, f.now))) return { entitled: true, reason: "subscription" };
   return { entitled: false, reason: "locked" };
+}
+
+/** True when the locked state should invite the visitor to sign in or verify, not to pay. */
+export function needsAccountForFree(reason: AccessReason): reason is "sign_in_required" | "verify_email" {
+  return reason === "sign_in_required" || reason === "verify_email";
 }
 
 /* ------------------------------------------------------ PayPal → our status */

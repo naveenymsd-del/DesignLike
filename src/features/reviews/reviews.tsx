@@ -74,6 +74,8 @@ export async function Reviews({ slug, access }: { slug: string; access: Access }
           </Link>{" "}
           to write a review.
         </p>
+      ) : access.reason === "verify_email" ? (
+        <p className="text-sm text-graphite">Confirm your email address to write a review.</p>
       ) : access.entitled && access.reason !== "subscription" && !mine ? (
         <ReviewForm slug={slug} />
       ) : !access.entitled || access.reason === "subscription" ? (

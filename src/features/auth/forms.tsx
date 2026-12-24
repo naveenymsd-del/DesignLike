@@ -3,7 +3,9 @@
 import { useActionState } from "react";
 import Link from "next/link";
 import {
+  emailLinkAction,
   forgotPasswordAction,
+  verifyEmailCodeAction,
   resetPasswordAction,
   signInAction,
   signUpAction,
@@ -123,6 +125,72 @@ export function ResetPasswordForm() {
       <Button type="submit" variant="ink" size="lg" disabled={pending}>
         {pending ? "Saving…" : "Save new password"}
       </Button>
+    </form>
+  );
+}
+
+/**
+ * Passwordless sign-in: email a magic link, then (optionally) enter the
+ * 6-digit code from the same email. Signs up new addresses too.
+ */
+export function EmailLinkForm({ next }: { next: string }) {
+  const [sent, sendAction, sending] = useActionState(emailLinkAction, initial);
+  const [checked, verifyAction, verifying] = useActionState(verifyEmailCodeAction, initial);
+  const sentTo = checked.sentTo ?? sent.sentTo;
+
+  if (sentTo) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Notice tone="success" title={`Check ${sentTo}`}>
+          <p>Open the link in that email to sign in. It confirms your address too. If the email shows a 6-digit code, you can enter it here instead.</p>
+        </Notice>
+        <form action={verifyAction} className="flex flex-col gap-4" noValidate>
+          <input type="hidden" name="next" value={next} />
+          <input type="hidden" name="email" value={sentTo} />
+          <FormMessage state={checked} />
+          <Field id="token" label="6-digit code" error={err(checked, "token")}>
+            <Input {...inputProps(checked, "token")} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required />
+          </Field>
+          <Button type="submit" variant="outline" size="lg" disabled={verifying}>
+            {verifying ? "Checking…" : "Sign in with code"}
+          </Button>
+        </form>
+        <p aria-live="polite" className="sr-only">
+          Sign-in email sent to {sentTo}.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <form action={sendAction} className="flex flex-col gap-4" noValidate>
+      <input type="hidden" name="next" value={next} />
+      <FormMessage state={sent} />
+      <Field id="link-email" label="Email" error={err(sent, "email")}>
+        <Input
+          name="email"
+          id="link-email"
+          aria-invalid={err(sent, "email") ? true : undefined}
+          aria-describedby={err(sent, "email") ? "link-email-error" : undefined}
+          type="email"
+          autoComplete="email"
+          required
+        />
+      </Field>
+      <Button type="submit" variant="ink" size="lg" disabled={sending}>
+        {sending ? "Sending…" : "Email me a sign-in link"}
+      </Button>
+      <p className="text-xs leading-relaxed text-graphite">
+        No password needed. New here? The link creates your free account. By continuing you agree to the{" "}
+        <Link href="/legal/terms" className="text-cobalt underline">
+          terms
+        </Link>{" "}
+        and{" "}
+        <Link href="/legal/privacy" className="text-cobalt underline">
+          privacy policy
+        </Link>
+        .
+      </p>
     </form>
   );
 }

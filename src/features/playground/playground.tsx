@@ -8,6 +8,8 @@ import { LivePreview } from "@/library/live-preview";
 import { CopyButton } from "@/components/ui/copy-button";
 import { buttonClass } from "@/components/ui/button";
 import { generateCodeAction } from "./actions";
+import { recordCopyAction } from "@/features/entitlements/actions";
+import { SignInGate, type AccountGateReason } from "@/features/entitlements/sign-in-gate";
 import { cn } from "@/lib/utils";
 import type { PosterSpec } from "@/library/poster-palette";
 
@@ -23,6 +25,7 @@ export function Playground({
   initialCode,
   install,
   locked,
+  accountGate,
   buyHref,
   poster,
   hint,
@@ -35,6 +38,8 @@ export function Playground({
   initialCode: GeneratedCode | null;
   install: string;
   locked: boolean;
+  /** Set when a FREE piece is locked because the visitor must sign in or confirm their email. */
+  accountGate?: AccountGateReason;
   buyHref: string;
   poster?: PosterSpec;
   /** One line telling the visitor what to do with the piece, shown bottom-left of the stage. */
@@ -223,11 +228,16 @@ export function Playground({
                 variant="stage"
                 label={current.id === "install" ? "Copy install steps" : `Copy ${current.label}`}
                 copiedMessage={current.id === "install" ? "Install steps copied" : `${current.label} code copied with your settings`}
+                onCopied={current.id === "install" ? undefined : () => void recordCopyAction(slug, "copy_code")}
               />
             )}
           </div>
           <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${current.id}`} aria-busy={pending || stale} className="min-h-0 flex-1 overflow-auto">
-            {locked && current.id !== "install" ? (
+            {locked && current.id !== "install" && accountGate ? (
+              <div className="flex h-full items-center p-6">
+                <SignInGate reason={accountGate} next={`/resources/${slug}`} tone="stage" className="max-w-lg" />
+              </div>
+            ) : locked && current.id !== "install" ? (
               <div className="flex h-full flex-col items-start justify-center gap-3 p-8">
                 <span className="grid size-10 place-items-center rounded-full bg-white/10">
                   <IconLock aria-hidden className="size-4 text-stage-text" />
@@ -253,7 +263,7 @@ export function Playground({
           <h3 id={`${baseId}-settings`} className="font-sans text-base font-medium lowercase tracking-normal">
             settings
           </h3>
-          <p className="text-xs text-graphite">{locked ? "Preview only until purchase." : "Copied code carries your values."}</p>
+          <p className="text-xs text-graphite">{locked ? (accountGate ? "Preview only until you sign in." : "Preview only until purchase.") : "Copied code carries your values."}</p>
         </div>
         <div className="grid gap-x-8 gap-y-5 sm:grid-cols-2 xl:grid-cols-1">
           {controls.map((c) => (

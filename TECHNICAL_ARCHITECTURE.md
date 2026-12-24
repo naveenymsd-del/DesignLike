@@ -58,6 +58,7 @@ DesignLike's own catalogue lives **in the repository** (`src/content`, `src/libr
 3. **RLS**: the database enforces ownership and visibility even if application code is wrong.
 4. **Service role**: only in `lib/supabase/admin.ts`, used after (2) for payment fulfilment, webhooks, signed downloads and admin operations.
 5. **Premium content**: generator functions and full prompt text are only sent to entitled users, through server actions and routes. Storage files use 60-second signed URLs from a private bucket.
+6. **Free content and accounts**: while Supabase is configured, free code, prompts and files go the same way, to a signed-in, email-verified, active user only. The switch is `freeAccessRequiresSignIn()` in `src/lib/env.ts`; the decision is `resolveAccess()` in `src/features/subscriptions/logic.ts` (reasons `sign_in_required` / `verify_email`), read through `getAccess()`. Without Supabase the gate is off and free pieces stay open. Locked free pieces render `SignInGate` (`src/features/entitlements/sign-in-gate.tsx`). Copies and downloads are logged to `resource_access` (`src/features/entitlements/access-log.ts`) for the admin user counts.
 
 See SECURITY.md and PAYMENT_FLOW.md.
 

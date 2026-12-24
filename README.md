@@ -14,6 +14,8 @@ npm run dev                    # http://localhost:3000
 
 With no environment values the public site works fully from the in-repo catalogue: browsing, search, previews, playgrounds for free components, free prompts, the prompt builder, tools and inspiration. Account, checkout and dashboard features show a clear "needs configuration" state until you connect the services below.
 
+**Free pieces and accounts.** As soon as Supabase is connected, free code, prompts and files need a signed-in account with a confirmed email (previews, titles and descriptions stay public). Without Supabase they stay open, because nobody could sign in. The switch is `freeAccessRequiresSignIn()` in `src/lib/env.ts`; see SECURITY.md, "Free resources and accounts".
+
 ## Scripts
 
 | Command | What it does |
@@ -37,13 +39,35 @@ With no environment values the public site works fully from the in-repo catalogu
    - `SUPABASE_SERVICE_ROLE_KEY`: server only. Never prefix it with `NEXT_PUBLIC_`, and never paste it anywhere public.
 2. Apply the schema. Either use the CLI (`supabase link --project-ref <ref>`, then `supabase db push`), or run each file in `supabase/migrations/` in order in the SQL editor.
 3. Load the catalogue: run `supabase/seed.sql` (it's idempotent; regenerate it with `npm run seed:generate` after changing content).
-4. In **Authentication → URL configuration**, set the Site URL to your `NEXT_PUBLIC_SITE_URL` and add `<site>/auth/confirm` as a redirect URL. Point the email templates' links at `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=<type>`.
+4. In **Authentication → URL configuration**, set the Site URL to your `NEXT_PUBLIC_SITE_URL` and add `<site>/**` (and `http://localhost:3000/**`) as redirect URLs. Set the email templates as in the owner checklist below.
 5. **First administrator.** Sign up normally with the admin's email address and confirm it. Then, in the SQL editor (which runs as a privileged role and can't be reached from the app), run:
    ```sql
    select public.bootstrap_first_admin('<admin email>');
    ```
    This only works while no admin exists. Admins can't be created from the app, and users can't promote themselves: the database rejects role changes from anyone but an active admin or the server.
 6. Optional: run `supabase/tests/rls_checks.sql` (`supabase test db`) to check the policies.
+
+## Owner checklist: turn on email sign-in for free pieces
+
+Do these once. The gate switches itself on when step 5 is deployed.
+
+1. **Create the Supabase project** at supabase.com (pick the region closest to your users).
+2. **Run the migrations**, all files in `supabase/migrations/` in order, including `20261224000013_free_access_and_user_stats.sql` (CLI: `supabase link --project-ref <ref>` then `supabase db push`, or paste each file into the SQL editor). Then run `supabase/seed.sql`.
+3. **Authentication → URL configuration**:
+   - Site URL: `https://designlike.vercel.app`
+   - Redirect URLs: `https://designlike.vercel.app/**` and `http://localhost:3000/**`
+4. **Authentication → Providers → Email**: keep Email enabled and **Confirm email** on (free pieces need a confirmed address).
+   **Authentication → Email templates**: point the links at our confirm route so they work in any browser and bring people back to the page they came from. `{{ .RedirectTo }}` is the app's `/auth/confirm?next=...` URL, so append with `&`:
+   - Confirm signup: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=signup` (a first-time email sign-in gets this template, so add `Your code: {{ .Token }}` here too)
+   - Magic link: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=magiclink`, and add `Your code: {{ .Token }}` to the body so people can type the 6-digit code instead
+   - Reset password: `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery`
+   Supabase's built-in mailer sends only a few emails per hour. Before launch, add your own SMTP (Authentication → SMTP settings, e.g. Resend) or sign-ups will hit "Too many sign-in emails".
+5. **Vercel → Project → Settings → Environment Variables** (Production and Preview), then redeploy:
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (these two turn the gate on)
+   - `SUPABASE_SERVICE_ROLE_KEY` (server only; needed for the usage log and the admin user counts)
+   - `NEXT_PUBLIC_SITE_URL=https://designlike.vercel.app`
+6. **Make yourself admin**: sign up with your email, confirm it, then in the SQL editor run `select public.bootstrap_first_admin('<your email>');`.
+7. **Check it**: open a free resource in a private window. You should see "Sign in with your email to get the code" instead of the code. Sign in, and the page brings you back with the code. Your user counts are at `/admin`.
 
 ## Connecting PayPal (sandbox first)
 

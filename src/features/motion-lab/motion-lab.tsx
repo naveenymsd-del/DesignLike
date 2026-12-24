@@ -16,6 +16,8 @@ import { bindScroll, demoInteraction, demoScroll, playPreset, setInteractionStat
 import { Specimen } from "./specimens";
 import { SpringGraph } from "./spring-graph";
 import { motionCodeAction, type MotionCodeResult } from "./actions";
+import { recordCopyAction } from "@/features/entitlements/actions";
+import { SignInGate } from "@/features/entitlements/sign-in-gate";
 
 /* ------------------------------------------------------------ helpers */
 
@@ -239,10 +241,12 @@ function DetailPanel({ preset, reduced }: { preset: MotionPreset; reduced: boole
               </button>
             ))}
           </div>
-          {result?.status === "ok" && <CopyButton text={code} label={`Copy ${TABS.find((t) => t.id === tab)?.label}`} copiedMessage={`${preset.name} ${TABS.find((t) => t.id === tab)?.label} copied`} />}
+          {result?.status === "ok" && <CopyButton text={code} label={`Copy ${TABS.find((t) => t.id === tab)?.label}`} copiedMessage={`${preset.name} ${TABS.find((t) => t.id === tab)?.label} copied`} onCopied={() => void recordCopyAction(pack.resourceSlug, "copy_code")} />}
         </div>
         <div id="lab-code" role="tabpanel" aria-labelledby={`lab-tab-${tab}`} aria-busy={pending} className="relative">
-          {result?.status === "locked" ? (
+          {result?.status === "locked" && result.accountGate ? (
+            <SignInGate reason={result.accountGate} next="/animations" className="p-5" />
+          ) : result?.status === "locked" ? (
             <div className="flex flex-col items-start gap-3 rounded-[10px] border border-rule bg-sheet-2 p-5">
               <p className="flex items-center gap-2 font-medium text-ink">
                 <IconLock aria-hidden className="size-4" /> The {pack.name} pack is premium

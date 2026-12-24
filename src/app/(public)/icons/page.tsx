@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/page-header";
 import { IconBrowser } from "@/features/icons/icon-browser";
+import { getFreeAccountGate } from "@/features/entitlements/check";
 import { quireIcons } from "@/components/icons/registry";
 import { animatedDefs } from "@/components/icons/animated";
 
@@ -40,8 +42,20 @@ export default function IconsPage() {
         }
       />
       <section className="px-[var(--gutter)] pb-24 pt-2">
-        <IconBrowser />
+        <Suspense fallback={<IconBrowser exportGate="pending" />}>
+          <IconBrowserWithAccess />
+        </Suspense>
       </section>
     </>
   );
+}
+
+/**
+ * Copy and download open once the visitor has a verified account (sign-in gate on).
+ * The icon artwork itself renders for everyone, so this gate is about accounts,
+ * not secrecy: the drawings ship to the browser to be displayed.
+ */
+async function IconBrowserWithAccess() {
+  const gate = await getFreeAccountGate();
+  return <IconBrowser exportGate={gate === "locked" ? "sign_in_required" : gate} />;
 }
