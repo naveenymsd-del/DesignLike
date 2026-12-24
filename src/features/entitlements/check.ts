@@ -28,7 +28,9 @@ export async function getAccess(resource: Pick<Resource, "slug" | "tier">): Prom
     tier: resource.tier,
     user,
     freeNeedsSignIn: freeAccessRequiresSignIn(),
-    now: new Date(),
+    // Only read when subscription rows are evaluated (below, after the cookie-bound queries).
+    // Reading the clock here would run during prerender, which Cache Components rejects.
+    now: new Date(0),
     resourceFound: false,
     creatorId: null,
     hasActivePurchase: false,
@@ -52,6 +54,7 @@ export async function getAccess(resource: Pick<Resource, "slug" | "tier">): Prom
 
   const decision = resolveAccess({
     ...base,
+    now: new Date(),
     resourceFound: true,
     creatorId: (row.creator_id as string | null) ?? null,
     hasActivePurchase: Boolean(purchases.data && purchases.data.length > 0),
