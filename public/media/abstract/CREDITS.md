@@ -13,6 +13,7 @@ Each source script is in `media-src/blender/abstract/` (shared helpers in `ab_co
 | `holo-globe.*` | `holo_globe.py` | Cycles. The "landmasses" are abstract noise, not real geography, built to repeat every 90 degrees of longitude, so the globe turns 90 degrees per loop. Arc pulses step a quarter cycle between copies so the loop still closes. 6 s loop (144 frames). |
 | `glass-city.*` | `glass_city.py` | EEVEE. A procedural city that repeats every four block rows; the camera glides exactly that distance per loop. Window bays, edges and light trails are shader-driven. 6 s loop (144 frames). |
 | `frost-ribbons.*` | `frost_ribbons.py` | Cycles. Two glass ribbons (curves with a rounded-rectangle bevel) drift via looping geometry-nodes noise over a white sweep, with pastel glows behind them and black flags for edge definition. 5 s loop. |
+| `flow-watch.*` | `products/flow_watch.py` (+ `watch_model.py`, `render_flow.sh`) | Cycles. A real Mantaflow FLIP liquid simulation, run at 0.1x time, splashing against a procedural dive watch modelled in code. No third-party models, textures or HDRIs. Frames 20–125 play forward then back, so the loop closes. |
 
 Every animated value in every script is periodic over its loop length, so each mp4/webm plays as a seamless loop. Posters (`.jpg`, `.webp`) are frame 0.
 

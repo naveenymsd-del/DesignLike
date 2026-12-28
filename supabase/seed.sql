@@ -5407,6 +5407,30 @@ on conflict (resource_id, file_name) do update set description = excluded.descri
   file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
 delete from public.resource_files where resource_id = (select id from public.resources where slug = 'pell-character-sheet') and file_name <> all(ARRAY['pell-character-sheet.tsx', 'pell-character-sheet.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'pell-character-sheet') and x.is_sample);
 
+-- resource: flow-watch-hero
+insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
+values ('flow-watch-hero', 'Flow watch hero', 'A product hero built on a Blender fluid simulation: emerald liquid fired at a steel dive watch splashes around it in slow motion, under a giant split wordmark and a row of spec cards.', 'Flow watch is built around a slow-motion film rendered in Blender (Cycles) from a real fluid simulation. A block of liquid is fired at a procedural steel dive watch, splashes against it and wraps around the case; the domain runs at a tenth of real time, so every sheet and droplet is readable. The liquid is shaded as a gel: clear emerald glass at facing angles and a warm translucent glow at its edges, refracting a gradient that runs from pale mint at the top to deep green at the bottom. The film plays forward and back, so it loops without a cut.
+
+The page is a complete hero for a fictional watch brand. A pale band carries a giant two-part wordmark whose letters scramble into place, then a slim navigation row. A row of spec cards sits across the top of the film: materials, a case-size picker that really switches, a clear glass pill the liquid shows through with a depth figure that counts up, and the power reserve. A primary button and a secondary link sit over the film.
+
+On phones the wordmark shrinks to fit, the glass pill spans the full width above two cards, and the links move into a menu. A Pause motion button stops the film.', 'section', (select id from public.categories where slug = 'sections'), 'designlike-studio', 'DesignLike Studio', 'live', 'flow-watch-hero', 'flow-watch-hero', NULL, ARRAY['React', 'TypeScript', 'CSS']::text[], '{}'::text[], '{}'::text[], 'light', ARRAY['hero']::text[], 'premium', 3900, 'USD', 'dl-standard', true, 'published', ARRAY['Works in all current browsers with no dependencies. Videos are muted, inline and looped; they play only while on screen and in a visible tab. Display fonts come from Google Fonts (loaded at runtime); local look-alikes are in each font stack, so it still reads well if the import is blocked. Layout responds to the width of its own box (container queries), not just the window. Media: this piece streams its video and images from OPTIONS.assetBase (default "/media/abstract"). Host these files yourself (for Next.js, put them in public/media/abstract) or point assetBase at your CDN folder: flow-watch.mp4, flow-watch.webm, flow-watch.jpg (poster). Missing files fall back to a painted gradient, so the layout never breaks.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
+on conflict (slug) do update set title = excluded.title, summary = excluded.summary, description = excluded.description, resource_type = excluded.resource_type, category_id = excluded.category_id, creator_slug = excluded.creator_slug, creator_name = excluded.creator_name, preview_kind = excluded.preview_kind, preview_key = excluded.preview_key, library_key = excluded.library_key, prompt_slug = excluded.prompt_slug, tech = excluded.tech, styles = excluded.styles, industries = excluded.industries, tone = excluded.tone, animation = excluded.animation, tier = excluded.tier, price_minor = excluded.price_minor, currency = excluded.currency, license_type = excluded.license_type, is_featured = excluded.is_featured, status = excluded.status, compatibility = excluded.compatibility, is_sample = excluded.is_sample, published_at = excluded.published_at
+  where public.resources.is_sample;
+delete from public.resource_tags where resource_id = (select id from public.resources where slug = 'flow-watch-hero') and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'flow-watch-hero') and x.is_sample);
+insert into public.resource_tags (resource_id, tag_id)
+select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['hero', 'video', '3d', 'blender', 'fluid', 'liquid', 'product', 'watch', 'ecommerce', 'landing']::text[])
+where r.slug = 'flow-watch-hero' and r.is_sample
+on conflict do nothing;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'flow-watch-hero'), 'flow-watch-hero.tsx', 'React component (TypeScript)', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'flow-watch-hero') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'flow-watch-hero'), 'flow-watch-hero.html', 'Framework-free HTML/CSS/JS', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'flow-watch-hero') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+delete from public.resource_files where resource_id = (select id from public.resources where slug = 'flow-watch-hero') and file_name <> all(ARRAY['flow-watch-hero.tsx', 'flow-watch-hero.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'flow-watch-hero') and x.is_sample);
+
 -- resource: liquid-glass-hero
 insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
 values ('liquid-glass-hero', 'Liquid glass hero', 'A product hero for an AI model over a Blender-rendered loop of an iridescent glass ring that melts and re-forms on a charcoal sweep.', 'Liquid glass is built around a 5-second seamless film rendered in Blender (Cycles): a ring of clear glass with a thin-film iridescent coat slowly melts, twists and re-forms on a charcoal studio sweep. Coloured light cards hidden from the camera are visible only through the glass, so the refraction carries amber, teal and rose while the set stays neutral and leaves room for a headline.
@@ -158831,6 +158855,1126 @@ mount(document.getElementById("pell-character-sheet"), {
 </html>
 ', '{"name":"Pell","game":"Lowland Post","accent":"#e6a92e","start":"idle","bio":"Carries the mail where the maps give up: across salt flats, through fog and over one bridge everybody says is fine.","showStats":true,"assetBase":"/media/characters"}'::jsonb
 from public.components c where c.library_key = 'pell-character-sheet'
+on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
+  html_source = excluded.html_source, generated_with = excluded.generated_with;
+
+-- component: flow-watch-hero
+insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
+select r.id, 'flow-watch-hero', 'Flow watch hero', 'hero', '{"controls":[{"name":"brand","label":"Brand (left wordmark)","type":"text","default":"Maren","maxLength":10},{"name":"model","label":"Product (right wordmark)","type":"text","default":"Dive","maxLength":10},{"name":"tagline","label":"Tagline","type":"text","default":"Maren Dive 300: made for the deep","maxLength":48},{"name":"figure","label":"Glass pill figure","type":"text","default":"300m","maxLength":8},{"name":"cta","label":"Button label","type":"text","default":"Explore the Dive 300","maxLength":26},{"name":"accent","label":"Accent colour","type":"color","default":"#0f7a55"},{"name":"assetBase","label":"Media folder (URL or path)","type":"text","default":"/media/abstract","maxLength":200}],"defaults":{"brand":"Maren","model":"Dive","tagline":"Maren Dive 300: made for the deep","figure":"300m","cta":"Explore the Dive 300","accent":"#0f7a55","assetBase":"/media/abstract"}}'::jsonb, '[]'::jsonb, ARRAY['No packages needed: copy the component file into your project.', 'Host the media files (3) next to your site and set OPTIONS.assetBase to their folder.']::text[], 'import FlowWatchHero from "./flow-watch-hero";
+
+export default function Page() {
+  return <FlowWatchHero />;
+}
+
+Every control value lives in OPTIONS at the top of the file.
+
+Media: this piece streams its video and images from OPTIONS.assetBase (default "/media/abstract"). Host these files yourself (for Next.js, put them in public/media/abstract) or point assetBase at your CDN folder: flow-watch.mp4, flow-watch.webm, flow-watch.jpg (poster). Missing files fall back to a painted gradient, so the layout never breaks.', 'The h1 carries the full brand and product name as its accessible label; the scrambling letters are hidden from screen readers. The case-size buttons expose their state with aria-pressed and the phone menu with aria-expanded. prefers-reduced-motion keeps the video on its rendered poster frame and shows the finished layout with no entrance, drift or parallax. A visible Pause motion button (aria-pressed) stops the loop and every ambient animation (WCAG 2.2.2). The video pauses off-screen and in background tabs and is hidden from assistive tech. Every link and button is a real anchor or button with a visible focus ring. Text meets WCAG AA contrast at the default palette: a scrim sits behind all copy over video, and narrow screens recompose the copy under the subject on a solid fade.', 'Works in all current browsers with no dependencies. Videos are muted, inline and looped; they play only while on screen and in a visible tab. Display fonts come from Google Fonts (loaded at runtime); local look-alikes are in each font stack, so it still reads well if the import is blocked. Layout responds to the width of its own box (container queries), not just the window. Media: this piece streams its video and images from OPTIONS.assetBase (default "/media/abstract"). Host these files yourself (for Next.js, put them in public/media/abstract) or point assetBase at your CDN folder: flow-watch.mp4, flow-watch.webm, flow-watch.jpg (poster). Missing files fall back to a painted gradient, so the layout never breaks.'
+from public.resources r where r.slug = 'flow-watch-hero' and r.is_sample
+on conflict (library_key) do update set name = excluded.name, component_type = excluded.component_type, preview_config = excluded.preview_config, dependencies = excluded.dependencies, installation_steps = excluded.installation_steps, usage_examples = excluded.usage_examples, accessibility_notes = excluded.accessibility_notes, browser_notes = excluded.browser_notes;
+insert into public.component_sources (component_id, react_source, css_source, html_source, generated_with)
+select c.id, '"use client";
+
+import { useEffect, useRef, type CSSProperties } from "react";
+
+/*
+ * FlowWatchHero: an original DesignLike piece. All copy, names and figures are sample content for a fictional brand.
+ * Media: this piece streams its video and images from OPTIONS.assetBase (default "/media/abstract"). Host these files yourself (for Next.js, put them in public/media/abstract) or point assetBase at your CDN folder: flow-watch.mp4, flow-watch.webm, flow-watch.jpg (poster). Missing files fall back to a painted gradient, so the layout never breaks.
+ * Fonts: loads its Google Fonts stylesheet once at runtime. With next/font, load the same families and delete FONT_HREF.
+ */
+const FONT_HREF = "https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter+Tight:wght@400;500;600;700&display=swap";
+
+/**
+ * Small DOM, media and motion helpers shared by the glass 3D hero engines.
+ *
+ * Every top-level declaration here is copied verbatim into the generated code
+ * of the engines that import it (see ../sync-sources.mjs), so keep each one
+ * self-contained, framework-free and safe to import on the server (no DOM
+ * access at module scope).
+ */
+
+/** Escapes text for HTML element content and attribute values. */
+function esc(value: string): string {
+  return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/''/g, "&#39;");
+}
+
+/** Accepts http(s), root-relative, relative and data:image URLs only; anything else becomes "". */
+function safeUrl(value: string): string {
+  const v = String(value || "").trim();
+  if (!v) return "";
+  if (/^(https?:\/\/|\/|\.\.?\/|data:image\/(png|jpe?g|webp|avif|gif);)/i.test(v) && !/[\s"''<>`]/.test(v)) return v;
+  return "";
+}
+
+/** Parses #rgb or #rrggbb into [r, g, b] (0-255). */
+function hexRgb(hex: string): [number, number, number] {
+  let h = String(hex).replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const v = parseInt(h, 16) || 0;
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+/** rgba() string from a hex colour. */
+function alpha(hex: string, a: number): string {
+  const [r, g, b] = hexRgb(hex);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+/** true when the visitor asked the OS for reduced motion. */
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Joins a validated asset base (e.g. "/media/abstract" or an https CDN folder) and a file name; "" if the base is unsafe. */
+function assetUrl(base: string, file: string): string {
+  const b = safeUrl(base).replace(/\/+$/, "");
+  return b ? `${b}/${file}` : "";
+}
+
+/**
+ * Wires the background media inside `root`:
+ * - muted looping videos play only while on screen and the tab is visible, and never when `still`;
+ * - a video or `img[data-media]` whose file fails to load is hidden and its nearest `[data-fb]`
+ *   ancestor gets `is-fb`, so the painted CSS fallback beneath shows instead of a broken frame.
+ * Returns a cleanup function.
+ */
+function wireMedia(root: HTMLElement, still: boolean): () => void {
+  const offs: (() => void)[] = [];
+  const fail = (el: HTMLElement) => {
+    el.style.visibility = "hidden";
+    el.closest("[data-fb]")?.classList.add("is-fb");
+  };
+  for (const img of Array.from(root.querySelectorAll<HTMLImageElement>("img[data-media]"))) {
+    const bad = () => fail(img);
+    if (img.complete && img.naturalWidth === 0) bad();
+    img.addEventListener("error", bad);
+    offs.push(() => img.removeEventListener("error", bad));
+  }
+  const vids = Array.from(root.querySelectorAll<HTMLVideoElement>("video"));
+  let onScreen = true;
+  const sync = () => {
+    for (const v of vids) {
+      if (v.dataset.failed) continue;
+      if (!still && onScreen && !document.hidden && !root.classList.contains("is-paused")) void v.play().catch(() => {});
+      else v.pause();
+    }
+  };
+  for (const v of vids) {
+    v.muted = true;
+    v.defaultMuted = true;
+    v.playsInline = true;
+    const sources = v.querySelectorAll("source");
+    const last = sources[sources.length - 1];
+    const bad = () => {
+      v.dataset.failed = "1";
+      fail(v);
+    };
+    // A freshly inserted video reports NETWORK_NO_SOURCE (3) while source selection starts, so
+    // only treat 3 as failure once selection has had time to run (covers sources that failed before mount).
+    const late = window.setTimeout(() => {
+      if (v.networkState === 3 && !v.currentSrc) bad();
+    }, 1500);
+    last?.addEventListener("error", bad);
+    v.addEventListener("error", bad);
+    offs.push(() => {
+      window.clearTimeout(late);
+      last?.removeEventListener("error", bad);
+      v.removeEventListener("error", bad);
+      v.pause();
+    });
+  }
+  if (vids.length) {
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      sync();
+    });
+    io.observe(root);
+    document.addEventListener("visibilitychange", sync);
+    offs.push(() => {
+      io.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+    });
+    sync();
+  }
+  return () => offs.forEach((f) => f());
+}
+
+/** A <video> background: optional portrait sources for narrow screens, then webm and mp4, with a poster. */
+function videoTag(base: string, name: string, portrait: boolean, cls: string, label: string): string {
+  const u = (f: string) => esc(assetUrl(base, f));
+  const p = portrait
+    ? `<source src="${u(`${name}-portrait.webm`)}" type="video/webm" media="(max-width: 640px) and (orientation: portrait)"><source src="${u(`${name}-portrait.mp4`)}" type="video/mp4" media="(max-width: 640px) and (orientation: portrait)">`
+    : "";
+  return `<video class="${cls}" muted loop playsinline preload="metadata" poster="${u(`${name}.jpg`)}"${label ? ` aria-label="${esc(label)}"` : ` aria-hidden="true"`}>${p}<source src="${u(`${name}.webm`)}" type="video/webm"><source src="${u(`${name}.mp4`)}" type="video/mp4"></video>`;
+}
+
+/** Relative luminance (WCAG) of a hex colour. */
+function luminance(hex: string): number {
+  const c = hexRgb(hex).map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+
+/** Ink (near-black or near-white) that reads on the given fill. */
+function onColor(hex: string): string {
+  return luminance(hex) > 0.36 ? "#14110f" : "#fffaf5";
+}
+
+/** Font stacks. Google Fonts named first (see the import in the component); local look-alikes follow. */
+const FONTS = {
+  display: `"Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI Variable Display", system-ui, sans-serif`,
+  sans: `"Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif`,
+  serif: `"Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif`,
+  poster: `"Anton", "Bebas Neue", "Bahnschrift Condensed", "Impact", "Arial Narrow", sans-serif`,
+  mono: `"Geist Mono", var(--font-geist-mono, "JetBrains Mono"), ui-monospace, "SFMono-Regular", Menlo, monospace`,
+};
+
+/** Magnetic hover: the element leans towards the pointer (fine pointers only) and springs back. */
+function magnetic(el: HTMLElement, pull: number): () => void {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
+  const move = (e: PointerEvent) => {
+    const r = el.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+    const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+    el.style.transition = "transform .18s ease-out";
+    el.style.transform = `translate(${(dx * pull).toFixed(2)}px,${(dy * pull * 0.8).toFixed(2)}px)`;
+    el.style.setProperty("--mx", `${((dx + 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${((dy + 0.5) * 100).toFixed(1)}%`);
+  };
+  const leave = () => {
+    el.style.transition = "transform .7s cubic-bezier(.2,1.6,.35,1)";
+    el.style.transform = "";
+  };
+  el.addEventListener("pointermove", move);
+  el.addEventListener("pointerleave", leave);
+  return () => {
+    el.removeEventListener("pointermove", move);
+    el.removeEventListener("pointerleave", leave);
+  };
+}
+
+/**
+ * Wires a pause/play button for the background loop (WCAG 2.2.2). Pausing stops the
+ * video(s) and adds `is-paused` to `root` so CSS and canvas motion can rest too.
+ * Returns a cleanup function. The button must carry `data-motion` and contain a
+ * `[data-label]` element whose text is swapped.
+ */
+function motionToggle(root: HTMLElement, onChange: (paused: boolean) => void): () => void {
+  const btn = root.querySelector<HTMLButtonElement>("[data-motion]");
+  if (!btn) return () => {};
+  const label = btn.querySelector<HTMLElement>("[data-label]");
+  const click = () => {
+    const paused = !root.classList.contains("is-paused");
+    root.classList.toggle("is-paused", paused);
+    btn.setAttribute("aria-pressed", String(paused));
+    if (label) label.textContent = paused ? "Play motion" : "Pause motion";
+    for (const v of Array.from(root.querySelectorAll<HTMLVideoElement>("video"))) {
+      if (paused) v.pause();
+      else if (!v.dataset.failed) void v.play().catch(() => {});
+    }
+    onChange(paused);
+  };
+  btn.addEventListener("click", click);
+  return () => btn.removeEventListener("click", click);
+}
+
+/** Markup for the pause/play button used by motionToggle (an icon plus a visible label). */
+function motionButton(cls: string): string {
+  return `<button type="button" class="${cls}" data-motion aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path class="i-play" d="M5.5 3.6v8.8L12.4 8z" fill="currentColor"/></svg><span data-label>Pause motion</span></button>`;
+}
+
+/**
+ * Shared base styles for a glass hero rooted at selector R: full-bleed media with a
+ * painted fallback, scrim slot, entrance fades, masked word rise, pill buttons with a
+ * light sweep, the motion toggle and focus rings. Each engine adds its own layout.
+ * Colours come from CSS variables set on the root: --bg, --ink, --mute, --acc, --onAcc,
+ * --line, --glass, --glassLine.
+ */
+function baseCss(R: string, objectPosition: string, mobilePosition: string): string {
+  return `
+${R}{position:absolute;inset:0;overflow:hidden;container-type:size;color:var(--ink);font-family:${FONTS.sans};background:var(--bg);-webkit-font-smoothing:antialiased;isolation:isolate}
+${R} *{box-sizing:border-box}
+${R} a{color:inherit;text-decoration:none}
+${R} .x-fb{position:absolute;inset:0;z-index:0;background:var(--paint)}
+${R} .x-stage{position:absolute;inset:-3%;z-index:1;will-change:transform;transform-style:preserve-3d}
+${R} .x-stage video{width:100%;height:100%;object-fit:cover;object-position:${objectPosition};display:block}
+${R} .x-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--scrim)}
+${R} .x-fade{opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0s)}
+${R}.is-in .x-fade{opacity:1;transform:none}
+${R} .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+${R} .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.16,1,.3,1);transition-delay:var(--d)}
+${R}.is-in .w>span{transform:none}
+${R}.still .x-fade,${R}.still .w>span{transition:none;opacity:1;transform:none}
+${R} .x-btn{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15px/1 ${FONTS.sans};letter-spacing:-.005em;overflow:hidden;isolation:isolate;cursor:pointer}
+${R} .x-btn svg{width:16px;height:16px;flex:none;transition:transform .5s cubic-bezier(.2,1.6,.35,1)}
+${R} .x-btn:hover svg{transform:translateX(3px)}
+${R} .x-pri{background:var(--acc);color:var(--onAcc);box-shadow:0 18px 44px -18px var(--accG),inset 0 1px 0 rgba(255,255,255,.35)}
+${R} .x-pri::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120px 80px at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45),transparent 70%);opacity:0;transition:opacity .3s}
+${R} .x-pri:hover::before{opacity:1}
+${R} .x-pri::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+${R} .x-pri:hover::after{left:120%}
+${R} .x-sec{background:var(--glass);color:var(--ink);border:1px solid var(--glassLine);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);transition:background .3s,border-color .3s}
+${R} .x-sec:hover{border-color:var(--ink)}
+${R} .x-motion{position:absolute;z-index:8;right:clamp(16px,3cqi,40px);bottom:clamp(14px,3cqh,32px);display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--glassLine);background:var(--glass);color:var(--ink);font:500 12.5px/1 ${FONTS.sans};backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transition:border-color .3s}
+${R} .x-motion:hover{border-color:var(--ink)}
+${R} .x-motion svg{width:14px;height:14px}
+${R} .x-motion .i-play{display:none}
+${R}.is-paused .x-motion .i-play{display:inline}${R}.is-paused .x-motion .i-pause{display:none}
+${R}.still .x-motion{display:none}
+${R} :focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:3px;border-radius:10px}
+${R} .x-btn:focus-visible,${R} .x-motion:focus-visible{border-radius:999px}
+@container (max-width:760px){
+  ${R} .x-stage,${R} .x-fb{inset:0 0 auto;height:var(--mh,64%);-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+  ${R} .x-stage video{object-position:${mobilePosition}}
+}
+@media (prefers-reduced-motion: reduce){${R} *{transition-duration:.01ms !important;animation:none !important}}
+`;
+}
+
+/** Arrow icon used in buttons. */
+const ARROW = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 3.8 12.7 8l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+/**
+ * Flow watch: a product hero for a fictional dive watch. A Blender-rendered slow-motion
+ * film (a real fluid simulation: liquid fired at the watch splashes and wraps around it)
+ * fills the page under a pale band that carries a giant split wordmark. The wordmark
+ * letters scramble into place, a row of spec cards sits across the top of the film,
+ * and the middle card is a clear glass pill the liquid shows through, with a depth
+ * figure that counts up.
+ */
+
+interface Opts {
+  brand: string;
+  model: string;
+  tagline: string;
+  figure: string;
+  cta: string;
+  accent: string;
+  assetBase: string;
+  card: boolean;
+  embedded: boolean;
+}
+
+const R = ".dl-fw";
+const WIDE = `"Ovra", "Unbounded", "Michroma", ${FONTS.display}`;
+const CSS = `@font-face{font-family:"Ovra";src:url("/fonts/designlike/ovra/Ovra-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+${baseCss(R, "50% 62%", "50% 60%")}
+${R}{--bg:#edf1ef;--ink:#0d1412;--mute:rgba(13,20,18,.66);--line:rgba(13,20,18,.12);--glass:rgba(255,255,255,.16);--glassLine:rgba(255,255,255,.5);--card:rgba(246,249,248,.95);
+  --top:clamp(118px,21cqh,200px);--row:clamp(150px,22cqh,210px);
+  --paint:linear-gradient(180deg,#edf1ef 0%,#dfeee8 34%,#4fb08a 62%,#0b5a3e 82%,#02160f 100%)}
+${R} .x-stage{inset:var(--top) 0 0;transform:none}
+${R} .x-fb{top:var(--top)}
+${R} .x-stage video{object-position:50% 58%}
+${R} .fw-band{position:absolute;z-index:4;left:0;right:0;top:0;height:var(--top);background:var(--bg)}
+${R} .fw-h{position:absolute;z-index:5;left:clamp(14px,1.6cqi,28px);right:clamp(14px,1.6cqi,28px);top:clamp(10px,2cqh,22px);margin:0;display:flex;justify-content:space-between;align-items:flex-start;font:700 clamp(40px,min(8.6cqi,15cqh),150px)/.9 ${WIDE};letter-spacing:-.02em;text-transform:uppercase}
+${R} .fw-h span{display:inline-flex;align-items:flex-start;white-space:nowrap}
+${R} .fw-h i{font-style:normal;display:inline-block;min-width:.2em;text-align:center}
+${R} .fw-h sup{font-size:.5em;line-height:1;margin:.08em 0 0 .06em;font-family:${FONTS.sans};font-weight:600}
+${R} .fw-nav{position:absolute;z-index:7;left:clamp(14px,1.6cqi,28px);right:clamp(14px,1.6cqi,28px);top:calc(var(--top) - 40px);height:32px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font:600 12px/1 ${FONTS.sans};letter-spacing:.02em;text-transform:uppercase}
+${R} .fw-links{display:flex;gap:clamp(20px,4.5cqi,72px)}
+${R} .fw-links a{position:relative;padding:8px 0}
+${R} .fw-links a[aria-current]::after,${R} .fw-links a:hover::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1.5px;background:currentColor}
+${R} .fw-menu{justify-self:end;display:none;place-items:center;width:40px;height:32px;border:0;background:none;color:inherit;cursor:pointer}
+${R} .fw-menu svg{width:30px;height:12px}
+${R} .fw-row{position:absolute;z-index:5;left:clamp(8px,.8cqi,14px);right:clamp(8px,.8cqi,14px);top:var(--top);height:var(--row);display:grid;grid-template-columns:1fr 1fr 2.1fr 1fr;gap:clamp(4px,.4cqi,8px)}
+${R} .fw-card{position:relative;background:var(--card);padding:clamp(14px,2cqi,30px);display:flex;flex-direction:column;justify-content:space-between;font:600 clamp(13px,1.1cqi,16px)/1.25 ${FONTS.sans};letter-spacing:-.01em}
+${R} .fw-card svg{width:clamp(30px,3cqi,46px);height:clamp(30px,3cqi,46px);color:var(--acc)}
+${R} .fw-sizes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(6px,1.1cqh,12px);font:600 clamp(11px,.85cqi,13px)/1 ${FONTS.sans}}
+${R} .fw-sizes button{all:unset;cursor:pointer;padding:2px 0;border-bottom:1.5px solid transparent;transition:border-color .3s}
+${R} .fw-sizes button[aria-pressed="true"],${R} .fw-sizes button:hover{border-color:currentColor}
+${R} .fw-sizes button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+${R} .fw-pill{position:relative;margin-left:calc(-1 * clamp(40px,6cqi,110px));border-radius:clamp(40px,6cqi,110px);border:1px solid var(--glassLine);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 30px 60px -40px rgba(0,40,26,.6);backdrop-filter:blur(1.5px) saturate(130%);-webkit-backdrop-filter:blur(1.5px) saturate(130%);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(20px,3cqi,56px) 0 clamp(14px,1.6cqi,26px);color:#fff;overflow:hidden}
+${R} .fw-thumb{flex:none;width:clamp(56px,7cqi,104px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);background:#06261a}
+${R} .fw-thumb img{width:100%;height:100%;object-fit:cover;object-position:49% 56%;transform:scale(2.3)}
+${R} .fw-fig{text-align:right;color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.5)}
+${R} .fw-fig small{display:block;font:700 clamp(10px,.8cqi,12px)/1 ${FONTS.sans};letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:var(--mute)}
+${R} .fw-fig strong{display:block;font:700 clamp(44px,min(6.2cqi,11cqh),110px)/.9 ${WIDE};letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+${R} .fw-foot{position:absolute;z-index:5;left:clamp(14px,1.6cqi,28px);bottom:clamp(16px,3.4cqh,36px);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+${R} .fw-foot .x-sec{--glass:rgba(255,255,255,.14);--glassLine:rgba(255,255,255,.42);color:#fff}
+${R} .fw-note{position:absolute;z-index:5;right:clamp(16px,3cqi,40px);bottom:calc(clamp(14px,3cqh,32px) + 48px);font:500 11.5px/1 ${FONTS.sans};color:rgba(255,255,255,.72)}
+${R} .x-motion{--glass:rgba(255,255,255,.14);--glassLine:rgba(255,255,255,.42);--ink:#fff}
+@container (max-width:900px){
+  ${R} .fw-row{grid-template-columns:1fr 2fr 1fr}
+  ${R} .fw-row .fw-c1{display:none}
+  ${R} .fw-links{gap:20px}
+}
+@container (max-width:640px){
+  ${R}{--top:clamp(96px,14cqh,120px);--row:auto}
+  ${R} .fw-h{font-size:min(10.5cqi,58px)}
+  ${R} .fw-nav{grid-template-columns:1fr auto}
+  ${R} .fw-links{display:none}
+  ${R} .fw-menu{display:grid}
+  ${R}.is-menu .fw-links{display:flex;flex-direction:column;gap:2px;position:absolute;top:calc(100% + 6px);right:0;padding:10px 16px;background:var(--card);border-radius:14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
+  ${R} .fw-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;height:auto}
+  ${R} .fw-row .fw-c2,${R} .fw-row .fw-c4{min-height:96px}
+  ${R} .fw-pill{grid-column:1 / -1;grid-row:1;margin-left:0;min-height:104px;border-radius:60px}
+  ${R} .x-stage,${R} .x-fb{inset:var(--top) 0 0;height:auto;-webkit-mask-image:none;mask-image:none}
+  ${R} .fw-foot{right:clamp(14px,1.6cqi,28px)}
+  ${R} .fw-foot .x-btn{flex:1 1 auto;justify-content:center}
+  ${R} .fw-note{display:none}
+  ${R} .x-motion span{display:none}${R} .x-motion{padding:0 11px;bottom:calc(clamp(16px,3.4cqh,36px) + 124px)}
+}
+`;
+
+const LINES = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6v28M20 6v28M32 6v28" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/><path d="M8 6v12M32 22v12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>`;
+const WAVE = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 16c4-5 8-5 12 0s8 5 12 0 6-4 8-2M4 26c4-5 8-5 12 0s8 5 12 0 6-4 8-2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+const MENU = `<svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 3h30M0 9h30" stroke="currentColor" stroke-width="1.6"/></svg>`;
+
+/** Each letter in its own <i> so it can scramble; the real word stays in the h1''s label. */
+function letters(word: string): string {
+  return Array.from(String(word))
+    .map((ch) => `<i>${esc(ch)}</i>`)
+    .join("");
+}
+
+/** The depth figure: digits count up, any unit after them stays. */
+function splitFigure(figure: string): { num: number; unit: string } {
+  const m = /^(\d{1,5})(.*)$/.exec(String(figure).trim());
+  return m ? { num: Number(m[1]), unit: m[2] } : { num: 0, unit: String(figure) };
+}
+
+function markup(o: Opts): string {
+  const acc = o.accent;
+  const poster = esc(assetUrl(o.assetBase, "flow-watch.jpg"));
+  return `<div class="dl-fw" data-fb style="--acc:${acc};--onAcc:${onColor(acc)};--accG:${alpha(acc, 0.5)};--focus:${acc}">
+<style>${CSS}</style>
+<div class="x-fb" aria-hidden="true"></div>
+<div class="x-stage">${videoTag(o.assetBase, "flow-watch", false, "", "")}</div>
+<div class="fw-band" aria-hidden="true"></div>
+<h1 class="fw-h" aria-label="${esc(`${o.brand} ${o.model}`)}"><span aria-hidden="true" data-scramble>${letters(o.brand)}<sup>©</sup></span><span aria-hidden="true" data-scramble>${letters(o.model)}</span></h1>
+<nav class="fw-nav x-fade" style="--d:.5s" aria-label="Primary">
+<span>${esc(o.tagline)}</span>
+<span class="fw-links"><a href="#" aria-current="page">Home</a><a href="#">Collection</a><a href="#">Sizes</a><a href="#">Journal</a></span>
+<button class="fw-menu" type="button" aria-label="Menu" aria-expanded="false">${MENU}</button>
+</nav>
+<div class="fw-row">
+<div class="fw-card fw-c1 x-fade" style="--d:.7s">${LINES}<p style="margin:0">Ceramic bezel,<br>sapphire crystal</p></div>
+<div class="fw-card fw-c2 x-fade" style="--d:.78s"><ul class="fw-sizes" aria-label="Case size">${["38 mm", "40 mm", "42 mm", "44 mm"].map((s, i) => `<li><button type="button" aria-pressed="${i === 1}">${s}</button></li>`).join("")}</ul></div>
+<div class="fw-pill x-fade" style="--d:.86s"><span class="fw-thumb"><img data-media src="${poster}" alt="" loading="lazy"></span><p class="fw-fig" style="margin:0"><small>Water resistant to</small><strong data-count="${esc(o.figure)}">${esc(o.figure)}</strong></p></div>
+<div class="fw-card fw-c4 x-fade" style="--d:.94s">${WAVE}<p style="margin:0">70-hour reserve,<br>built for the deep</p></div>
+</div>
+<div class="fw-foot x-fade" style="--d:1.1s"><a class="x-btn x-pri" href="#" data-magnet>${esc(o.cta)}${ARROW}</a><a class="x-btn x-sec" href="#">Find a retailer</a></div>
+<p class="fw-note x-fade" style="--d:1.2s">Sample brand and product</p>
+${motionButton("x-motion x-fade")}
+</div>`;
+}
+
+const GLYPHS = "ABCDEFGHJKMNOPRSTVWXYZ0123456789";
+
+/** Letters cycle through random glyphs, settling left to right. */
+function scramble(el: HTMLElement, delay: number): () => void {
+  const cells = Array.from(el.querySelectorAll<HTMLElement>("i"));
+  const finals = cells.map((c) => c.textContent ?? "");
+  let raf = 0;
+  const t0 = performance.now() + delay;
+  const step = (now: number) => {
+    const t = now - t0;
+    let done = true;
+    cells.forEach((c, i) => {
+      const settle = 260 + i * 90;
+      if (t < 0) {
+        c.style.opacity = "0";
+        done = false;
+      } else if (t < settle && finals[i].trim()) {
+        c.style.opacity = "1";
+        c.textContent = GLYPHS[Math.floor((now / 45 + i * 7) % GLYPHS.length)];
+        done = false;
+      } else {
+        c.style.opacity = "1";
+        c.textContent = finals[i];
+      }
+    });
+    if (!done) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => {
+    cancelAnimationFrame(raf);
+    cells.forEach((c, i) => {
+      c.textContent = finals[i];
+      c.style.opacity = "1";
+    });
+  };
+}
+
+/** Counts the figure''s leading number up from zero. */
+function countUp(el: HTMLElement, delay: number): () => void {
+  const { num, unit } = splitFigure(el.dataset.count ?? "");
+  if (!num) return () => {};
+  let raf = 0;
+  const t0 = performance.now() + delay;
+  const step = (now: number) => {
+    const k = Math.min(1, Math.max(0, (now - t0) / 1400));
+    const e = 1 - Math.pow(1 - k, 3);
+    el.textContent = `${Math.round(num * e)}${unit}`;
+    if (k < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  return () => {
+    cancelAnimationFrame(raf);
+    el.textContent = `${num}${unit}`;
+  };
+}
+
+function mount(root: HTMLElement, o: Opts): () => void {
+  const el = root.querySelector<HTMLElement>(".dl-fw");
+  if (!el) return () => {};
+  const reduced = prefersReducedMotion();
+  if (reduced) el.classList.add("still");
+  const offs: (() => void)[] = [wireMedia(el, reduced)];
+  offs.push(motionToggle(el, () => {}));
+  if (!reduced) {
+    el.querySelectorAll<HTMLElement>("[data-scramble]").forEach((w, i) => offs.push(scramble(w, 120 + i * 260)));
+    const fig = el.querySelector<HTMLElement>("[data-count]");
+    if (fig) offs.push(countUp(fig, 1100));
+    const btn = el.querySelector<HTMLElement>("[data-magnet]");
+    if (btn && !o.card) offs.push(magnetic(btn, 10));
+  }
+  // case-size chooser: one pressed at a time
+  const sizes = Array.from(el.querySelectorAll<HTMLButtonElement>(".fw-sizes button"));
+  const pick = (e: Event) => sizes.forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+  sizes.forEach((b) => b.addEventListener("click", pick));
+  offs.push(() => sizes.forEach((b) => b.removeEventListener("click", pick)));
+  const menu = el.querySelector<HTMLButtonElement>(".fw-menu");
+  const toggleMenu = () => menu?.setAttribute("aria-expanded", String(el.classList.toggle("is-menu")));
+  menu?.addEventListener("click", toggleMenu);
+  offs.push(() => menu?.removeEventListener("click", toggleMenu));
+  const enter = requestAnimationFrame(() => el.classList.add("is-in"));
+  return () => {
+    cancelAnimationFrame(enter);
+    offs.forEach((f) => f());
+  };
+}
+
+const OPTIONS: Opts = {
+  brand: "Maren",
+  model: "Dive",
+  tagline: "Maren Dive 300: made for the deep",
+  figure: "300m",
+  cta: "Explore the Dive 300",
+  accent: "#0f7a55",
+  assetBase: "/media/abstract",
+  card: false,
+  embedded: false,
+};
+
+const MARKUP = markup(OPTIONS);
+
+export default function FlowWatchHero({ className, style }: { className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    if (!document.querySelector(`link[href="${FONT_HREF}"]`)) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = FONT_HREF;
+      document.head.appendChild(link);
+    }
+    return mount(root, OPTIONS);
+  }, []);
+
+  return (
+    <section
+      ref={ref}
+      aria-label="Introduction"
+      className={className}
+      style={{ position: "relative", width: "100%", height: "100svh", minHeight: 640, overflow: "hidden", ...style }}
+      dangerouslySetInnerHTML={{ __html: MARKUP }}
+    />
+  );
+}
+', NULL, '<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flow watch hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&amp;family=Inter+Tight:wght@400;500;600;700&amp;display=swap" />
+<style>
+  html, body { margin: 0; background: #edf1ef; }
+  #flow-watch-hero { position: relative; width: 100%; height: 100svh; overflow: hidden; min-height: 640px; }
+</style>
+</head>
+<body>
+<!-- Flow watch hero: an original DesignLike piece. All copy, names and figures are sample content for a fictional brand. -->
+<!-- Media: this piece streams its video and images from OPTIONS.assetBase (default &quot;/media/abstract&quot;). Host these files yourself (for Next.js, put them in public/media/abstract) or point assetBase at your CDN folder: flow-watch.mp4, flow-watch.webm, flow-watch.jpg (poster). Missing files fall back to a painted gradient, so the layout never breaks. -->
+<section id="flow-watch-hero" aria-label="Introduction"><div class="dl-fw" data-fb style="--acc:#0f7a55;--onAcc:#fffaf5;--accG:rgba(15,122,85,0.5);--focus:#0f7a55">
+<style>@font-face{font-family:"Ovra";src:url("/fonts/designlike/ovra/Ovra-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+
+.dl-fw{position:absolute;inset:0;overflow:hidden;container-type:size;color:var(--ink);font-family:"Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased;isolation:isolate}
+.dl-fw *{box-sizing:border-box}
+.dl-fw a{color:inherit;text-decoration:none}
+.dl-fw .x-fb{position:absolute;inset:0;z-index:0;background:var(--paint)}
+.dl-fw .x-stage{position:absolute;inset:-3%;z-index:1;will-change:transform;transform-style:preserve-3d}
+.dl-fw .x-stage video{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+.dl-fw .x-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--scrim)}
+.dl-fw .x-fade{opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0s)}
+.dl-fw.is-in .x-fade{opacity:1;transform:none}
+.dl-fw .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.dl-fw .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.16,1,.3,1);transition-delay:var(--d)}
+.dl-fw.is-in .w>span{transform:none}
+.dl-fw.still .x-fade,.dl-fw.still .w>span{transition:none;opacity:1;transform:none}
+.dl-fw .x-btn{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15px/1 "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif;letter-spacing:-.005em;overflow:hidden;isolation:isolate;cursor:pointer}
+.dl-fw .x-btn svg{width:16px;height:16px;flex:none;transition:transform .5s cubic-bezier(.2,1.6,.35,1)}
+.dl-fw .x-btn:hover svg{transform:translateX(3px)}
+.dl-fw .x-pri{background:var(--acc);color:var(--onAcc);box-shadow:0 18px 44px -18px var(--accG),inset 0 1px 0 rgba(255,255,255,.35)}
+.dl-fw .x-pri::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120px 80px at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45),transparent 70%);opacity:0;transition:opacity .3s}
+.dl-fw .x-pri:hover::before{opacity:1}
+.dl-fw .x-pri::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+.dl-fw .x-pri:hover::after{left:120%}
+.dl-fw .x-sec{background:var(--glass);color:var(--ink);border:1px solid var(--glassLine);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);transition:background .3s,border-color .3s}
+.dl-fw .x-sec:hover{border-color:var(--ink)}
+.dl-fw .x-motion{position:absolute;z-index:8;right:clamp(16px,3cqi,40px);bottom:clamp(14px,3cqh,32px);display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--glassLine);background:var(--glass);color:var(--ink);font:500 12.5px/1 "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transition:border-color .3s}
+.dl-fw .x-motion:hover{border-color:var(--ink)}
+.dl-fw .x-motion svg{width:14px;height:14px}
+.dl-fw .x-motion .i-play{display:none}
+.dl-fw.is-paused .x-motion .i-play{display:inline}.dl-fw.is-paused .x-motion .i-pause{display:none}
+.dl-fw.still .x-motion{display:none}
+.dl-fw :focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:3px;border-radius:10px}
+.dl-fw .x-btn:focus-visible,.dl-fw .x-motion:focus-visible{border-radius:999px}
+@container (max-width:760px){
+  .dl-fw .x-stage,.dl-fw .x-fb{inset:0 0 auto;height:var(--mh,64%);-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+  .dl-fw .x-stage video{object-position:50% 60%}
+}
+@media (prefers-reduced-motion: reduce){.dl-fw *{transition-duration:.01ms !important;animation:none !important}}
+
+.dl-fw{--bg:#edf1ef;--ink:#0d1412;--mute:rgba(13,20,18,.66);--line:rgba(13,20,18,.12);--glass:rgba(255,255,255,.16);--glassLine:rgba(255,255,255,.5);--card:rgba(246,249,248,.95);
+  --top:clamp(118px,21cqh,200px);--row:clamp(150px,22cqh,210px);
+  --paint:linear-gradient(180deg,#edf1ef 0%,#dfeee8 34%,#4fb08a 62%,#0b5a3e 82%,#02160f 100%)}
+.dl-fw .x-stage{inset:var(--top) 0 0;transform:none}
+.dl-fw .x-fb{top:var(--top)}
+.dl-fw .x-stage video{object-position:50% 58%}
+.dl-fw .fw-band{position:absolute;z-index:4;left:0;right:0;top:0;height:var(--top);background:var(--bg)}
+.dl-fw .fw-h{position:absolute;z-index:5;left:clamp(14px,1.6cqi,28px);right:clamp(14px,1.6cqi,28px);top:clamp(10px,2cqh,22px);margin:0;display:flex;justify-content:space-between;align-items:flex-start;font:700 clamp(40px,min(8.6cqi,15cqh),150px)/.9 "Ovra", "Unbounded", "Michroma", "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI Variable Display", system-ui, sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.dl-fw .fw-h span{display:inline-flex;align-items:flex-start;white-space:nowrap}
+.dl-fw .fw-h i{font-style:normal;display:inline-block;min-width:.2em;text-align:center}
+.dl-fw .fw-h sup{font-size:.5em;line-height:1;margin:.08em 0 0 .06em;font-family:"Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif;font-weight:600}
+.dl-fw .fw-nav{position:absolute;z-index:7;left:clamp(14px,1.6cqi,28px);right:clamp(14px,1.6cqi,28px);top:calc(var(--top) - 40px);height:32px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font:600 12px/1 "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.dl-fw .fw-links{display:flex;gap:clamp(20px,4.5cqi,72px)}
+.dl-fw .fw-links a{position:relative;padding:8px 0}
+.dl-fw .fw-links a[aria-current]::after,.dl-fw .fw-links a:hover::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1.5px;background:currentColor}
+.dl-fw .fw-menu{justify-self:end;display:none;place-items:center;width:40px;height:32px;border:0;background:none;color:inherit;cursor:pointer}
+.dl-fw .fw-menu svg{width:30px;height:12px}
+.dl-fw .fw-row{position:absolute;z-index:5;left:clamp(8px,.8cqi,14px);right:clamp(8px,.8cqi,14px);top:var(--top);height:var(--row);display:grid;grid-template-columns:1fr 1fr 2.1fr 1fr;gap:clamp(4px,.4cqi,8px)}
+.dl-fw .fw-card{position:relative;background:var(--card);padding:clamp(14px,2cqi,30px);display:flex;flex-direction:column;justify-content:space-between;font:600 clamp(13px,1.1cqi,16px)/1.25 "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif;letter-spacing:-.01em}
+.dl-fw .fw-card svg{width:clamp(30px,3cqi,46px);height:clamp(30px,3cqi,46px);color:var(--acc)}
+.dl-fw .fw-sizes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(6px,1.1cqh,12px);font:600 clamp(11px,.85cqi,13px)/1 "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif}
+.dl-fw .fw-sizes button{all:unset;cursor:pointer;padding:2px 0;border-bottom:1.5px solid transparent;transition:border-color .3s}
+.dl-fw .fw-sizes button[aria-pressed="true"],.dl-fw .fw-sizes button:hover{border-color:currentColor}
+.dl-fw .fw-sizes button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.dl-fw .fw-pill{position:relative;margin-left:calc(-1 * clamp(40px,6cqi,110px));border-radius:clamp(40px,6cqi,110px);border:1px solid var(--glassLine);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 30px 60px -40px rgba(0,40,26,.6);backdrop-filter:blur(1.5px) saturate(130%);-webkit-backdrop-filter:blur(1.5px) saturate(130%);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(20px,3cqi,56px) 0 clamp(14px,1.6cqi,26px);color:#fff;overflow:hidden}
+.dl-fw .fw-thumb{flex:none;width:clamp(56px,7cqi,104px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);background:#06261a}
+.dl-fw .fw-thumb img{width:100%;height:100%;object-fit:cover;object-position:49% 56%;transform:scale(2.3)}
+.dl-fw .fw-fig{text-align:right;color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.5)}
+.dl-fw .fw-fig small{display:block;font:700 clamp(10px,.8cqi,12px)/1 "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:var(--mute)}
+.dl-fw .fw-fig strong{display:block;font:700 clamp(44px,min(6.2cqi,11cqh),110px)/.9 "Ovra", "Unbounded", "Michroma", "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI Variable Display", system-ui, sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dl-fw .fw-foot{position:absolute;z-index:5;left:clamp(14px,1.6cqi,28px);bottom:clamp(16px,3.4cqh,36px);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.dl-fw .fw-foot .x-sec{--glass:rgba(255,255,255,.14);--glassLine:rgba(255,255,255,.42);color:#fff}
+.dl-fw .fw-note{position:absolute;z-index:5;right:clamp(16px,3cqi,40px);bottom:calc(clamp(14px,3cqh,32px) + 48px);font:500 11.5px/1 "Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif;color:rgba(255,255,255,.72)}
+.dl-fw .x-motion{--glass:rgba(255,255,255,.14);--glassLine:rgba(255,255,255,.42);--ink:#fff}
+@container (max-width:900px){
+  .dl-fw .fw-row{grid-template-columns:1fr 2fr 1fr}
+  .dl-fw .fw-row .fw-c1{display:none}
+  .dl-fw .fw-links{gap:20px}
+}
+@container (max-width:640px){
+  .dl-fw{--top:clamp(96px,14cqh,120px);--row:auto}
+  .dl-fw .fw-h{font-size:min(10.5cqi,58px)}
+  .dl-fw .fw-nav{grid-template-columns:1fr auto}
+  .dl-fw .fw-links{display:none}
+  .dl-fw .fw-menu{display:grid}
+  .dl-fw.is-menu .fw-links{display:flex;flex-direction:column;gap:2px;position:absolute;top:calc(100% + 6px);right:0;padding:10px 16px;background:var(--card);border-radius:14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
+  .dl-fw .fw-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;height:auto}
+  .dl-fw .fw-row .fw-c2,.dl-fw .fw-row .fw-c4{min-height:96px}
+  .dl-fw .fw-pill{grid-column:1 / -1;grid-row:1;margin-left:0;min-height:104px;border-radius:60px}
+  .dl-fw .x-stage,.dl-fw .x-fb{inset:var(--top) 0 0;height:auto;-webkit-mask-image:none;mask-image:none}
+  .dl-fw .fw-foot{right:clamp(14px,1.6cqi,28px)}
+  .dl-fw .fw-foot .x-btn{flex:1 1 auto;justify-content:center}
+  .dl-fw .fw-note{display:none}
+  .dl-fw .x-motion span{display:none}.dl-fw .x-motion{padding:0 11px;bottom:calc(clamp(16px,3.4cqh,36px) + 124px)}
+}
+</style>
+<div class="x-fb" aria-hidden="true"></div>
+<div class="x-stage"><video class="" muted loop playsinline preload="metadata" poster="/media/abstract/flow-watch.jpg" aria-hidden="true"><source src="/media/abstract/flow-watch.webm" type="video/webm"><source src="/media/abstract/flow-watch.mp4" type="video/mp4"></video></div>
+<div class="fw-band" aria-hidden="true"></div>
+<h1 class="fw-h" aria-label="Maren Dive"><span aria-hidden="true" data-scramble><i>M</i><i>a</i><i>r</i><i>e</i><i>n</i><sup>©</sup></span><span aria-hidden="true" data-scramble><i>D</i><i>i</i><i>v</i><i>e</i></span></h1>
+<nav class="fw-nav x-fade" style="--d:.5s" aria-label="Primary">
+<span>Maren Dive 300: made for the deep</span>
+<span class="fw-links"><a href="#" aria-current="page">Home</a><a href="#">Collection</a><a href="#">Sizes</a><a href="#">Journal</a></span>
+<button class="fw-menu" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 3h30M0 9h30" stroke="currentColor" stroke-width="1.6"/></svg></button>
+</nav>
+<div class="fw-row">
+<div class="fw-card fw-c1 x-fade" style="--d:.7s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6v28M20 6v28M32 6v28" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/><path d="M8 6v12M32 22v12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg><p style="margin:0">Ceramic bezel,<br>sapphire crystal</p></div>
+<div class="fw-card fw-c2 x-fade" style="--d:.78s"><ul class="fw-sizes" aria-label="Case size"><li><button type="button" aria-pressed="false">38 mm</button></li><li><button type="button" aria-pressed="true">40 mm</button></li><li><button type="button" aria-pressed="false">42 mm</button></li><li><button type="button" aria-pressed="false">44 mm</button></li></ul></div>
+<div class="fw-pill x-fade" style="--d:.86s"><span class="fw-thumb"><img data-media src="/media/abstract/flow-watch.jpg" alt="" loading="lazy"></span><p class="fw-fig" style="margin:0"><small>Water resistant to</small><strong data-count="300m">300m</strong></p></div>
+<div class="fw-card fw-c4 x-fade" style="--d:.94s"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 16c4-5 8-5 12 0s8 5 12 0 6-4 8-2M4 26c4-5 8-5 12 0s8 5 12 0 6-4 8-2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg><p style="margin:0">70-hour reserve,<br>built for the deep</p></div>
+</div>
+<div class="fw-foot x-fade" style="--d:1.1s"><a class="x-btn x-pri" href="#" data-magnet>Explore the Dive 300<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 3.8 12.7 8l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="x-btn x-sec" href="#">Find a retailer</a></div>
+<p class="fw-note x-fade" style="--d:1.2s">Sample brand and product</p>
+<button type="button" class="x-motion x-fade" data-motion aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path class="i-play" d="M5.5 3.6v8.8L12.4 8z" fill="currentColor"/></svg><span data-label>Pause motion</span></button>
+</div></section>
+<script>
+(() => {
+/**
+ * Small DOM, media and motion helpers shared by the glass 3D hero engines.
+ *
+ * Every top-level declaration here is copied verbatim into the generated code
+ * of the engines that import it (see ../sync-sources.mjs), so keep each one
+ * self-contained, framework-free and safe to import on the server (no DOM
+ * access at module scope).
+ */
+/** Escapes text for HTML element content and attribute values. */
+function esc(value) {
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/''/g, "&#39;");
+}
+/** Accepts http(s), root-relative, relative and data:image URLs only; anything else becomes "". */
+function safeUrl(value) {
+    const v = String(value || "").trim();
+    if (!v)
+        return "";
+    if (/^(https?:\/\/|\/|\.\.?\/|data:image\/(png|jpe?g|webp|avif|gif);)/i.test(v) && !/[\s"''<>`]/.test(v))
+        return v;
+    return "";
+}
+/** Parses #rgb or #rrggbb into [r, g, b] (0-255). */
+function hexRgb(hex) {
+    let h = String(hex).replace("#", "");
+    if (h.length === 3)
+        h = h.split("").map((c) => c + c).join("");
+    const v = parseInt(h, 16) || 0;
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+/** rgba() string from a hex colour. */
+function alpha(hex, a) {
+    const [r, g, b] = hexRgb(hex);
+    return `rgba(${r},${g},${b},${a})`;
+}
+/** true when the visitor asked the OS for reduced motion. */
+function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+/** Joins a validated asset base (e.g. "/media/abstract" or an https CDN folder) and a file name; "" if the base is unsafe. */
+function assetUrl(base, file) {
+    const b = safeUrl(base).replace(/\/+$/, "");
+    return b ? `${b}/${file}` : "";
+}
+/**
+ * Wires the background media inside `root`:
+ * - muted looping videos play only while on screen and the tab is visible, and never when `still`;
+ * - a video or `img[data-media]` whose file fails to load is hidden and its nearest `[data-fb]`
+ *   ancestor gets `is-fb`, so the painted CSS fallback beneath shows instead of a broken frame.
+ * Returns a cleanup function.
+ */
+function wireMedia(root, still) {
+    const offs = [];
+    const fail = (el) => {
+        el.style.visibility = "hidden";
+        el.closest("[data-fb]")?.classList.add("is-fb");
+    };
+    for (const img of Array.from(root.querySelectorAll("img[data-media]"))) {
+        const bad = () => fail(img);
+        if (img.complete && img.naturalWidth === 0)
+            bad();
+        img.addEventListener("error", bad);
+        offs.push(() => img.removeEventListener("error", bad));
+    }
+    const vids = Array.from(root.querySelectorAll("video"));
+    let onScreen = true;
+    const sync = () => {
+        for (const v of vids) {
+            if (v.dataset.failed)
+                continue;
+            if (!still && onScreen && !document.hidden && !root.classList.contains("is-paused"))
+                void v.play().catch(() => { });
+            else
+                v.pause();
+        }
+    };
+    for (const v of vids) {
+        v.muted = true;
+        v.defaultMuted = true;
+        v.playsInline = true;
+        const sources = v.querySelectorAll("source");
+        const last = sources[sources.length - 1];
+        const bad = () => {
+            v.dataset.failed = "1";
+            fail(v);
+        };
+        // A freshly inserted video reports NETWORK_NO_SOURCE (3) while source selection starts, so
+        // only treat 3 as failure once selection has had time to run (covers sources that failed before mount).
+        const late = window.setTimeout(() => {
+            if (v.networkState === 3 && !v.currentSrc)
+                bad();
+        }, 1500);
+        last?.addEventListener("error", bad);
+        v.addEventListener("error", bad);
+        offs.push(() => {
+            window.clearTimeout(late);
+            last?.removeEventListener("error", bad);
+            v.removeEventListener("error", bad);
+            v.pause();
+        });
+    }
+    if (vids.length) {
+        const io = new IntersectionObserver(([e]) => {
+            onScreen = e.isIntersecting;
+            sync();
+        });
+        io.observe(root);
+        document.addEventListener("visibilitychange", sync);
+        offs.push(() => {
+            io.disconnect();
+            document.removeEventListener("visibilitychange", sync);
+        });
+        sync();
+    }
+    return () => offs.forEach((f) => f());
+}
+/** A <video> background: optional portrait sources for narrow screens, then webm and mp4, with a poster. */
+function videoTag(base, name, portrait, cls, label) {
+    const u = (f) => esc(assetUrl(base, f));
+    const p = portrait
+        ? `<source src="${u(`${name}-portrait.webm`)}" type="video/webm" media="(max-width: 640px) and (orientation: portrait)"><source src="${u(`${name}-portrait.mp4`)}" type="video/mp4" media="(max-width: 640px) and (orientation: portrait)">`
+        : "";
+    return `<video class="${cls}" muted loop playsinline preload="metadata" poster="${u(`${name}.jpg`)}"${label ? ` aria-label="${esc(label)}"` : ` aria-hidden="true"`}>${p}<source src="${u(`${name}.webm`)}" type="video/webm"><source src="${u(`${name}.mp4`)}" type="video/mp4"></video>`;
+}
+/** Relative luminance (WCAG) of a hex colour. */
+function luminance(hex) {
+    const c = hexRgb(hex).map((v) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+/** Ink (near-black or near-white) that reads on the given fill. */
+function onColor(hex) {
+    return luminance(hex) > 0.36 ? "#14110f" : "#fffaf5";
+}
+/** Font stacks. Google Fonts named first (see the import in the component); local look-alikes follow. */
+const FONTS = {
+    display: `"Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI Variable Display", system-ui, sans-serif`,
+    sans: `"Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif`,
+    serif: `"Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif`,
+    poster: `"Anton", "Bebas Neue", "Bahnschrift Condensed", "Impact", "Arial Narrow", sans-serif`,
+    mono: `"Geist Mono", var(--font-geist-mono, "JetBrains Mono"), ui-monospace, "SFMono-Regular", Menlo, monospace`,
+};
+/** Magnetic hover: the element leans towards the pointer (fine pointers only) and springs back. */
+function magnetic(el, pull) {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
+        return () => { };
+    const move = (e) => {
+        const r = el.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+        const dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+        el.style.transition = "transform .18s ease-out";
+        el.style.transform = `translate(${(dx * pull).toFixed(2)}px,${(dy * pull * 0.8).toFixed(2)}px)`;
+        el.style.setProperty("--mx", `${((dx + 0.5) * 100).toFixed(1)}%`);
+        el.style.setProperty("--my", `${((dy + 0.5) * 100).toFixed(1)}%`);
+    };
+    const leave = () => {
+        el.style.transition = "transform .7s cubic-bezier(.2,1.6,.35,1)";
+        el.style.transform = "";
+    };
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerleave", leave);
+    return () => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerleave", leave);
+    };
+}
+/**
+ * Wires a pause/play button for the background loop (WCAG 2.2.2). Pausing stops the
+ * video(s) and adds `is-paused` to `root` so CSS and canvas motion can rest too.
+ * Returns a cleanup function. The button must carry `data-motion` and contain a
+ * `[data-label]` element whose text is swapped.
+ */
+function motionToggle(root, onChange) {
+    const btn = root.querySelector("[data-motion]");
+    if (!btn)
+        return () => { };
+    const label = btn.querySelector("[data-label]");
+    const click = () => {
+        const paused = !root.classList.contains("is-paused");
+        root.classList.toggle("is-paused", paused);
+        btn.setAttribute("aria-pressed", String(paused));
+        if (label)
+            label.textContent = paused ? "Play motion" : "Pause motion";
+        for (const v of Array.from(root.querySelectorAll("video"))) {
+            if (paused)
+                v.pause();
+            else if (!v.dataset.failed)
+                void v.play().catch(() => { });
+        }
+        onChange(paused);
+    };
+    btn.addEventListener("click", click);
+    return () => btn.removeEventListener("click", click);
+}
+/** Markup for the pause/play button used by motionToggle (an icon plus a visible label). */
+function motionButton(cls) {
+    return `<button type="button" class="${cls}" data-motion aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="i-pause" d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/><path class="i-play" d="M5.5 3.6v8.8L12.4 8z" fill="currentColor"/></svg><span data-label>Pause motion</span></button>`;
+}
+/**
+ * Shared base styles for a glass hero rooted at selector R: full-bleed media with a
+ * painted fallback, scrim slot, entrance fades, masked word rise, pill buttons with a
+ * light sweep, the motion toggle and focus rings. Each engine adds its own layout.
+ * Colours come from CSS variables set on the root: --bg, --ink, --mute, --acc, --onAcc,
+ * --line, --glass, --glassLine.
+ */
+function baseCss(R, objectPosition, mobilePosition) {
+    return `
+${R}{position:absolute;inset:0;overflow:hidden;container-type:size;color:var(--ink);font-family:${FONTS.sans};background:var(--bg);-webkit-font-smoothing:antialiased;isolation:isolate}
+${R} *{box-sizing:border-box}
+${R} a{color:inherit;text-decoration:none}
+${R} .x-fb{position:absolute;inset:0;z-index:0;background:var(--paint)}
+${R} .x-stage{position:absolute;inset:-3%;z-index:1;will-change:transform;transform-style:preserve-3d}
+${R} .x-stage video{width:100%;height:100%;object-fit:cover;object-position:${objectPosition};display:block}
+${R} .x-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:var(--scrim)}
+${R} .x-fade{opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0s)}
+${R}.is-in .x-fade{opacity:1;transform:none}
+${R} .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+${R} .w>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.16,1,.3,1);transition-delay:var(--d)}
+${R}.is-in .w>span{transform:none}
+${R}.still .x-fade,${R}.still .w>span{transition:none;opacity:1;transform:none}
+${R} .x-btn{position:relative;display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15px/1 ${FONTS.sans};letter-spacing:-.005em;overflow:hidden;isolation:isolate;cursor:pointer}
+${R} .x-btn svg{width:16px;height:16px;flex:none;transition:transform .5s cubic-bezier(.2,1.6,.35,1)}
+${R} .x-btn:hover svg{transform:translateX(3px)}
+${R} .x-pri{background:var(--acc);color:var(--onAcc);box-shadow:0 18px 44px -18px var(--accG),inset 0 1px 0 rgba(255,255,255,.35)}
+${R} .x-pri::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120px 80px at var(--mx,50%) var(--my,50%),rgba(255,255,255,.45),transparent 70%);opacity:0;transition:opacity .3s}
+${R} .x-pri:hover::before{opacity:1}
+${R} .x-pri::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;z-index:-1;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);transition:left .9s cubic-bezier(.2,.8,.2,1)}
+${R} .x-pri:hover::after{left:120%}
+${R} .x-sec{background:var(--glass);color:var(--ink);border:1px solid var(--glassLine);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);transition:background .3s,border-color .3s}
+${R} .x-sec:hover{border-color:var(--ink)}
+${R} .x-motion{position:absolute;z-index:8;right:clamp(16px,3cqi,40px);bottom:clamp(14px,3cqh,32px);display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px 0 12px;border-radius:999px;border:1px solid var(--glassLine);background:var(--glass);color:var(--ink);font:500 12.5px/1 ${FONTS.sans};backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transition:border-color .3s}
+${R} .x-motion:hover{border-color:var(--ink)}
+${R} .x-motion svg{width:14px;height:14px}
+${R} .x-motion .i-play{display:none}
+${R}.is-paused .x-motion .i-play{display:inline}${R}.is-paused .x-motion .i-pause{display:none}
+${R}.still .x-motion{display:none}
+${R} :focus-visible{outline:2px solid var(--focus,var(--acc));outline-offset:3px;border-radius:10px}
+${R} .x-btn:focus-visible,${R} .x-motion:focus-visible{border-radius:999px}
+@container (max-width:760px){
+  ${R} .x-stage,${R} .x-fb{inset:0 0 auto;height:var(--mh,64%);-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+  ${R} .x-stage video{object-position:${mobilePosition}}
+}
+@media (prefers-reduced-motion: reduce){${R} *{transition-duration:.01ms !important;animation:none !important}}
+`;
+}
+/** Arrow icon used in buttons. */
+const ARROW = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 3.8 12.7 8l-4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const R = ".dl-fw";
+const WIDE = `"Ovra", "Unbounded", "Michroma", ${FONTS.display}`;
+const CSS = `@font-face{font-family:"Ovra";src:url("/fonts/designlike/ovra/Ovra-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+${baseCss(R, "50% 62%", "50% 60%")}
+${R}{--bg:#edf1ef;--ink:#0d1412;--mute:rgba(13,20,18,.66);--line:rgba(13,20,18,.12);--glass:rgba(255,255,255,.16);--glassLine:rgba(255,255,255,.5);--card:rgba(246,249,248,.95);
+  --top:clamp(118px,21cqh,200px);--row:clamp(150px,22cqh,210px);
+  --paint:linear-gradient(180deg,#edf1ef 0%,#dfeee8 34%,#4fb08a 62%,#0b5a3e 82%,#02160f 100%)}
+${R} .x-stage{inset:var(--top) 0 0;transform:none}
+${R} .x-fb{top:var(--top)}
+${R} .x-stage video{object-position:50% 58%}
+${R} .fw-band{position:absolute;z-index:4;left:0;right:0;top:0;height:var(--top);background:var(--bg)}
+${R} .fw-h{position:absolute;z-index:5;left:clamp(14px,1.6cqi,28px);right:clamp(14px,1.6cqi,28px);top:clamp(10px,2cqh,22px);margin:0;display:flex;justify-content:space-between;align-items:flex-start;font:700 clamp(40px,min(8.6cqi,15cqh),150px)/.9 ${WIDE};letter-spacing:-.02em;text-transform:uppercase}
+${R} .fw-h span{display:inline-flex;align-items:flex-start;white-space:nowrap}
+${R} .fw-h i{font-style:normal;display:inline-block;min-width:.2em;text-align:center}
+${R} .fw-h sup{font-size:.5em;line-height:1;margin:.08em 0 0 .06em;font-family:${FONTS.sans};font-weight:600}
+${R} .fw-nav{position:absolute;z-index:7;left:clamp(14px,1.6cqi,28px);right:clamp(14px,1.6cqi,28px);top:calc(var(--top) - 40px);height:32px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font:600 12px/1 ${FONTS.sans};letter-spacing:.02em;text-transform:uppercase}
+${R} .fw-links{display:flex;gap:clamp(20px,4.5cqi,72px)}
+${R} .fw-links a{position:relative;padding:8px 0}
+${R} .fw-links a[aria-current]::after,${R} .fw-links a:hover::after{content:"";position:absolute;left:0;right:0;bottom:3px;height:1.5px;background:currentColor}
+${R} .fw-menu{justify-self:end;display:none;place-items:center;width:40px;height:32px;border:0;background:none;color:inherit;cursor:pointer}
+${R} .fw-menu svg{width:30px;height:12px}
+${R} .fw-row{position:absolute;z-index:5;left:clamp(8px,.8cqi,14px);right:clamp(8px,.8cqi,14px);top:var(--top);height:var(--row);display:grid;grid-template-columns:1fr 1fr 2.1fr 1fr;gap:clamp(4px,.4cqi,8px)}
+${R} .fw-card{position:relative;background:var(--card);padding:clamp(14px,2cqi,30px);display:flex;flex-direction:column;justify-content:space-between;font:600 clamp(13px,1.1cqi,16px)/1.25 ${FONTS.sans};letter-spacing:-.01em}
+${R} .fw-card svg{width:clamp(30px,3cqi,46px);height:clamp(30px,3cqi,46px);color:var(--acc)}
+${R} .fw-sizes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:clamp(6px,1.1cqh,12px);font:600 clamp(11px,.85cqi,13px)/1 ${FONTS.sans}}
+${R} .fw-sizes button{all:unset;cursor:pointer;padding:2px 0;border-bottom:1.5px solid transparent;transition:border-color .3s}
+${R} .fw-sizes button[aria-pressed="true"],${R} .fw-sizes button:hover{border-color:currentColor}
+${R} .fw-sizes button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+${R} .fw-pill{position:relative;margin-left:calc(-1 * clamp(40px,6cqi,110px));border-radius:clamp(40px,6cqi,110px);border:1px solid var(--glassLine);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 30px 60px -40px rgba(0,40,26,.6);backdrop-filter:blur(1.5px) saturate(130%);-webkit-backdrop-filter:blur(1.5px) saturate(130%);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(20px,3cqi,56px) 0 clamp(14px,1.6cqi,26px);color:#fff;overflow:hidden}
+${R} .fw-thumb{flex:none;width:clamp(56px,7cqi,104px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px -12px rgba(0,0,0,.6);background:#06261a}
+${R} .fw-thumb img{width:100%;height:100%;object-fit:cover;object-position:49% 56%;transform:scale(2.3)}
+${R} .fw-fig{text-align:right;color:var(--ink);text-shadow:0 1px 18px rgba(255,255,255,.5)}
+${R} .fw-fig small{display:block;font:700 clamp(10px,.8cqi,12px)/1 ${FONTS.sans};letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;color:var(--mute)}
+${R} .fw-fig strong{display:block;font:700 clamp(44px,min(6.2cqi,11cqh),110px)/.9 ${WIDE};letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+${R} .fw-foot{position:absolute;z-index:5;left:clamp(14px,1.6cqi,28px);bottom:clamp(16px,3.4cqh,36px);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+${R} .fw-foot .x-sec{--glass:rgba(255,255,255,.14);--glassLine:rgba(255,255,255,.42);color:#fff}
+${R} .fw-note{position:absolute;z-index:5;right:clamp(16px,3cqi,40px);bottom:calc(clamp(14px,3cqh,32px) + 48px);font:500 11.5px/1 ${FONTS.sans};color:rgba(255,255,255,.72)}
+${R} .x-motion{--glass:rgba(255,255,255,.14);--glassLine:rgba(255,255,255,.42);--ink:#fff}
+@container (max-width:900px){
+  ${R} .fw-row{grid-template-columns:1fr 2fr 1fr}
+  ${R} .fw-row .fw-c1{display:none}
+  ${R} .fw-links{gap:20px}
+}
+@container (max-width:640px){
+  ${R}{--top:clamp(96px,14cqh,120px);--row:auto}
+  ${R} .fw-h{font-size:min(10.5cqi,58px)}
+  ${R} .fw-nav{grid-template-columns:1fr auto}
+  ${R} .fw-links{display:none}
+  ${R} .fw-menu{display:grid}
+  ${R}.is-menu .fw-links{display:flex;flex-direction:column;gap:2px;position:absolute;top:calc(100% + 6px);right:0;padding:10px 16px;background:var(--card);border-radius:14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.4)}
+  ${R} .fw-row{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;height:auto}
+  ${R} .fw-row .fw-c2,${R} .fw-row .fw-c4{min-height:96px}
+  ${R} .fw-pill{grid-column:1 / -1;grid-row:1;margin-left:0;min-height:104px;border-radius:60px}
+  ${R} .x-stage,${R} .x-fb{inset:var(--top) 0 0;height:auto;-webkit-mask-image:none;mask-image:none}
+  ${R} .fw-foot{right:clamp(14px,1.6cqi,28px)}
+  ${R} .fw-foot .x-btn{flex:1 1 auto;justify-content:center}
+  ${R} .fw-note{display:none}
+  ${R} .x-motion span{display:none}${R} .x-motion{padding:0 11px;bottom:calc(clamp(16px,3.4cqh,36px) + 124px)}
+}
+`;
+const LINES = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 6v28M20 6v28M32 6v28" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3" fill="none"/><path d="M8 6v12M32 22v12" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>`;
+const WAVE = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 16c4-5 8-5 12 0s8 5 12 0 6-4 8-2M4 26c4-5 8-5 12 0s8 5 12 0 6-4 8-2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+const MENU = `<svg viewBox="0 0 30 12" aria-hidden="true"><path d="M0 3h30M0 9h30" stroke="currentColor" stroke-width="1.6"/></svg>`;
+/** Each letter in its own <i> so it can scramble; the real word stays in the h1''s label. */
+function letters(word) {
+    return Array.from(String(word))
+        .map((ch) => `<i>${esc(ch)}</i>`)
+        .join("");
+}
+/** The depth figure: digits count up, any unit after them stays. */
+function splitFigure(figure) {
+    const m = /^(\d{1,5})(.*)$/.exec(String(figure).trim());
+    return m ? { num: Number(m[1]), unit: m[2] } : { num: 0, unit: String(figure) };
+}
+function markup(o) {
+    const acc = o.accent;
+    const poster = esc(assetUrl(o.assetBase, "flow-watch.jpg"));
+    return `<div class="dl-fw" data-fb style="--acc:${acc};--onAcc:${onColor(acc)};--accG:${alpha(acc, 0.5)};--focus:${acc}">
+<style>${CSS}</style>
+<div class="x-fb" aria-hidden="true"></div>
+<div class="x-stage">${videoTag(o.assetBase, "flow-watch", false, "", "")}</div>
+<div class="fw-band" aria-hidden="true"></div>
+<h1 class="fw-h" aria-label="${esc(`${o.brand} ${o.model}`)}"><span aria-hidden="true" data-scramble>${letters(o.brand)}<sup>©</sup></span><span aria-hidden="true" data-scramble>${letters(o.model)}</span></h1>
+<nav class="fw-nav x-fade" style="--d:.5s" aria-label="Primary">
+<span>${esc(o.tagline)}</span>
+<span class="fw-links"><a href="#" aria-current="page">Home</a><a href="#">Collection</a><a href="#">Sizes</a><a href="#">Journal</a></span>
+<button class="fw-menu" type="button" aria-label="Menu" aria-expanded="false">${MENU}</button>
+</nav>
+<div class="fw-row">
+<div class="fw-card fw-c1 x-fade" style="--d:.7s">${LINES}<p style="margin:0">Ceramic bezel,<br>sapphire crystal</p></div>
+<div class="fw-card fw-c2 x-fade" style="--d:.78s"><ul class="fw-sizes" aria-label="Case size">${["38 mm", "40 mm", "42 mm", "44 mm"].map((s, i) => `<li><button type="button" aria-pressed="${i === 1}">${s}</button></li>`).join("")}</ul></div>
+<div class="fw-pill x-fade" style="--d:.86s"><span class="fw-thumb"><img data-media src="${poster}" alt="" loading="lazy"></span><p class="fw-fig" style="margin:0"><small>Water resistant to</small><strong data-count="${esc(o.figure)}">${esc(o.figure)}</strong></p></div>
+<div class="fw-card fw-c4 x-fade" style="--d:.94s">${WAVE}<p style="margin:0">70-hour reserve,<br>built for the deep</p></div>
+</div>
+<div class="fw-foot x-fade" style="--d:1.1s"><a class="x-btn x-pri" href="#" data-magnet>${esc(o.cta)}${ARROW}</a><a class="x-btn x-sec" href="#">Find a retailer</a></div>
+<p class="fw-note x-fade" style="--d:1.2s">Sample brand and product</p>
+${motionButton("x-motion x-fade")}
+</div>`;
+}
+const GLYPHS = "ABCDEFGHJKMNOPRSTVWXYZ0123456789";
+/** Letters cycle through random glyphs, settling left to right. */
+function scramble(el, delay) {
+    const cells = Array.from(el.querySelectorAll("i"));
+    const finals = cells.map((c) => c.textContent ?? "");
+    let raf = 0;
+    const t0 = performance.now() + delay;
+    const step = (now) => {
+        const t = now - t0;
+        let done = true;
+        cells.forEach((c, i) => {
+            const settle = 260 + i * 90;
+            if (t < 0) {
+                c.style.opacity = "0";
+                done = false;
+            }
+            else if (t < settle && finals[i].trim()) {
+                c.style.opacity = "1";
+                c.textContent = GLYPHS[Math.floor((now / 45 + i * 7) % GLYPHS.length)];
+                done = false;
+            }
+            else {
+                c.style.opacity = "1";
+                c.textContent = finals[i];
+            }
+        });
+        if (!done)
+            raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+        cancelAnimationFrame(raf);
+        cells.forEach((c, i) => {
+            c.textContent = finals[i];
+            c.style.opacity = "1";
+        });
+    };
+}
+/** Counts the figure''s leading number up from zero. */
+function countUp(el, delay) {
+    const { num, unit } = splitFigure(el.dataset.count ?? "");
+    if (!num)
+        return () => { };
+    let raf = 0;
+    const t0 = performance.now() + delay;
+    const step = (now) => {
+        const k = Math.min(1, Math.max(0, (now - t0) / 1400));
+        const e = 1 - Math.pow(1 - k, 3);
+        el.textContent = `${Math.round(num * e)}${unit}`;
+        if (k < 1)
+            raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => {
+        cancelAnimationFrame(raf);
+        el.textContent = `${num}${unit}`;
+    };
+}
+function mount(root, o) {
+    const el = root.querySelector(".dl-fw");
+    if (!el)
+        return () => { };
+    const reduced = prefersReducedMotion();
+    if (reduced)
+        el.classList.add("still");
+    const offs = [wireMedia(el, reduced)];
+    offs.push(motionToggle(el, () => { }));
+    if (!reduced) {
+        el.querySelectorAll("[data-scramble]").forEach((w, i) => offs.push(scramble(w, 120 + i * 260)));
+        const fig = el.querySelector("[data-count]");
+        if (fig)
+            offs.push(countUp(fig, 1100));
+        const btn = el.querySelector("[data-magnet]");
+        if (btn && !o.card)
+            offs.push(magnetic(btn, 10));
+    }
+    // case-size chooser: one pressed at a time
+    const sizes = Array.from(el.querySelectorAll(".fw-sizes button"));
+    const pick = (e) => sizes.forEach((b) => b.setAttribute("aria-pressed", String(b === e.currentTarget)));
+    sizes.forEach((b) => b.addEventListener("click", pick));
+    offs.push(() => sizes.forEach((b) => b.removeEventListener("click", pick)));
+    const menu = el.querySelector(".fw-menu");
+    const toggleMenu = () => menu?.setAttribute("aria-expanded", String(el.classList.toggle("is-menu")));
+    menu?.addEventListener("click", toggleMenu);
+    offs.push(() => menu?.removeEventListener("click", toggleMenu));
+    const enter = requestAnimationFrame(() => el.classList.add("is-in"));
+    return () => {
+        cancelAnimationFrame(enter);
+        offs.forEach((f) => f());
+    };
+}
+
+mount(document.getElementById("flow-watch-hero"), {
+  brand: "Maren",
+  model: "Dive",
+  tagline: "Maren Dive 300: made for the deep",
+  figure: "300m",
+  cta: "Explore the Dive 300",
+  accent: "#0f7a55",
+  assetBase: "/media/abstract",
+  card: false,
+  embedded: false,
+});
+})();
+</script>
+</body>
+</html>
+', '{"brand":"Maren","model":"Dive","tagline":"Maren Dive 300: made for the deep","figure":"300m","cta":"Explore the Dive 300","accent":"#0f7a55","assetBase":"/media/abstract"}'::jsonb
+from public.components c where c.library_key = 'flow-watch-hero'
 on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
   html_source = excluded.html_source, generated_with = excluded.generated_with;
 
