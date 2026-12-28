@@ -54,6 +54,10 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Paid source packs are read from disk by the download route only (never under public/).
+  outputFileTracingIncludes: {
+    "/api/resources/*/download": ["./private/packs/**/*"],
+  },
   turbopack: {
     rules: {
       "*.css": {

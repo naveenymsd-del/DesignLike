@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { getResource } from "@/features/catalog/queries";
 import { getAccess } from "@/features/entitlements/check";
@@ -95,6 +97,17 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/api/resource
     const prompt = getPrompt(resource.promptSlug);
     if (!prompt) return NextResponse.json({ error: "File not found." }, { status: 404, headers: noStore });
     return attachment(renderPrompt(prompt), "text/plain; charset=utf-8");
+  }
+
+  if (file.source === "pack") {
+    // Prebuilt source packs live in private/packs/ (outside public/), traced into this route by next.config.ts.
+    if (!/^[a-z0-9-]+\.(zip|md)$/.test(file.name)) return NextResponse.json({ error: "File not found." }, { status: 404, headers: noStore });
+    const bytes = await readFile(path.join(process.cwd(), "private", "packs", file.name)).catch(() => null);
+    if (!bytes) return NextResponse.json({ error: "This file is missing from the deployment. Contact support and we'll send it." }, { status: 404, headers: noStore });
+    const type = file.name.endsWith(".zip") ? "application/zip" : "text/markdown; charset=utf-8";
+    return new NextResponse(new Blob([new Uint8Array(bytes)], { type }), {
+      headers: { ...noStore, "Content-Type": type, "Content-Disposition": `attachment; filename="${file.name}"` },
+    });
   }
 
   if (file.source === "storage" && file.storagePath) {

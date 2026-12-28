@@ -105,3 +105,50 @@ export function PricingIntro({ free, total, from }: { free: number; total: numbe
     </section>
   );
 }
+
+/**
+ * Spotlight: one flagship product with its film, price and what the download holds.
+ * Renders nothing unless the resource is published in the live catalogue, and the price
+ * comes from the catalogue (so admin price changes apply here too).
+ */
+export function Spotlight({ resource, price }: { resource: Resource | undefined; price: string | undefined }) {
+  if (!resource || !price) return null;
+  return (
+    <section aria-labelledby="spotlight-h" className="px-3 pt-14 md:pt-20">
+      <div className="stage grid gap-8 overflow-hidden rounded-panel border border-stage-rule bg-stage p-4 text-stage-text md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-center md:gap-12 md:p-6">
+        <video
+          className="aspect-video w-full rounded-card bg-black"
+          controls
+          muted
+          playsInline
+          preload="none"
+          poster="/media/films/hitec-city-film-poster.webp"
+          aria-label="HITEC City at night, a 38 second film with burned-in captions"
+        >
+          <source src="/media/films/hitec-city-film-720.mp4" type="video/mp4" />
+        </video>
+        <div className="pb-2 md:pb-0 md:pr-6">
+          <p className="text-[0.9375rem] text-stage-muted">In the spotlight</p>
+          <h2 id="spotlight-h" className="mt-2 text-[clamp(1.875rem,3.2vw,2.75rem)] font-semibold leading-[1.02] tracking-[-0.045em]">
+            HITEC City, rebuilt in code
+          </h2>
+          <p className="mt-4 max-w-md text-[0.9375rem] leading-[1.55] text-stage-muted">
+            A real Hyderabad district rebuilt from OpenStreetMap. You get the live 3D hero and the full source of this film.
+          </p>
+          <ul className="mt-5 space-y-2 text-[0.9375rem] leading-[1.45]">
+            <li>Live 3D hero in React and plain HTML</li>
+            <li>The Remotion and three.js film project, from first frame to credits</li>
+            <li>Blender scripts for the vehicles and the animated people</li>
+            <li>Map data, build scripts and a complete build prompt</li>
+          </ul>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Link href={`/resources/${resource.slug}`} className={buttonClass("outline", "lg")}>
+              Get it for {price}
+            </Link>
+            <span className="text-sm text-stage-muted">Standard licence, one end product</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

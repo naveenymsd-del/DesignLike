@@ -16,9 +16,10 @@ import { entry as crystalGeode } from "./entries/crystal-geode";
 import { entry as paperCrane } from "./entries/paper-crane";
 import { entry as clothBanner } from "./entries/cloth-banner";
 import { entry as ripplePool } from "./entries/ripple-pool";
+import { entry as hitecCityLiveHero } from "./entries/hitec-city-live-hero";
 
 /** Entries in this set. Append imports here. */
-export const entries: LibraryEntry[] = [lenticular, polaroidDevelop, boardingPass, vinylSleeve, brushedMetal, specimenJar, blueprintDraw, rolodex, glassPerfume, chromeType, keycaps, oceanPlanet, crystalGeode, paperCrane, clothBanner, ripplePool];
+export const entries: LibraryEntry[] = [lenticular, polaroidDevelop, boardingPass, vinylSleeve, brushedMetal, specimenJar, blueprintDraw, rolodex, glassPerfume, chromeType, keycaps, oceanPlanet, crystalGeode, paperCrane, clothBanner, ripplePool, hitecCityLiveHero];
 
 /** key -> lazy preview loader for this set. Paths are relative to this folder. */
 export const loaders: Record<string, PreviewLoader> = {
@@ -38,4 +39,5 @@ export const loaders: Record<string, PreviewLoader> = {
   "paper-crane": () => import("./previews/paper-crane"),
   "cloth-banner": () => import("./previews/cloth-banner"),
   "ripple-pool": () => import("./previews/ripple-pool"),
+  "hitec-city-live-hero": () => import("./previews/hitec-city-live-hero"),
 };

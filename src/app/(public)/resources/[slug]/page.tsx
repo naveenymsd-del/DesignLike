@@ -70,6 +70,7 @@ const HINTS: Record<LibraryEntry["group"], string> = {
   hero: "Move your pointer over the hero",
   section: "Hover the section",
   dashboard: "Hover the panels",
+  website: "Scroll the page inside the stage, hover photos and buttons",
 };
 
 const h2Class = "scroll-mt-24 text-[1.75rem] font-semibold lowercase leading-[1.05] tracking-[-0.04em]";

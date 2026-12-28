@@ -8,6 +8,11 @@ import { entries as storyWidgets } from "../sets/story-widgets";
 import { entries as illustratedScenes } from "../sets/illustrated-scenes";
 import { entries as editorialHeroes } from "../sets/editorial-heroes";
 import { entries as cinematicHeroes } from "../sets/cinematic-heroes";
+import { entries as playfulMotion } from "../sets/playful-motion";
+import { entries as websiteTemplates } from "../sets/website-templates";
+import { entries as characterHeroes } from "../sets/character-heroes";
+import { entries as glass3dHeroes } from "../sets/glass-3d-heroes";
+import { entries as signatureHeroes } from "../sets/signature-heroes";
 import { entry as obsidianOrbit } from "./obsidian-orbit";
 import { entry as magneticOrbitButton } from "./magnetic-orbit-button";
 import { entry as textMorph } from "./text-morph";
@@ -106,4 +111,9 @@ export const libraryEntries: LibraryEntry[] = [
   ...illustratedScenes,
   ...editorialHeroes,
   ...cinematicHeroes,
+  ...playfulMotion,
+  ...websiteTemplates,
+  ...characterHeroes,
+  ...glass3dHeroes,
+  ...signatureHeroes,
 ];

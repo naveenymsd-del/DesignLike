@@ -303,6 +303,7 @@ const GROUP_NOUN: Record<LibraryGroup, string> = {
   hero: "Hero Section",
   section: "Website Section",
   dashboard: "Dashboard UI",
+  website: "Website Template",
 };
 
 /* ------------------------------------------------------------------ zip */

@@ -74,8 +74,12 @@ export interface ResourceFile {
   name: string;
   /** What the file is, e.g. "React component (TypeScript)" */
   description: string;
-  /** Where the bytes come from. `library` = generated from the library entry's source. */
-  source: "library" | "prompt" | "storage";
+  /**
+   * Where the bytes come from. `library` = generated from the library entry's source;
+   * `pack` = a prebuilt archive in private/packs/ (built by scripts/build-source-packs.ts),
+   * served only through the entitlement-checked download route.
+   */
+  source: "library" | "prompt" | "storage" | "pack";
   /** For storage-backed files: object path inside the private bucket. */
   storagePath?: string;
 }
@@ -147,7 +151,8 @@ export type LibraryGroup =
   | "three-d"
   | "hero"
   | "section"
-  | "dashboard";
+  | "dashboard"
+  | "website";
 
 export const LIBRARY_GROUP_LABELS: Record<LibraryGroup, string> = {
   typography: "Typography",
@@ -163,6 +168,7 @@ export const LIBRARY_GROUP_LABELS: Record<LibraryGroup, string> = {
   hero: "Hero sections",
   section: "Sections",
   dashboard: "Dashboards",
+  website: "Website templates",
 };
 
 export interface LibraryEntry {

@@ -48,3 +48,14 @@ next-env.d.ts
 # Marketplace product builds (npm run products:build)
 /products/
 /.products-typecheck/
+
+# city film (Remotion project)
+media-src/city-film/node_modules/
+media-src/city-film/out/
+media-src/city-film/data/raw/
+media-src/rocketbox/raw/
+
+# Owner-supplied source material (large, licence per item): never deploy from public/
+public/3dElements/
+media-src/rocketbox/glb/
+__pycache__/

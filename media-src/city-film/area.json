@@ -1,0 +1,52 @@
+{
+  "slug": "hitec-city",
+  "place": "HITEC City, Hyderabad",
+  "landmark": {
+    "name": "Cyber Towers",
+    "lat": 17.4505,
+    "lon": 78.3812,
+    "height": 40,
+    "note": "Cyber Towers height is an estimate (about 10 floors); OSM tags this footprint with a tenant name."
+  },
+  "bbox": [
+    17.4444,
+    78.3749,
+    17.4564,
+    78.3871
+  ],
+  "floorEstimates": {
+    "_note": "Approximate floor counts for well-known HITEC City buildings (owner-approved 2026-12-28). These are estimates, not survey data; 3.6 m per floor.",
+    "TCS Deccan Park": 7,
+    "Cyber Pearl I": 9,
+    "Cyber Pearl II": 9,
+    "HSBC": 8,
+    "Deloitte": 10,
+    "Motorola": 7,
+    "Nexiilabs": 6,
+    "Building 1A": 11,
+    "Building 1B": 11,
+    "Building 2A": 11,
+    "Building 2B": 11,
+    "Melange Tower": 12,
+    "Phoenix Tower": 11,
+    "Trident": 12,
+    "Medicover Hospitals": 10,
+    "Medicover oncology Block": 8,
+    "Ibis": 9,
+    "SBR Gateway": 9,
+    "Vayu": 9,
+    "Varuna": 9,
+    "Prithvi": 9,
+    "Teja": 9,
+    "Broadridge": 10,
+    "Pace Hospitals": 7,
+    "PVR Icon": 6,
+    "Westside Hotel": 8,
+    "DSR Inspire": 8,
+    "Newmark House": 8,
+    "Zaggle Prepaid Ocean Services Pvt Ltd.": 8,
+    "Vistex Asia Pacific Pvt Ltd": 8,
+    "Reliance Commnications": 6,
+    "MaxCure Hospitals": 7
+  }
+}

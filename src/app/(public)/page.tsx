@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getCatalog } from "@/features/catalog/queries";
 import { tools } from "@/tools";
 import { Hero } from "@/features/home/hero";
-import { GallerySection, PricingIntro, ToolsGrid } from "@/features/home/sections";
+import { GallerySection, PricingIntro, Spotlight, ToolsGrid } from "@/features/home/sections";
 import { site } from "@/config/site";
 import { formatPrice } from "@/lib/utils";
 import type { Resource } from "@/types/catalog";
@@ -31,6 +31,7 @@ export default async function HomePage() {
   }
   for (const r of featured) if (pieces.length < 4 && !pieces.includes(r) && r.preview.kind === "live" && r.libraryKey) pieces.push(r);
   const onWall = new Set(pieces.map((p) => p.slug));
+  const spotlight = resources.find((r) => r.slug === "hitec-city-live-hero" && r.tier === "premium" && r.price);
   const premiumPrices = resources.filter((r) => r.tier === "premium" && r.price).map((r) => r.price!.amountMinor);
   const from = premiumPrices.length ? formatPrice({ amountMinor: Math.min(...premiumPrices), currency: "USD" }) : undefined;
 
@@ -46,6 +47,7 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero counts={{ total: resources.length, live: live.length, free }} pieces={pieces} />
+      <Spotlight resource={spotlight} price={spotlight?.price ? formatPrice(spotlight.price) : undefined} />
       <GallerySection id="featured-h" title="new and notable" intro="Hand-picked from the library: interfaces, components and backgrounds worth starting from." href="/explore" items={featured.filter((r) => !onWall.has(r.slug))} count={12} first />
       <GallerySection id="components-h" title="components" intro="Live, configurable motion pieces with copyable React and CSS." href="/components" items={components} />
       <GallerySection id="backgrounds-h" title="backgrounds" intro="Generative canvases that move with intent and rest under reduced motion." href="/backgrounds" items={backgrounds} />

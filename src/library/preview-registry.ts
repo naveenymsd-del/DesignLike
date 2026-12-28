@@ -20,6 +20,11 @@ import { loaders as storyWidgets } from "./sets/story-widgets";
 import { loaders as illustratedScenes } from "./sets/illustrated-scenes";
 import { loaders as editorialHeroes } from "./sets/editorial-heroes";
 import { loaders as cinematicHeroes } from "./sets/cinematic-heroes";
+import { loaders as playfulMotion } from "./sets/playful-motion";
+import { loaders as websiteTemplates } from "./sets/website-templates";
+import { loaders as characterHeroes } from "./sets/character-heroes";
+import { loaders as glass3dHeroes } from "./sets/glass-3d-heroes";
+import { loaders as signatureHeroes } from "./sets/signature-heroes";
 
 const coreLoaders: Record<string, Loader> = {
   "obsidian-orbit": () => import("./previews/obsidian-orbit"),
@@ -78,4 +83,9 @@ export const previewLoaders: Record<string, Loader> = {
   ...illustratedScenes,
   ...editorialHeroes,
   ...cinematicHeroes,
+  ...playfulMotion,
+  ...websiteTemplates,
+  ...characterHeroes,
+  ...glass3dHeroes,
+  ...signatureHeroes,
 };

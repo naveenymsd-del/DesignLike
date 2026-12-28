@@ -31,6 +31,7 @@ const FORMS: Record<LibraryEntry["group"], PosterForm> = {
   hero: "page",
   section: "page",
   dashboard: "page",
+  website: "page",
 };
 
 export type SceneKey = "paper" | "stone" | "daylight" | "studio" | "pastel" | "ink" | "night" | "umber";

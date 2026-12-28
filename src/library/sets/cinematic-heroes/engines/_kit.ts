@@ -301,6 +301,6 @@ export const FONTS = {
   display: `"Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI Variable Display", system-ui, sans-serif`,
   sans: `"Inter Tight", var(--font-geist, "Helvetica Neue"), "Segoe UI", system-ui, sans-serif`,
   serif: `"Instrument Serif", "Iowan Old Style", "Palatino Linotype", Georgia, serif`,
-  poster: `"Anton", "Bebas Neue", "Bahnschrift Condensed", "Impact", "Arial Narrow", sans-serif`,
+  poster: `"Anton", var(--font-anton, "Bebas Neue"), "Bebas Neue", "Bahnschrift Condensed", "Impact", "Arial Narrow", sans-serif`,
   mono: `"Geist Mono", var(--font-geist-mono, "JetBrains Mono"), ui-monospace, "SFMono-Regular", Menlo, monospace`,
 };

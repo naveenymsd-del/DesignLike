@@ -3,7 +3,7 @@
  * library, prompts and content files. Used directly when Supabase is not
  * configured, and as the input to scripts/generate-seed.ts.
  */
-import type { LibraryGroup, Resource, ResourceType } from "@/types/catalog";
+import type { LibraryGroup, Resource, ResourceFile, ResourceType } from "@/types/catalog";
 import { library } from "@/library";
 import { contentResources } from "./resources";
 import { prompts } from "./prompts";
@@ -25,6 +25,7 @@ const groupType: Record<LibraryGroup, ResourceType> = {
   hero: "section",
   section: "section",
   dashboard: "section",
+  website: "website",
 };
 const groupCategory: Record<LibraryGroup, string> = {
   typography: "animated-components",
@@ -40,6 +41,15 @@ const groupCategory: Record<LibraryGroup, string> = {
   hero: "sections",
   section: "sections",
   dashboard: "sections",
+  website: "websites",
+};
+
+/** Extra downloads for library pieces that ship a full source pack (files in private/packs/). */
+const sourcePacks: Record<string, ResourceFile[]> = {
+  "hitec-city-live-hero": [
+    { name: "hitec-city-source.zip", description: "Full source: live hero, film project, Blender scripts, map data and licences (ZIP, 0.6 MB)", source: "pack" },
+    { name: "hitec-city-build-prompt.md", description: "Complete step-by-step build prompt for a coding agent", source: "pack" },
+  ],
 };
 
 const libraryResources: Resource[] = library.map((e) => ({
@@ -66,6 +76,7 @@ const libraryResources: Resource[] = library.map((e) => ({
     ...(e.generate(Object.fromEntries(e.controls.map((c) => [c.name, c.default]))).html
       ? [{ name: `${e.key}.html`, description: "Framework-free HTML/CSS/JS", source: "library" as const }]
       : []),
+    ...(sourcePacks[e.key] ?? []),
   ],
   featured: e.featured,
   sample: true,
