@@ -205,7 +205,9 @@ insert into public.tags (slug, name) values
   ('led', 'led'),
   ('monospace', 'monospace'),
   ('planet', 'planet'),
-  ('canvas', 'canvas'),
+  ('webgl', 'webgl'),
+  ('shader', 'shader'),
+  ('3d', '3d'),
   ('cinematic', 'cinematic'),
   ('magnetic', 'magnetic'),
   ('enamel', 'enamel'),
@@ -217,9 +219,9 @@ insert into public.tags (slug, name) values
   ('particles', 'particles'),
   ('dust', 'dust'),
   ('sunlight', 'sunlight'),
+  ('canvas', 'canvas'),
   ('cursor', 'cursor'),
   ('atmosphere', 'atmosphere'),
-  ('3d', '3d'),
   ('tilt', 'tilt'),
   ('foil', 'foil'),
   ('letterpress', 'letterpress'),
@@ -289,8 +291,6 @@ insert into public.tags (slug, name) values
   ('intro', 'intro'),
   ('clip-path', 'clip-path'),
   ('theme-switch', 'theme switch'),
-  ('webgl', 'webgl'),
-  ('shader', 'shader'),
   ('satin', 'satin'),
   ('luxury', 'luxury'),
   ('glass', 'glass'),
@@ -1742,16 +1742,16 @@ delete from public.resource_files where resource_id = (select id from public.res
 
 -- resource: obsidian-orbit
 insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
-values ('obsidian-orbit', 'Obsidian orbit', 'A cinematic dark hero: a glossy obsidian planet, tilted rings and orbiting satellites under an animated headline.', 'Obsidian orbit is a complete hero section. At its centre sits a lacquered black sphere lit by a soft key light from above and a coloured rim light from behind. A banded ring and up to five satellites circle it on tilted elliptical orbits, and every element is depth-sorted, so rings and satellites pass behind the planet and back in front of it exactly as they should.
+values ('obsidian-orbit', 'Obsidian orbit', 'A cinematic dark hero: a ray-traced volcanic-glass planet with a dust ring, cast shadows and moons trailing light, under an animated headline.', 'Obsidian orbit is a complete hero section built around a planet rendered for real. Every pixel is ray-traced in a WebGL shader: a sphere of volcanic glass with flow bands in its surface, sharp studio reflections, a thin rainbow sheen at the edges the way real obsidian catches light, and a coloured rim light from behind.
 
-Around it, layered radial gradients set the atmosphere, fine dust drifts upward, and the whole system leans gently toward the pointer with parallax. The headline arrives word by word out of a soft blur, followed by an accent rule and the subline.
+The ring is a disc of dust with a Cassini-style gap and fine banding. The planet casts its shadow across the ring and the ring casts its stripes back onto the planet, so the two read as one lit object. Up to five moons circle on tilted orbits, each trailing a fading streak of light, and pass behind the planet correctly. A faint nebula, twinkling stars and drifting dust sit behind it, and the whole system leans toward the pointer.
 
-Everything is Canvas 2D, CSS and real text. There is no WebGL and no dependency, the copy stays selectable and indexable, and the component accepts children for your calls to action.', 'background', (select id from public.categories where slug = 'backgrounds'), 'designlike-studio', 'DesignLike Studio', 'live', 'obsidian-orbit', 'obsidian-orbit', NULL, ARRAY['React', 'TypeScript', 'CSS']::text[], '{}'::text[], '{}'::text[], 'dark', ARRAY['background']::text[], 'premium', 1200, 'USD', 'dl-standard', true, 'published', ARRAY['Canvas 2D, CSS container query units (cqw/cqh) for type that scales with the hero, and background-clip: text. Supported in current Chrome, Edge, Firefox and Safari 16+. The section needs an explicit height because it uses size containment.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
+The headline arrives word by word out of a soft blur, then an accent rule and the subline. The copy is real HTML, the shader is one small file with no dependencies, and without WebGL a still CSS planet takes its place.', 'background', (select id from public.categories where slug = 'backgrounds'), 'designlike-studio', 'DesignLike Studio', 'live', 'obsidian-orbit', 'obsidian-orbit', NULL, ARRAY['React', 'TypeScript', 'CSS']::text[], '{}'::text[], '{}'::text[], 'dark', ARRAY['background']::text[], 'premium', 1200, 'USD', 'dl-standard', true, 'published', ARRAY['WebGL 1 for the planet (falls back to a still CSS planet), CSS container query units (cqw/cqh) for type that scales with the hero, and background-clip: text. Supported in current Chrome, Edge, Firefox and Safari 16+. The section needs an explicit height because it uses size containment. The shader renders at up to 1.5x device pixel ratio and pauses off screen.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
 on conflict (slug) do update set title = excluded.title, summary = excluded.summary, description = excluded.description, resource_type = excluded.resource_type, category_id = excluded.category_id, creator_slug = excluded.creator_slug, creator_name = excluded.creator_name, preview_kind = excluded.preview_kind, preview_key = excluded.preview_key, library_key = excluded.library_key, prompt_slug = excluded.prompt_slug, tech = excluded.tech, styles = excluded.styles, industries = excluded.industries, tone = excluded.tone, animation = excluded.animation, tier = excluded.tier, price_minor = excluded.price_minor, currency = excluded.currency, license_type = excluded.license_type, is_featured = excluded.is_featured, status = excluded.status, compatibility = excluded.compatibility, is_sample = excluded.is_sample, published_at = excluded.published_at
   where public.resources.is_sample;
 delete from public.resource_tags where resource_id = (select id from public.resources where slug = 'obsidian-orbit') and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'obsidian-orbit') and x.is_sample);
 insert into public.resource_tags (resource_id, tag_id)
-select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['hero', 'planet', 'orbit', 'canvas', 'cinematic', 'dark', 'headline']::text[])
+select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['hero', 'planet', 'orbit', 'webgl', 'shader', '3d', 'cinematic', 'dark', 'headline']::text[])
 where r.slug = 'obsidian-orbit' and r.is_sample
 on conflict do nothing;
 insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
@@ -7043,7 +7043,7 @@ on conflict (prompt_id) do update set instructions = excluded.instructions,
 insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
 select r.id, 'obsidian-orbit', 'Obsidian orbit', 'background', '{"controls":[{"name":"accent","label":"Accent colour","type":"color","default":"#ff8a3d"},{"name":"speed","label":"Orbit speed","type":"range","min":0,"max":2,"step":0.05,"default":0.6},{"name":"density","label":"Particle density","type":"range","min":0,"max":1,"step":0.05,"default":0.5},{"name":"tilt","label":"Orbit tilt","type":"range","min":30,"max":82,"step":1,"default":68,"unit":"°"},{"name":"satellites","label":"Satellites","type":"range","min":1,"max":5,"step":1,"default":3},{"name":"headline","label":"Headline","type":"text","default":"Gravity, refined.","maxLength":48},{"name":"subline","label":"Subline","type":"text","default":"A cinematic hero for products that pull attention.","maxLength":90}],"defaults":{"accent":"#ff8a3d","speed":0.6,"density":0.5,"tilt":68,"satellites":3,"headline":"Gravity, refined.","subline":"A cinematic hero for products that pull attention."}}'::jsonb, '[]'::jsonb, ARRAY['Copy obsidian-orbit.tsx into your components folder.', 'Render <ObsidianOrbit /> as the first section of the page and give it a height, for example h-[100svh].', 'Pass your buttons as children; they render under the subline.']::text[], '<ObsidianOrbit className="h-[100svh]" headline="Gravity, refined." accent="#ff8a3d">
   <a href="/start">Start building</a>
-</ObsidianOrbit>', 'The headline is a real <h1> and the subline a paragraph, so screen readers and search engines read the copy normally; the canvas, the fade and the accent rule are aria-hidden. With prefers-reduced-motion the orbit renders one composed still frame, parallax is off and the text appears without its blur-in animation. The animation loop pauses off screen and in hidden tabs.', 'Canvas 2D, CSS container query units (cqw/cqh) for type that scales with the hero, and background-clip: text. Supported in current Chrome, Edge, Firefox and Safari 16+. The section needs an explicit height because it uses size containment.'
+</ObsidianOrbit>', 'The headline is a real <h1> and the subline a paragraph, so screen readers and search engines read the copy normally; the canvas, the fade and the accent rule are aria-hidden. With prefers-reduced-motion the orbit renders one composed still frame, parallax is off and the text appears without its blur-in animation. The animation loop pauses off screen and in hidden tabs.', 'WebGL 1 for the planet (falls back to a still CSS planet), CSS container query units (cqw/cqh) for type that scales with the hero, and background-clip: text. Supported in current Chrome, Edge, Firefox and Safari 16+. The section needs an explicit height because it uses size containment. The shader renders at up to 1.5x device pixel ratio and pauses off screen.'
 from public.resources r where r.slug = 'obsidian-orbit' and r.is_sample
 on conflict (library_key) do update set name = excluded.name, component_type = excluded.component_type, preview_config = excluded.preview_config, dependencies = excluded.dependencies, installation_steps = excluded.installation_steps, usage_examples = excluded.usage_examples, accessibility_notes = excluded.accessibility_notes, browser_notes = excluded.browser_notes;
 insert into public.component_sources (component_id, react_source, css_source, html_source, generated_with)
@@ -7074,11 +7074,9 @@ interface OrbitOptions {
   density: number;
   tilt: number;
   satellites: number;
-  /** Particle count at density 1. */
-  particles: number;
 }
 
-const CSS = ".oo-root { position: relative; overflow: hidden; container-type: size; background-color: #070504; isolation: isolate; }\n.oo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }\n.oo-root::after { content: \"\"; position: absolute; inset: 0; pointer-events: none; z-index: 3; background-image: url(\"data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''160'' height=''160''%3E%3Cfilter id=''n''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.9'' numOctaves=''2'' stitchTiles=''stitch''/%3E%3C/filter%3E%3Crect width=''100%25'' height=''100%25'' filter=''url(%23n)'' opacity=''.5''/%3E%3C/svg%3E\"); opacity: .09; mix-blend-mode: overlay; }\n.oo-fade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(7,5,4,.92), rgba(7,5,4,0) 52%), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6)); }\n.oo-copy { position: absolute; inset: auto 0 0 0; padding: 0 6cqw 8cqh; text-align: center; pointer-events: none; font-family: inherit; }\n.oo-copy \u003e .oo-actions { pointer-events: auto; }\n.oo-title { margin: 0; font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; font-size: clamp(22px, 7cqw, 84px); }\n.oo-word { display: inline-block; padding-bottom: .08em; background: linear-gradient(180deg, #fffaf3 20%, rgba(255,226,196,.62)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: oo-rise 1.2s cubic-bezier(.2,.8,.2,1) both; }\n.oo-line { height: 1px; width: min(320px, 40cqw); margin: 2.4cqh auto; transform-origin: center; animation: oo-line 1.6s .5s cubic-bezier(.2,.8,.2,1) both; }\n.oo-sub { margin: 0 auto; max-width: 46ch; font-size: clamp(11px, 1.8cqw, 19px); line-height: 1.5; color: rgba(246,232,214,.7); animation: oo-rise 1.2s .45s cubic-bezier(.2,.8,.2,1) both; }\n@keyframes oo-rise { from { opacity: 0; transform: translateY(.45em); filter: blur(12px); } to { opacity: 1; transform: none; filter: blur(0); } }\n@keyframes oo-line { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }\n@media (prefers-reduced-motion: reduce) { .oo-word, .oo-line, .oo-sub { animation: none; } }";
+const CSS = ".oo-root { position: relative; overflow: hidden; container-type: size; background-color: #070504; isolation: isolate; }\n.oo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }\n.oo-root::after { content: \"\"; position: absolute; inset: 0; pointer-events: none; z-index: 3; background-image: url(\"data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''160'' height=''160''%3E%3Cfilter id=''n''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.9'' numOctaves=''2'' stitchTiles=''stitch''/%3E%3C/filter%3E%3Crect width=''100%25'' height=''100%25'' filter=''url(%23n)'' opacity=''.5''/%3E%3C/svg%3E\"); opacity: .09; mix-blend-mode: overlay; }\n.oo-fade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(7,5,4,.92), rgba(7,5,4,0) 52%), radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.6)); }\n.oo-copy { position: absolute; inset: auto 0 0 0; padding: 0 6cqw 8cqh; text-align: center; pointer-events: none; font-family: inherit; }\n.oo-copy \u003e .oo-actions { pointer-events: auto; }\n.oo-title { margin: 0; font-weight: 600; letter-spacing: -0.035em; line-height: 1.04; font-size: clamp(22px, 7cqw, 84px); }\n.oo-word { display: inline-block; padding-bottom: .08em; background: linear-gradient(180deg, #fffaf3 20%, rgba(255,226,196,.62)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: oo-rise 1.2s cubic-bezier(.2,.8,.2,1) both; }\n.oo-line { height: 1px; width: min(320px, 40cqw); margin: 2.4cqh auto; transform-origin: center; animation: oo-line 1.6s .5s cubic-bezier(.2,.8,.2,1) both; }\n.oo-sub { margin: 0 auto; max-width: 46ch; font-size: clamp(11px, 1.8cqw, 19px); line-height: 1.5; color: rgba(246,232,214,.7); animation: oo-rise 1.2s .45s cubic-bezier(.2,.8,.2,1) both; }\n@keyframes oo-rise { from { opacity: 0; transform: translateY(.45em); filter: blur(12px); } to { opacity: 1; transform: none; filter: blur(0); } }\n@keyframes oo-line { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }\n@media (prefers-reduced-motion: reduce) { .oo-word, .oo-line, .oo-sub { animation: none; } }\n.oo-flat .oo-canvas { background: radial-gradient(circle at 50% 40%, transparent 17cqh, rgba(255,255,255,.06) 17.3cqh, transparent 18cqh), radial-gradient(circle at 44% 33%, #4a423c 0, #120e0c 7cqh, #030202 16cqh, transparent 16.3cqh); }";
 
 function hexRgb(hex: string): [number, number, number] {
   const s = hex.length === 4 ? hex.slice(1).replace(/./g, "$&$&") : hex.slice(1);
@@ -7086,226 +7084,146 @@ function hexRgb(hex: string): [number, number, number] {
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
 }
 
+/** Fragment shader: a volcanic-glass planet, a dust ring and small moons, all ray-traced per pixel. */
+const OO_FRAG = [
+  "precision highp float;",
+  "uniform vec2 uRes;uniform float uT;uniform float uOrb;uniform vec2 uPtr;uniform vec3 uAcc;uniform float uTilt;uniform float uDust;uniform float uN;uniform float uFar;",
+  "float h1(float n){return fract(sin(n)*43758.5453);}",
+  "float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+  "float n3(vec3 p){vec3 i=floor(p);vec3 f=fract(p);f=f*f*(3.-2.*f);float n=dot(i,vec3(1.,57.,113.));",
+  "return mix(mix(mix(h1(n),h1(n+1.),f.x),mix(h1(n+57.),h1(n+58.),f.x),f.y),mix(mix(h1(n+113.),h1(n+114.),f.x),mix(h1(n+170.),h1(n+171.),f.x),f.y),f.z);}",
+  "float fbm(vec3 p){float a=.5;float s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+1.7;a*=.5;}return s;}",
+  "float ringD(float r){if(r<1.3||r>2.5)return 0.;",
+  "float d=.55+.22*sin(r*31.)+.14*sin(r*73.+1.)+.09*sin(r*151.+2.);",
+  "d*=smoothstep(1.3,1.42,r)*smoothstep(2.5,2.3,r);",
+  "d*=1.-.92*smoothstep(.04,.0,abs(r-1.93));d*=1.-.6*smoothstep(.018,.0,abs(r-2.24));",
+  "d*=.9+.2*h1(floor(r*260.));return clamp(d,0.,1.);}",
+  "vec3 env(vec3 d,vec3 L){vec3 c=vec3(.004,.004,.006);float k=max(dot(d,L),0.);",
+  "c+=vec3(1.,.95,.88)*(smoothstep(.93,.97,k)*1.6+pow(k,6.)*.12);",
+  "c+=vec3(.75,.85,1.)*.55*exp(-pow((d.x-.82)*7.,2.))*smoothstep(-.3,.5,d.y);",
+  "c+=uAcc*.22*pow(max(-d.y,0.),2.);return c;}",
+  "float sph(vec3 ro,vec3 rd,vec3 c,float r){vec3 oc=ro-c;float b=dot(oc,rd);float q=dot(oc,oc)-r*r;float h=b*b-q;if(h<0.)return -1.;return -b-sqrt(h);}",
+  "float H(vec3 x,vec3 n){return sin(dot(x,n)*13.+fbm(x*2.3)*7.);}",
+  "void main(){",
+  "vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;",
+  "vec3 ro=vec3(uPtr.x*.5,-uPtr.y*.3,0.);",
+  "vec3 rd=normalize(vec3(uv,-2.));",
+  "vec3 C=vec3(0.,.62*uFar,-11.5*uFar);",
+  "float roll=-.21;vec3 n=normalize(vec3(-sin(roll)*sin(uTilt),cos(roll)*sin(uTilt),cos(uTilt)));",
+  "vec3 L=normalize(vec3(-.55,.75,.42));",
+  "vec3 e1=normalize(cross(n,vec3(0.,0.,1.)));vec3 e2=cross(n,e1);float dl=dot(L,n);",
+  /* sky */
+  "vec3 col=vec3(.006,.006,.009);",
+  "col+=uAcc*.06*smoothstep(.35,.9,fbm(vec3(uv*1.6,1.)))*smoothstep(1.3,0.,length(uv-vec2(.55,.35)));",
+  "col+=vec3(.05,.08,.13)*.7*smoothstep(.35,.95,fbm(vec3(uv*1.3+5.,2.)))*smoothstep(1.3,0.,length(uv-vec2(-.6,-.35)));",
+  "float dc=length(cross(rd,C-ro));col+=uAcc*.16*exp(-max(dc-1.,0.)*1.1);",
+  "vec2 g=uv*90.;vec2 id=floor(g);float hs=h2(id);",
+  "if(hs>.986){vec2 f=fract(g)-.5-(vec2(h2(id+1.),h2(id+2.))-.5)*.6;col+=vec3(.9,.93,1.)*exp(-dot(f,f)*110.)*(.55+.45*sin(uT*1.7+hs*90.))*(hs-.986)*70.;}",
+  "vec2 g2=(uv+vec2(sin(uT*.07)*.02,uT*.012))*36.;vec2 id2=floor(g2);float hd=h2(id2+7.);",
+  "if(hd>1.-.05*uDust){vec2 f=fract(g2)-.5-(vec2(h2(id2+3.),h2(id2+4.))-.5)*.7;col+=mix(vec3(1.,.9,.8),uAcc,.4)*exp(-dot(f,f)*160.)*.35;}",
+  /* planet */
+  "float tp=sph(ro,rd,C,1.);",
+  "if(tp>0.){vec3 P=ro+rd*tp;vec3 N=normalize(P-C);vec3 q=P-C;",
+  "float cs=cos(uOrb*.25);float sn=sin(uOrb*.25);vec3 ql=q*cs+cross(n,q)*sn+n*dot(n,q)*(1.-cs);",
+  "float h0=H(ql,n);float ee=.012;",
+  "vec3 gr=vec3(H(ql+vec3(ee,0.,0.),n)-h0,H(ql+vec3(0.,ee,0.),n)-h0,H(ql+vec3(0.,0.,ee),n)-h0)/ee;",
+  "N=normalize(N-.0055*(gr-N*dot(gr,N)));",
+  "float ndv=max(dot(N,-rd),0.);float F=.04+.96*pow(1.-ndv,5.);vec3 Rf=reflect(rd,N);",
+  "float fl=fbm(ql*1.7);vec3 film=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+ndv*1.3+fl*.7));",
+  "vec3 pc=env(Rf,L)*mix(vec3(1.),film*1.4,.4)*F;",
+  "pc+=vec3(.014,.012,.011)*max(dot(N,L),0.);",
+  "float sp=max(dot(Rf,L),0.);pc+=vec3(1.,.96,.9)*(pow(sp,900.)*6.+pow(sp,60.)*.12+pow(sp,6.)*.05*F*8.);",
+  "pc+=uAcc*pow(1.-ndv,2.5)*1.4*smoothstep(-.2,.8,dot(N,normalize(vec3(.7,-.45,-.3))));",
+  "if(abs(dl)>1e-4){float ts=dot(C-P,n)/dl;if(ts>0.){pc*=1.-.88*ringD(length(P+L*ts-C));}}",
+  "col=pc;}",
+  /* ring */
+  "float dn=dot(rd,n);if(abs(dn)>1e-4){float tr=dot(C-ro,n)/dn;if(tr>0.&&(tp<0.||tr<tp)){vec3 rq=ro+rd*tr;float rr=length(rq-C);float rden=ringD(rr);",
+  "if(rden>0.){vec3 oc=rq-C;float b=dot(oc,L);float qq=dot(oc,oc)-1.;float sh=1.;if(b<0.){sh=1.-smoothstep(-.03,.05,b*b-qq);}",
+  "float ang=atan(dot(oc,e2),dot(oc,e1));float spokes=.9+.1*sin(ang*7.+uOrb*.4+rr*9.);",
+  "vec3 rc=mix(vec3(.62,.56,.5),uAcc,.3)*(.22+.62*abs(dl))*sh*spokes+uAcc*.03;",
+  "col=mix(col,rc,rden*.7);}}}",
+  /* moons with fading orbit trails */
+  "for(int i=0;i<5;i++){float fi=float(i);if(fi>=uN)break;",
+  "float inc=(fi-1.)*.13;vec3 nm=normalize(n*cos(inc)+e2*sin(inc));vec3 m1=normalize(cross(nm,vec3(0.,0.,1.)));vec3 m2=cross(nm,m1);",
+  "float ri=2.75+fi*.34;float a=uOrb*(1.4/(1.+fi*.45))+fi*2.1;vec3 Pm=C+ri*(cos(a)*m1+sin(a)*m2);",
+  "float dm=dot(rd,nm);if(abs(dm)>1e-4){float to=dot(C-ro,nm)/dm;if(to>0.&&(tp<0.||to<tp)){vec3 po=ro+rd*to-C;float ro2=length(po);",
+  "float pa=atan(dot(po,m2),dot(po,m1));float lag=mod(a-pa,6.2832);float ln=smoothstep(.02,0.,abs(ro2-ri));",
+  "col+=mix(uAcc,vec3(1.,.92,.82),.35)*ln*(.05+.7*exp(-lag*1.6));}}",
+  "vec3 tm=Pm-ro;float al=dot(tm,rd);float dp=length(tm-rd*al);",
+  "if(!(tp>0.&&tp<al)){col+=uAcc*(.35*exp(-dp*26.)+.0012/(dp*dp+.0012)*.1);",
+  "float th=sph(ro,rd,Pm,.055);if(th>0.){vec3 Nm=normalize(ro+rd*th-Pm);col=vec3(.7,.66,.62)*pow(max(dot(Nm,L),0.),1.5)+uAcc*.9*pow(1.-max(dot(Nm,-rd),0.),2.5);}}}",
+  "col=1.-exp(-col*1.25);",
+  "col*=1.-.32*dot(uv,uv);",
+  "col+=(h2(gl_FragCoord.xy+fract(uT*7.))-.5)*.014;",
+  "gl_FragColor=vec4(col,1.);}",
+].join("\n");
+
 function mountObsidianOrbit(canvas: HTMLCanvasElement, o: OrbitOptions): () => void {
-  const context = canvas.getContext("2d");
-  if (!context) return () => {};
-  const ctx = context;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = canvas.parentElement;
+  const flat = () => {
+    if (root) root.classList.add("oo-flat");
+    return () => {
+      if (root) root.classList.remove("oo-flat");
+    };
+  };
+  const context = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+  if (!context) return flat();
+  const gl = context;
+  function shader(type: number, src: string) {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+  }
+  const vs = shader(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}");
+  const fs = shader(gl.FRAGMENT_SHADER, OO_FRAG);
+  const prog = gl.createProgram();
+  if (!vs || !fs || !prog) return flat();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return flat();
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = (name: string) => gl.getUniformLocation(prog, name);
+  const uRes = U("uRes"), uT = U("uT"), uOrb = U("uOrb"), uPtr = U("uPtr"), uFar = U("uFar");
+  const acc = hexRgb(o.accent).map((c) => c / 255);
+  gl.uniform3f(U("uAcc"), acc[0], acc[1], acc[2]);
+  gl.uniform1f(U("uTilt"), (Math.min(85, Math.max(20, o.tilt)) * Math.PI) / 180);
+  gl.uniform1f(U("uDust"), Math.max(0, Math.min(1, o.density)));
+  gl.uniform1f(U("uN"), Math.max(1, Math.min(5, Math.round(o.satellites))));
+
   const pointer = { x: 0, y: 0, active: false };
   let w = 1;
   let h = 1;
-  const acc = hexRgb(o.accent);
-  // Ring tone: accent lifted 35% toward white.
-  const ring = acc.map((c) => Math.round(c + (255 - c) * 0.35));
-  const tint = (rgb: number[], a: number) => "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a + ")";
-  const BAND = [0.5, 0.22, 0.38, 0.12, 0.3, 0.18, 0.1];
-  const MOTE = 4; // x, y (0 – 1), depth, phase
-  let motes = new Float32Array(0);
   let px = 0;
   let py = 0;
-  let spin = 0;
-
-  function setup() {
-    const count = Math.round(o.density * o.particles);
-    if (motes.length === count * MOTE) return;
-    motes = new Float32Array(count * MOTE);
-    for (let i = 0; i < count; i++) {
-      motes[i * MOTE] = Math.random();
-      motes[i * MOTE + 1] = Math.random();
-      motes[i * MOTE + 2] = Math.random();
-      motes[i * MOTE + 3] = Math.random() * Math.PI * 2;
-    }
-  }
-
-  function step(t: number, dt: number) {
-    const ease = Math.min(1, dt * 2.5);
-    px += ((pointer.active && !reduced ? pointer.x / w - 0.5 : 0) - px) * ease;
-    py += ((pointer.active && !reduced ? pointer.y / h - 0.5 : 0) - py) * ease;
-    for (let i = 0; i < motes.length; i += MOTE) {
-      motes[i + 1] -= dt * 0.012 * (0.4 + motes[i + 2]);
-      motes[i] += Math.sin(t * 0.3 + motes[i + 3]) * dt * 0.004;
-      if (motes[i + 1] < -0.02) motes[i + 1] += 1.04;
-    }
-  }
-
-  function half(rx: number, ry: number, back: boolean) {
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
-  }
-
-  function rings(R: number, squash: number, back: boolean) {
-    ctx.lineWidth = R * 0.034;
-    for (let i = 0; i < BAND.length; i++) {
-      const rr = R * (1.32 + i * 0.085);
-      half(rr, rr * squash, back);
-      ctx.strokeStyle = tint(ring, BAND[i] * (back ? 0.7 : 1));
-      ctx.stroke();
-    }
-    ctx.setLineDash([1.5, 7]);
-    ctx.lineDashOffset = -spin * R * 0.6;
-    ctx.lineWidth = 1.2;
-    half(R * 1.95, R * 1.95 * squash, back);
-    ctx.strokeStyle = "rgba(255,255,255," + (back ? 0.22 : 0.42) + ")";
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  function satellites(R: number, squash: number, back: boolean) {
-    for (let i = 0; i < o.satellites; i++) {
-      const rx = R * (2.25 + i * 0.42);
-      const ry = rx * squash;
-      const a = spin * (1.4 / (1 + i * 0.45)) + i * 2.1;
-      ctx.save();
-      ctx.rotate((i - (o.satellites - 1) / 2) * 0.16);
-      half(rx, ry, back);
-      ctx.lineWidth = 0.8;
-      ctx.strokeStyle = tint(ring, back ? 0.08 : 0.16);
-      ctx.stroke();
-      for (let j = 0; j < 16; j++) {
-        const a0 = a - 1 + j / 16;
-        const a1 = a0 + 1 / 16;
-        if (Math.sin((a0 + a1) / 2) < 0 !== back) continue;
-        ctx.beginPath();
-        ctx.moveTo(rx * Math.cos(a0), ry * Math.sin(a0));
-        ctx.lineTo(rx * Math.cos(a1), ry * Math.sin(a1));
-        ctx.strokeStyle = tint(ring, (j / 16) * 0.55);
-        ctx.lineWidth = 1 + (j / 16) * 1.5;
-        ctx.stroke();
-      }
-      const d = Math.sin(a);
-      if (d < 0 === back) {
-        const x = rx * Math.cos(a);
-        const y = ry * Math.sin(a);
-        const s = R * 0.06 * (1 + 0.3 * d) * (i % 2 ? 0.75 : 1);
-        const lum = 0.55 + 0.225 * (d + 1);
-        const halo = ctx.createRadialGradient(x, y, 0, x, y, s * 5);
-        halo.addColorStop(0, tint(acc, 0.5 * lum));
-        halo.addColorStop(1, tint(acc, 0));
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(x, y, s * 5, 0, Math.PI * 2);
-        ctx.fill();
-        const core = ctx.createRadialGradient(x - s * 0.35, y - s * 0.35, 0, x, y, s);
-        core.addColorStop(0, "rgba(255,255,255," + lum + ")");
-        core.addColorStop(1, tint(ring, lum));
-        ctx.fillStyle = core;
-        ctx.beginPath();
-        ctx.arc(x, y, s, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-  }
-
-  function sphere(R: number) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, R, 0, Math.PI * 2);
-    ctx.clip();
-    const body = ctx.createRadialGradient(-R * 0.35, -R * 0.4, 0, 0, 0, R * 1.05);
-    body.addColorStop(0, "#3d3530");
-    body.addColorStop(0.35, "#171310");
-    body.addColorStop(0.75, "#080605");
-    body.addColorStop(1, "#020204");
-    ctx.fillStyle = body;
-    ctx.fillRect(-R, -R, R * 2, R * 2);
-    ctx.lineWidth = 1;
-    for (let m = 0; m < 6; m++) {
-      const ph = (spin * 0.35 + (m * Math.PI) / 6) % Math.PI;
-      const c = Math.cos(ph);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, Math.abs(R * c), R, 0, -Math.PI / 2, Math.PI / 2, c < 0);
-      ctx.strokeStyle = tint(ring, 0.07 * Math.sin(ph));
-      ctx.stroke();
-    }
-    const shade = ctx.createLinearGradient(-R, -R, R, R);
-    shade.addColorStop(0, "rgba(0,0,0,0)");
-    shade.addColorStop(0.55, "rgba(0,0,0,0.15)");
-    shade.addColorStop(1, "rgba(0,0,0,0.55)");
-    ctx.fillStyle = shade;
-    ctx.fillRect(-R, -R, R * 2, R * 2);
-    ctx.globalCompositeOperation = "lighter";
-    const inner = ctx.createRadialGradient(R * 0.55, R * 0.65, 0, R * 0.55, R * 0.65, R * 0.9);
-    inner.addColorStop(0, tint(acc, 0.35));
-    inner.addColorStop(1, tint(acc, 0));
-    ctx.fillStyle = inner;
-    ctx.fillRect(-R, -R, R * 2, R * 2);
-    ctx.restore();
-    const rim = ctx.createLinearGradient(-R, -R, R, R);
-    rim.addColorStop(0, "rgba(255,255,255,0.2)");
-    rim.addColorStop(0.35, "rgba(255,255,255,0)");
-    rim.addColorStop(0.7, tint(acc, 0));
-    rim.addColorStop(1, tint(ring, 0.95));
-    ctx.lineWidth = Math.max(1.2, R * 0.02);
-    ctx.strokeStyle = rim;
-    ctx.beginPath();
-    ctx.arc(0, 0, Math.max(0, R - 0.5), 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.save();
-    ctx.translate(-R * 0.38, -R * 0.46);
-    ctx.rotate(-0.6);
-    ctx.scale(1, 0.5);
-    const spec = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.26);
-    spec.addColorStop(0, "rgba(255,255,255,0.22)");
-    spec.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = spec;
-    ctx.beginPath();
-    ctx.arc(0, 0, R * 0.26, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function draw(t: number) {
-    spin = t * o.speed;
-    ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < motes.length; i += MOTE) {
-      const z = motes[i + 2];
-      const x = motes[i] * w - px * z * 30;
-      const y = motes[i + 1] * h - py * z * 20;
-      ctx.globalAlpha = (0.15 + 0.55 * z) * (0.6 + 0.4 * Math.sin(t * 1.5 + motes[i + 3]));
-      ctx.fillStyle = i % (MOTE * 5) === 0 ? tint(ring, 1) : "#ffe7cf";
-      ctx.beginPath();
-      ctx.arc(((x % w) + w) % w, y, 0.4 + z * 1.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    const R = Math.max(1, Math.min(w * 0.16, h * 0.2));
-    const squash = Math.cos((o.tilt * Math.PI) / 180);
-    const roll = -0.21;
-    ctx.save();
-    ctx.translate(w / 2 - px * 14, h * 0.4 - py * 10);
-    const halo = ctx.createRadialGradient(0, 0, R * 0.95, 0, 0, R * 3.2);
-    halo.addColorStop(0, tint(acc, 0.3));
-    halo.addColorStop(1, tint(acc, 0));
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(0, 0, R * 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.rotate(roll);
-    satellites(R, squash, true);
-    rings(R, squash, true);
-    ctx.rotate(-roll);
-    sphere(R);
-    ctx.rotate(roll);
-    rings(R, squash, false);
-    satellites(R, squash, false);
-    ctx.restore();
-  }
-
   let raf = 0;
   let last = 0;
   let time = 2.5;
   let onScreen = true;
-  function frame(dt: number) {
-    step(time, dt);
-    draw(time);
+
+  function draw() {
+    gl.uniform1f(uT, time);
+    gl.uniform1f(uOrb, time * o.speed);
+    gl.uniform2f(uPtr, px, py);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function tick(now: number) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     time += dt;
-    frame(dt);
+    const ease = Math.min(1, dt * 2.5);
+    px += ((pointer.active ? pointer.x / w - 0.5 : 0) - px) * ease;
+    py += ((pointer.active ? pointer.y / h - 0.5 : 0) - py) * ease;
+    draw();
     raf = requestAnimationFrame(tick);
   }
   function play() {
@@ -7319,14 +7237,16 @@ function mountObsidianOrbit(canvas: HTMLCanvasElement, o: OrbitOptions): () => v
   }
   function resize() {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     w = Math.max(1, Math.round(r.width));
     h = Math.max(1, Math.round(r.height));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    setup();
-    frame(0);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    // On tall screens, step the system back so the rings stay inside the frame.
+    gl.uniform1f(uFar, Math.max(1, 1.45 / (w / h)));
+    draw();
   }
   function move(e: PointerEvent) {
     const r = canvas.getBoundingClientRect();
@@ -7390,7 +7310,7 @@ export function ObsidianOrbit({
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
-    return mountObsidianOrbit(canvas, { accent, speed, density, tilt, satellites, particles: 180 });
+    return mountObsidianOrbit(canvas, { accent, speed, density, tilt, satellites });
   }, [accent, speed, density, tilt, satellites]);
 
   const words = headline.split(/\s+/).filter(Boolean);
@@ -7440,6 +7360,7 @@ export function ObsidianOrbit({
 @keyframes oo-rise { from { opacity: 0; transform: translateY(.45em); filter: blur(12px); } to { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes oo-line { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .oo-word, .oo-line, .oo-sub { animation: none; } }
+.oo-flat .oo-canvas { background: radial-gradient(circle at 50% 40%, transparent 17cqh, rgba(255,255,255,.06) 17.3cqh, transparent 18cqh), radial-gradient(circle at 44% 33%, #4a423c 0, #120e0c 7cqh, #030202 16cqh, transparent 16.3cqh); }
 </style>
 </head>
 <body>
@@ -7460,226 +7381,146 @@ function hexRgb(hex) {
   return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
 }
 
+/** Fragment shader: a volcanic-glass planet, a dust ring and small moons, all ray-traced per pixel. */
+const OO_FRAG = [
+  "precision highp float;",
+  "uniform vec2 uRes;uniform float uT;uniform float uOrb;uniform vec2 uPtr;uniform vec3 uAcc;uniform float uTilt;uniform float uDust;uniform float uN;uniform float uFar;",
+  "float h1(float n){return fract(sin(n)*43758.5453);}",
+  "float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",
+  "float n3(vec3 p){vec3 i=floor(p);vec3 f=fract(p);f=f*f*(3.-2.*f);float n=dot(i,vec3(1.,57.,113.));",
+  "return mix(mix(mix(h1(n),h1(n+1.),f.x),mix(h1(n+57.),h1(n+58.),f.x),f.y),mix(mix(h1(n+113.),h1(n+114.),f.x),mix(h1(n+170.),h1(n+171.),f.x),f.y),f.z);}",
+  "float fbm(vec3 p){float a=.5;float s=0.;for(int i=0;i<4;i++){s+=a*n3(p);p=p*2.03+1.7;a*=.5;}return s;}",
+  "float ringD(float r){if(r<1.3||r>2.5)return 0.;",
+  "float d=.55+.22*sin(r*31.)+.14*sin(r*73.+1.)+.09*sin(r*151.+2.);",
+  "d*=smoothstep(1.3,1.42,r)*smoothstep(2.5,2.3,r);",
+  "d*=1.-.92*smoothstep(.04,.0,abs(r-1.93));d*=1.-.6*smoothstep(.018,.0,abs(r-2.24));",
+  "d*=.9+.2*h1(floor(r*260.));return clamp(d,0.,1.);}",
+  "vec3 env(vec3 d,vec3 L){vec3 c=vec3(.004,.004,.006);float k=max(dot(d,L),0.);",
+  "c+=vec3(1.,.95,.88)*(smoothstep(.93,.97,k)*1.6+pow(k,6.)*.12);",
+  "c+=vec3(.75,.85,1.)*.55*exp(-pow((d.x-.82)*7.,2.))*smoothstep(-.3,.5,d.y);",
+  "c+=uAcc*.22*pow(max(-d.y,0.),2.);return c;}",
+  "float sph(vec3 ro,vec3 rd,vec3 c,float r){vec3 oc=ro-c;float b=dot(oc,rd);float q=dot(oc,oc)-r*r;float h=b*b-q;if(h<0.)return -1.;return -b-sqrt(h);}",
+  "float H(vec3 x,vec3 n){return sin(dot(x,n)*13.+fbm(x*2.3)*7.);}",
+  "void main(){",
+  "vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;",
+  "vec3 ro=vec3(uPtr.x*.5,-uPtr.y*.3,0.);",
+  "vec3 rd=normalize(vec3(uv,-2.));",
+  "vec3 C=vec3(0.,.62*uFar,-11.5*uFar);",
+  "float roll=-.21;vec3 n=normalize(vec3(-sin(roll)*sin(uTilt),cos(roll)*sin(uTilt),cos(uTilt)));",
+  "vec3 L=normalize(vec3(-.55,.75,.42));",
+  "vec3 e1=normalize(cross(n,vec3(0.,0.,1.)));vec3 e2=cross(n,e1);float dl=dot(L,n);",
+  /* sky */
+  "vec3 col=vec3(.006,.006,.009);",
+  "col+=uAcc*.06*smoothstep(.35,.9,fbm(vec3(uv*1.6,1.)))*smoothstep(1.3,0.,length(uv-vec2(.55,.35)));",
+  "col+=vec3(.05,.08,.13)*.7*smoothstep(.35,.95,fbm(vec3(uv*1.3+5.,2.)))*smoothstep(1.3,0.,length(uv-vec2(-.6,-.35)));",
+  "float dc=length(cross(rd,C-ro));col+=uAcc*.16*exp(-max(dc-1.,0.)*1.1);",
+  "vec2 g=uv*90.;vec2 id=floor(g);float hs=h2(id);",
+  "if(hs>.986){vec2 f=fract(g)-.5-(vec2(h2(id+1.),h2(id+2.))-.5)*.6;col+=vec3(.9,.93,1.)*exp(-dot(f,f)*110.)*(.55+.45*sin(uT*1.7+hs*90.))*(hs-.986)*70.;}",
+  "vec2 g2=(uv+vec2(sin(uT*.07)*.02,uT*.012))*36.;vec2 id2=floor(g2);float hd=h2(id2+7.);",
+  "if(hd>1.-.05*uDust){vec2 f=fract(g2)-.5-(vec2(h2(id2+3.),h2(id2+4.))-.5)*.7;col+=mix(vec3(1.,.9,.8),uAcc,.4)*exp(-dot(f,f)*160.)*.35;}",
+  /* planet */
+  "float tp=sph(ro,rd,C,1.);",
+  "if(tp>0.){vec3 P=ro+rd*tp;vec3 N=normalize(P-C);vec3 q=P-C;",
+  "float cs=cos(uOrb*.25);float sn=sin(uOrb*.25);vec3 ql=q*cs+cross(n,q)*sn+n*dot(n,q)*(1.-cs);",
+  "float h0=H(ql,n);float ee=.012;",
+  "vec3 gr=vec3(H(ql+vec3(ee,0.,0.),n)-h0,H(ql+vec3(0.,ee,0.),n)-h0,H(ql+vec3(0.,0.,ee),n)-h0)/ee;",
+  "N=normalize(N-.0055*(gr-N*dot(gr,N)));",
+  "float ndv=max(dot(N,-rd),0.);float F=.04+.96*pow(1.-ndv,5.);vec3 Rf=reflect(rd,N);",
+  "float fl=fbm(ql*1.7);vec3 film=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+ndv*1.3+fl*.7));",
+  "vec3 pc=env(Rf,L)*mix(vec3(1.),film*1.4,.4)*F;",
+  "pc+=vec3(.014,.012,.011)*max(dot(N,L),0.);",
+  "float sp=max(dot(Rf,L),0.);pc+=vec3(1.,.96,.9)*(pow(sp,900.)*6.+pow(sp,60.)*.12+pow(sp,6.)*.05*F*8.);",
+  "pc+=uAcc*pow(1.-ndv,2.5)*1.4*smoothstep(-.2,.8,dot(N,normalize(vec3(.7,-.45,-.3))));",
+  "if(abs(dl)>1e-4){float ts=dot(C-P,n)/dl;if(ts>0.){pc*=1.-.88*ringD(length(P+L*ts-C));}}",
+  "col=pc;}",
+  /* ring */
+  "float dn=dot(rd,n);if(abs(dn)>1e-4){float tr=dot(C-ro,n)/dn;if(tr>0.&&(tp<0.||tr<tp)){vec3 rq=ro+rd*tr;float rr=length(rq-C);float rden=ringD(rr);",
+  "if(rden>0.){vec3 oc=rq-C;float b=dot(oc,L);float qq=dot(oc,oc)-1.;float sh=1.;if(b<0.){sh=1.-smoothstep(-.03,.05,b*b-qq);}",
+  "float ang=atan(dot(oc,e2),dot(oc,e1));float spokes=.9+.1*sin(ang*7.+uOrb*.4+rr*9.);",
+  "vec3 rc=mix(vec3(.62,.56,.5),uAcc,.3)*(.22+.62*abs(dl))*sh*spokes+uAcc*.03;",
+  "col=mix(col,rc,rden*.7);}}}",
+  /* moons with fading orbit trails */
+  "for(int i=0;i<5;i++){float fi=float(i);if(fi>=uN)break;",
+  "float inc=(fi-1.)*.13;vec3 nm=normalize(n*cos(inc)+e2*sin(inc));vec3 m1=normalize(cross(nm,vec3(0.,0.,1.)));vec3 m2=cross(nm,m1);",
+  "float ri=2.75+fi*.34;float a=uOrb*(1.4/(1.+fi*.45))+fi*2.1;vec3 Pm=C+ri*(cos(a)*m1+sin(a)*m2);",
+  "float dm=dot(rd,nm);if(abs(dm)>1e-4){float to=dot(C-ro,nm)/dm;if(to>0.&&(tp<0.||to<tp)){vec3 po=ro+rd*to-C;float ro2=length(po);",
+  "float pa=atan(dot(po,m2),dot(po,m1));float lag=mod(a-pa,6.2832);float ln=smoothstep(.02,0.,abs(ro2-ri));",
+  "col+=mix(uAcc,vec3(1.,.92,.82),.35)*ln*(.05+.7*exp(-lag*1.6));}}",
+  "vec3 tm=Pm-ro;float al=dot(tm,rd);float dp=length(tm-rd*al);",
+  "if(!(tp>0.&&tp<al)){col+=uAcc*(.35*exp(-dp*26.)+.0012/(dp*dp+.0012)*.1);",
+  "float th=sph(ro,rd,Pm,.055);if(th>0.){vec3 Nm=normalize(ro+rd*th-Pm);col=vec3(.7,.66,.62)*pow(max(dot(Nm,L),0.),1.5)+uAcc*.9*pow(1.-max(dot(Nm,-rd),0.),2.5);}}}",
+  "col=1.-exp(-col*1.25);",
+  "col*=1.-.32*dot(uv,uv);",
+  "col+=(h2(gl_FragCoord.xy+fract(uT*7.))-.5)*.014;",
+  "gl_FragColor=vec4(col,1.);}",
+].join("\n");
+
 function mountObsidianOrbit(canvas, o) {
-  const context = canvas.getContext("2d");
-  if (!context) return () => {};
-  const ctx = context;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = canvas.parentElement;
+  const flat = () => {
+    if (root) root.classList.add("oo-flat");
+    return () => {
+      if (root) root.classList.remove("oo-flat");
+    };
+  };
+  const context = canvas.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+  if (!context) return flat();
+  const gl = context;
+  function shader(type, src) {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+  }
+  const vs = shader(gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}");
+  const fs = shader(gl.FRAGMENT_SHADER, OO_FRAG);
+  const prog = gl.createProgram();
+  if (!vs || !fs || !prog) return flat();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return flat();
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "p");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = (name) => gl.getUniformLocation(prog, name);
+  const uRes = U("uRes"), uT = U("uT"), uOrb = U("uOrb"), uPtr = U("uPtr"), uFar = U("uFar");
+  const acc = hexRgb(o.accent).map((c) => c / 255);
+  gl.uniform3f(U("uAcc"), acc[0], acc[1], acc[2]);
+  gl.uniform1f(U("uTilt"), (Math.min(85, Math.max(20, o.tilt)) * Math.PI) / 180);
+  gl.uniform1f(U("uDust"), Math.max(0, Math.min(1, o.density)));
+  gl.uniform1f(U("uN"), Math.max(1, Math.min(5, Math.round(o.satellites))));
+
   const pointer = { x: 0, y: 0, active: false };
   let w = 1;
   let h = 1;
-  const acc = hexRgb(o.accent);
-  // Ring tone: accent lifted 35% toward white.
-  const ring = acc.map((c) => Math.round(c + (255 - c) * 0.35));
-  const tint = (rgb, a) => "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a + ")";
-  const BAND = [0.5, 0.22, 0.38, 0.12, 0.3, 0.18, 0.1];
-  const MOTE = 4; // x, y (0 – 1), depth, phase
-  let motes = new Float32Array(0);
   let px = 0;
   let py = 0;
-  let spin = 0;
-
-  function setup() {
-    const count = Math.round(o.density * o.particles);
-    if (motes.length === count * MOTE) return;
-    motes = new Float32Array(count * MOTE);
-    for (let i = 0; i < count; i++) {
-      motes[i * MOTE] = Math.random();
-      motes[i * MOTE + 1] = Math.random();
-      motes[i * MOTE + 2] = Math.random();
-      motes[i * MOTE + 3] = Math.random() * Math.PI * 2;
-    }
-  }
-
-  function step(t, dt) {
-    const ease = Math.min(1, dt * 2.5);
-    px += ((pointer.active && !reduced ? pointer.x / w - 0.5 : 0) - px) * ease;
-    py += ((pointer.active && !reduced ? pointer.y / h - 0.5 : 0) - py) * ease;
-    for (let i = 0; i < motes.length; i += MOTE) {
-      motes[i + 1] -= dt * 0.012 * (0.4 + motes[i + 2]);
-      motes[i] += Math.sin(t * 0.3 + motes[i + 3]) * dt * 0.004;
-      if (motes[i + 1] < -0.02) motes[i + 1] += 1.04;
-    }
-  }
-
-  function half(rx, ry, back) {
-    ctx.beginPath();
-    ctx.ellipse(0, 0, rx, ry, 0, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
-  }
-
-  function rings(R, squash, back) {
-    ctx.lineWidth = R * 0.034;
-    for (let i = 0; i < BAND.length; i++) {
-      const rr = R * (1.32 + i * 0.085);
-      half(rr, rr * squash, back);
-      ctx.strokeStyle = tint(ring, BAND[i] * (back ? 0.7 : 1));
-      ctx.stroke();
-    }
-    ctx.setLineDash([1.5, 7]);
-    ctx.lineDashOffset = -spin * R * 0.6;
-    ctx.lineWidth = 1.2;
-    half(R * 1.95, R * 1.95 * squash, back);
-    ctx.strokeStyle = "rgba(255,255,255," + (back ? 0.22 : 0.42) + ")";
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-
-  function satellites(R, squash, back) {
-    for (let i = 0; i < o.satellites; i++) {
-      const rx = R * (2.25 + i * 0.42);
-      const ry = rx * squash;
-      const a = spin * (1.4 / (1 + i * 0.45)) + i * 2.1;
-      ctx.save();
-      ctx.rotate((i - (o.satellites - 1) / 2) * 0.16);
-      half(rx, ry, back);
-      ctx.lineWidth = 0.8;
-      ctx.strokeStyle = tint(ring, back ? 0.08 : 0.16);
-      ctx.stroke();
-      for (let j = 0; j < 16; j++) {
-        const a0 = a - 1 + j / 16;
-        const a1 = a0 + 1 / 16;
-        if (Math.sin((a0 + a1) / 2) < 0 !== back) continue;
-        ctx.beginPath();
-        ctx.moveTo(rx * Math.cos(a0), ry * Math.sin(a0));
-        ctx.lineTo(rx * Math.cos(a1), ry * Math.sin(a1));
-        ctx.strokeStyle = tint(ring, (j / 16) * 0.55);
-        ctx.lineWidth = 1 + (j / 16) * 1.5;
-        ctx.stroke();
-      }
-      const d = Math.sin(a);
-      if (d < 0 === back) {
-        const x = rx * Math.cos(a);
-        const y = ry * Math.sin(a);
-        const s = R * 0.06 * (1 + 0.3 * d) * (i % 2 ? 0.75 : 1);
-        const lum = 0.55 + 0.225 * (d + 1);
-        const halo = ctx.createRadialGradient(x, y, 0, x, y, s * 5);
-        halo.addColorStop(0, tint(acc, 0.5 * lum));
-        halo.addColorStop(1, tint(acc, 0));
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(x, y, s * 5, 0, Math.PI * 2);
-        ctx.fill();
-        const core = ctx.createRadialGradient(x - s * 0.35, y - s * 0.35, 0, x, y, s);
-        core.addColorStop(0, "rgba(255,255,255," + lum + ")");
-        core.addColorStop(1, tint(ring, lum));
-        ctx.fillStyle = core;
-        ctx.beginPath();
-        ctx.arc(x, y, s, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    }
-  }
-
-  function sphere(R) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, 0, R, 0, Math.PI * 2);
-    ctx.clip();
-    const body = ctx.createRadialGradient(-R * 0.35, -R * 0.4, 0, 0, 0, R * 1.05);
-    body.addColorStop(0, "#3d3530");
-    body.addColorStop(0.35, "#171310");
-    body.addColorStop(0.75, "#080605");
-    body.addColorStop(1, "#020204");
-    ctx.fillStyle = body;
-    ctx.fillRect(-R, -R, R * 2, R * 2);
-    ctx.lineWidth = 1;
-    for (let m = 0; m < 6; m++) {
-      const ph = (spin * 0.35 + (m * Math.PI) / 6) % Math.PI;
-      const c = Math.cos(ph);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, Math.abs(R * c), R, 0, -Math.PI / 2, Math.PI / 2, c < 0);
-      ctx.strokeStyle = tint(ring, 0.07 * Math.sin(ph));
-      ctx.stroke();
-    }
-    const shade = ctx.createLinearGradient(-R, -R, R, R);
-    shade.addColorStop(0, "rgba(0,0,0,0)");
-    shade.addColorStop(0.55, "rgba(0,0,0,0.15)");
-    shade.addColorStop(1, "rgba(0,0,0,0.55)");
-    ctx.fillStyle = shade;
-    ctx.fillRect(-R, -R, R * 2, R * 2);
-    ctx.globalCompositeOperation = "lighter";
-    const inner = ctx.createRadialGradient(R * 0.55, R * 0.65, 0, R * 0.55, R * 0.65, R * 0.9);
-    inner.addColorStop(0, tint(acc, 0.35));
-    inner.addColorStop(1, tint(acc, 0));
-    ctx.fillStyle = inner;
-    ctx.fillRect(-R, -R, R * 2, R * 2);
-    ctx.restore();
-    const rim = ctx.createLinearGradient(-R, -R, R, R);
-    rim.addColorStop(0, "rgba(255,255,255,0.2)");
-    rim.addColorStop(0.35, "rgba(255,255,255,0)");
-    rim.addColorStop(0.7, tint(acc, 0));
-    rim.addColorStop(1, tint(ring, 0.95));
-    ctx.lineWidth = Math.max(1.2, R * 0.02);
-    ctx.strokeStyle = rim;
-    ctx.beginPath();
-    ctx.arc(0, 0, Math.max(0, R - 0.5), 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.save();
-    ctx.translate(-R * 0.38, -R * 0.46);
-    ctx.rotate(-0.6);
-    ctx.scale(1, 0.5);
-    const spec = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.26);
-    spec.addColorStop(0, "rgba(255,255,255,0.22)");
-    spec.addColorStop(1, "rgba(255,255,255,0)");
-    ctx.fillStyle = spec;
-    ctx.beginPath();
-    ctx.arc(0, 0, R * 0.26, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  function draw(t) {
-    spin = t * o.speed;
-    ctx.clearRect(0, 0, w, h);
-    for (let i = 0; i < motes.length; i += MOTE) {
-      const z = motes[i + 2];
-      const x = motes[i] * w - px * z * 30;
-      const y = motes[i + 1] * h - py * z * 20;
-      ctx.globalAlpha = (0.15 + 0.55 * z) * (0.6 + 0.4 * Math.sin(t * 1.5 + motes[i + 3]));
-      ctx.fillStyle = i % (MOTE * 5) === 0 ? tint(ring, 1) : "#ffe7cf";
-      ctx.beginPath();
-      ctx.arc(((x % w) + w) % w, y, 0.4 + z * 1.4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    const R = Math.max(1, Math.min(w * 0.16, h * 0.2));
-    const squash = Math.cos((o.tilt * Math.PI) / 180);
-    const roll = -0.21;
-    ctx.save();
-    ctx.translate(w / 2 - px * 14, h * 0.4 - py * 10);
-    const halo = ctx.createRadialGradient(0, 0, R * 0.95, 0, 0, R * 3.2);
-    halo.addColorStop(0, tint(acc, 0.3));
-    halo.addColorStop(1, tint(acc, 0));
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(0, 0, R * 3.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.rotate(roll);
-    satellites(R, squash, true);
-    rings(R, squash, true);
-    ctx.rotate(-roll);
-    sphere(R);
-    ctx.rotate(roll);
-    rings(R, squash, false);
-    satellites(R, squash, false);
-    ctx.restore();
-  }
-
   let raf = 0;
   let last = 0;
   let time = 2.5;
   let onScreen = true;
-  function frame(dt) {
-    step(time, dt);
-    draw(time);
+
+  function draw() {
+    gl.uniform1f(uT, time);
+    gl.uniform1f(uOrb, time * o.speed);
+    gl.uniform2f(uPtr, px, py);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function tick(now) {
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
     time += dt;
-    frame(dt);
+    const ease = Math.min(1, dt * 2.5);
+    px += ((pointer.active ? pointer.x / w - 0.5 : 0) - px) * ease;
+    py += ((pointer.active ? pointer.y / h - 0.5 : 0) - py) * ease;
+    draw();
     raf = requestAnimationFrame(tick);
   }
   function play() {
@@ -7693,14 +7534,16 @@ function mountObsidianOrbit(canvas, o) {
   }
   function resize() {
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     w = Math.max(1, Math.round(r.width));
     h = Math.max(1, Math.round(r.height));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    setup();
-    frame(0);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    // On tall screens, step the system back so the rings stay inside the frame.
+    gl.uniform1f(uFar, Math.max(1, 1.45 / (w / h)));
+    draw();
   }
   function move(e) {
     const r = canvas.getBoundingClientRect();
@@ -7739,7 +7582,7 @@ function mountObsidianOrbit(canvas, o) {
   };
 }
 mountObsidianOrbit(document.querySelector(".oo-canvas"), {
-  accent: "#ff8a3d", speed: 0.6, density: 0.5, tilt: 68, satellites: 3, particles: 180,
+  accent: "#ff8a3d", speed: 0.6, density: 0.5, tilt: 68, satellites: 3,
 });
 })();
 </script>
