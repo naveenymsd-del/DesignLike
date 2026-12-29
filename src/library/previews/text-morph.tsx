@@ -23,6 +23,9 @@ function mountTextMorph(root: HTMLElement, a: HTMLElement, b: HTMLElement, ticks
   let raf = 0;
   let last = 0;
   let onScreen = true;
+  // Fresh ink is glossy; it dries (loses its sheen) while each word rests.
+  const sheen = root.querySelector("feSpecularLighting");
+  let wetShown = -1;
   function paint(f: number) {
     const g = 1 - f;
     b.style.filter = "blur(" + Math.min(8 / f - 8, 100).toFixed(2) + "px)";
@@ -47,6 +50,11 @@ function mountTextMorph(root: HTMLElement, a: HTMLElement, b: HTMLElement, ticks
     const since = time - k * cycle;
     const s = reduced ? 1 : 1 + 0.035 * Math.exp(-since * 5) * Math.cos(since * 11);
     a.style.scale = s.toFixed(4);
+    const wet = reduced ? 0.25 : f > 0 ? 1 : 0.04 + 0.96 * Math.exp(-since * 1.8);
+    if (sheen && Math.abs(wet - wetShown) > 0.01) {
+      wetShown = wet;
+      sheen.setAttribute("specularConstant", (wet * 1.1).toFixed(3));
+    }
   }
   function tick(now: number) {
     time += last ? Math.min(0.05, (now - last) / 1000) : 0;
@@ -85,8 +93,8 @@ function mountTextMorph(root: HTMLElement, a: HTMLElement, b: HTMLElement, ticks
 
 export default function Preview({ values, mode }: PreviewProps) {
   const words = parseWords(str(values, "words", "Drafted,Inked,Signed,Sealed"));
-  const ink = color(values, "color", "#1c2844");
-  const paper = color(values, "paper", "#efe5d3");
+  const ink = color(values, "color", "#17213b");
+  const paper = color(values, "paper", "#f2ece1");
   const fontSize = num(values, "fontSize", 148);
   const morph = Math.max(0.1, num(values, "morphTime", 1.2));
   const hold = Math.max(0, num(values, "holdTime", 1.8));

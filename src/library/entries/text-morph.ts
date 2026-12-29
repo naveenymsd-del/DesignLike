@@ -4,8 +4,8 @@ import { toJs, toTs } from "./_canvas-kit";
 
 const controls: ControlDef[] = [
   { name: "words", label: "Words (comma separated)", type: "text", default: "Drafted,Inked,Signed,Sealed", maxLength: 80 },
-  { name: "color", label: "Ink colour", type: "color", default: "#1c2844" },
-  { name: "paper", label: "Paper colour", type: "color", default: "#efe5d3" },
+  { name: "color", label: "Ink colour", type: "color", default: "#17213b" },
+  { name: "paper", label: "Paper colour", type: "color", default: "#f2ece1" },
   { name: "fontSize", label: "Font size", type: "range", min: 40, max: 160, step: 2, default: 148, unit: "px" },
   {
     name: "fontWeight",
@@ -35,30 +35,41 @@ const GRAIN =
 
 /** Vars on .tm-root: --ink, --paper, --fs (px), --fw. */
 export const TM_CSS = `.tm-root { position: relative; display: grid; place-items: center; overflow: hidden; isolation: isolate; container-type: inline-size; color: var(--ink);
-  font-family: var(--tm-font, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif);
+  font-family: var(--tm-font, var(--font-fraunces, "Iowan Old Style"), "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif);
   background-color: var(--paper);
-  background-image: radial-gradient(75% 70% at 20% 8%, rgba(255,255,255,.7), transparent 62%), radial-gradient(110% 85% at 92% 112%, rgba(84,58,34,.26), transparent 62%),
-    linear-gradient(90deg, transparent calc(9% - 1px), rgba(176,58,46,.32) calc(9% - 1px), rgba(176,58,46,.32) 9%, transparent 9%),
-    repeating-linear-gradient(180deg, transparent 0 calc(2.1em - 1px), rgba(40,70,120,.09) calc(2.1em - 1px) 2.1em); }
-.tm-root::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: ${GRAIN}; opacity: .42; mix-blend-mode: multiply; pointer-events: none; }
-.tm-root::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 46%, transparent 55%, rgba(70,48,28,.26)); }
-.tm-stack { position: relative; display: grid; justify-items: center; gap: .9em; }
-.tm-word { display: grid; place-items: center; line-height: 1; letter-spacing: -0.02em; font-weight: var(--fw, 600); font-size: min(calc(var(--fs) * 1px), 19cqw); padding: .1em .2em; }
+  background-image: radial-gradient(85% 75% at 16% -4%, rgba(255,255,255,.8), transparent 60%), radial-gradient(120% 90% at 104% 112%, rgba(72,48,26,.24), transparent 58%),
+    radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(70,48,28,.2)); }
+.tm-root::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: ${GRAIN}; opacity: .5; mix-blend-mode: multiply; pointer-events: none; }
+.tm-root::after { content: ""; position: absolute; inset: clamp(14px, 4.5cqw, 40px); border-radius: 3px; pointer-events: none;
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,.9), inset -1px -1px 0 rgba(96,68,40,.16), 1px 1px 0 rgba(96,68,40,.13), -1px -1px 0 rgba(255,255,255,.85); }
+.tm-stack { position: relative; display: grid; justify-items: center; gap: .7em; }
+.tm-word { display: grid; place-items: center; line-height: 1; letter-spacing: -0.035em; font-weight: var(--fw, 600); font-optical-sizing: auto; font-variation-settings: "SOFT" 60, "WONK" 1;
+  font-size: min(calc(var(--fs) * 1px), 21cqw); padding: .12em .24em; }
 .tm-word > span { grid-area: 1 / 1; white-space: nowrap; will-change: filter, opacity; }
-.tm-ticks { display: flex; gap: .55em; font-size: clamp(9px, 1.6cqw, 14px); }
-.tm-tick { width: 2.2em; height: .2em; border-radius: 1em; background: currentColor; opacity: .18; transition: opacity .6s cubic-bezier(.2,.8,.2,1), scale .6s cubic-bezier(.34,1.56,.64,1); transform-origin: left; scale: .6 1; }
-.tm-tick.is-on { opacity: .85; scale: 1 1; }`;
+.tm-ticks { display: flex; gap: .7em; font-size: clamp(9px, 1.5cqw, 13px); }
+.tm-tick { width: 1.9em; height: 1.5px; border-radius: 1em; background: currentColor; opacity: .16; transition: opacity .7s cubic-bezier(.2,.8,.2,1), scale .7s cubic-bezier(.34,1.56,.64,1); transform-origin: left; scale: .5 1; }
+.tm-tick.is-on { opacity: .8; scale: 1 1; }`;
 
-/** The ink filter: threshold the blurred overlap, rough it with paper fibre, add a faint soak halo. */
+/**
+ * The ink filter: threshold the blurred overlap into a crisp edge, rough it with paper fibre,
+ * add a soak halo, and light the ink's bevel so fresh ink looks wet. The engine dries it by
+ * lowering the specular constant while each word rests.
+ */
 export function inkFilter(id: string, jsx: boolean): string {
-  const a = (k: string) => (jsx ? k.replace(/-([a-z])/g, (_m, c: string) => c.toUpperCase()) : k);
-  return `<filter id="${id}" x="-10%" y="-20%" width="120%" height="140%">
+  const lc = jsx ? "lightingColor" : "lighting-color";
+  const cif = jsx ? "colorInterpolationFilters" : "color-interpolation-filters";
+  return `<filter id="${id}" x="-12%" y="-28%" width="124%" height="156%" ${cif}="sRGB">
   <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140" result="ink" />
-  <feTurbulence type="fractalNoise" ${a("base-frequency")}="0.85" ${a("num-octaves")}="2" seed="7" result="fibre" />
-  <feDisplacementMap in="ink" in2="fibre" scale="2.6" ${a("x-channel-selector")}="R" ${a("y-channel-selector")}="G" result="edge" />
-  <feGaussianBlur in="edge" ${a("std-deviation")}="2.6" result="soak" />
-  <feColorMatrix in="soak" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.24 0" result="halo" />
-  <feMerge><feMergeNode in="halo" /><feMergeNode in="edge" /></feMerge>
+  <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="fibre" />
+  <feDisplacementMap in="ink" in2="fibre" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="edge" />
+  <feGaussianBlur in="edge" stdDeviation="2.6" result="soak" />
+  <feColorMatrix in="soak" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.22 0" result="halo" />
+  <feGaussianBlur in="edge" stdDeviation="1.8" result="bump" />
+  <feSpecularLighting in="bump" surfaceScale="3" specularConstant="1.1" specularExponent="42" ${lc}="#ffffff" result="spec">
+    <feDistantLight azimuth="235" elevation="46" />
+  </feSpecularLighting>
+  <feComposite in="spec" in2="edge" operator="in" result="gloss" />
+  <feMerge><feMergeNode in="halo" /><feMergeNode in="edge" /><feMergeNode in="gloss" /></feMerge>
 </filter>`;
 }
 
@@ -80,6 +91,9 @@ export const ENGINE = `function mountTextMorph(root/*: HTMLElement*/, a/*: HTMLE
   let raf = 0;
   let last = 0;
   let onScreen = true;
+  // Fresh ink is glossy; it dries (loses its sheen) while each word rests.
+  const sheen = root.querySelector("feSpecularLighting");
+  let wetShown = -1;
   function paint(f/*: number*/) {
     const g = 1 - f;
     b.style.filter = "blur(" + Math.min(8 / f - 8, 100).toFixed(2) + "px)";
@@ -104,6 +118,11 @@ export const ENGINE = `function mountTextMorph(root/*: HTMLElement*/, a/*: HTMLE
     const since = time - k * cycle;
     const s = reduced ? 1 : 1 + 0.035 * Math.exp(-since * 5) * Math.cos(since * 11);
     a.style.scale = s.toFixed(4);
+    const wet = reduced ? 0.25 : f > 0 ? 1 : 0.04 + 0.96 * Math.exp(-since * 1.8);
+    if (sheen && Math.abs(wet - wetShown) > 0.01) {
+      wetShown = wet;
+      sheen.setAttribute("specularConstant", (wet * 1.1).toFixed(3));
+    }
   }
   function tick(now/*: number*/) {
     time += last ? Math.min(0.05, (now - last) / 1000) : 0;
@@ -143,14 +162,14 @@ export const entry: LibraryEntry = {
   key: "text-morph",
   name: "Text morph",
   group: "typography",
-  summary: "Words bleed into one another like wet iron-gall ink soaking through ledger paper.",
+  summary: "Words written in wet ink: each one lands glossy, dries to a matte finish, then bleeds into the next on heavy cotton paper.",
   description:
-    "Each word is written in wet ink on a sheet of ruled ledger paper. When it is time to move on, the word softens and spreads while the next one gathers out of the same pool, and an SVG filter turns the overlap back into a crisp ink edge. Paper fibre roughens that edge, a faint halo shows where the ink soaked in, and each new word lands with a tiny settle, like a nib lifting off the page.\n\nThe default copy tells a small story, from Drafted to Sealed, and the ink ticks under the word track how far along it is. The paper, the ruling and the margin line are pure CSS gradients over a grain texture, so the whole set is one element with no images.\n\nThe text stays real, selectable DOM text in a serif stack you can swap for your own font. One requestAnimationFrame loop writes two filter and opacity values per frame, and it pauses off screen and in hidden tabs.",
+    "Each word is written in wet blue-black ink on a sheet of heavy cotton stationery with a blind-embossed border. It lands glossy: an SVG lighting pass catches the bevel of the fresh ink, and the shine fades as the ink dries while the word rests. Then the word softens and spreads while the next one gathers out of the same pool, and the filter turns the overlap back into a crisp edge, roughened by paper fibre with a faint soak halo.\n\nThe default copy tells a small story, from Drafted to Sealed, and the hairline ticks under the word track how far along it is. The paper, light, vignette and embossed frame are CSS over a grain texture, so the whole set is one element with no images. The default face is Fraunces, whose soft ink traps suit wet ink; any serif works.\n\nThe text stays real, selectable DOM text. One requestAnimationFrame loop writes a few filter and opacity values per frame, and it pauses off screen and in hidden tabs.",
   controls,
   generate(values) {
     const words = parseWords(str(values, "words", "Drafted,Inked,Signed,Sealed"));
-    const ink = color(values, "color", "#1c2844");
-    const paper = color(values, "paper", "#efe5d3");
+    const ink = color(values, "color", "#17213b");
+    const paper = color(values, "paper", "#f2ece1");
     const fontSize = num(values, "fontSize", 148);
     const weightRaw = str(values, "fontWeight", "600");
     const weight = ["400", "600", "800"].includes(weightRaw) ? weightRaw : "600";
@@ -272,13 +291,17 @@ ${toJs(ENGINE)}
     return { react, html: htmlOut };
   },
   dependencies: [],
-  install: ["Copy text-morph.tsx into your components folder.", "Render <TextMorph words={[...]} /> inside a container with a width and height."],
+  install: [
+    "Copy text-morph.tsx into your components folder.",
+    "Load Fraunces (Google Fonts, variable with the SOFT and WONK axes) and expose it as --font-fraunces, or set --tm-font to any serif.",
+    "Render <TextMorph words={[...]} /> inside a container with a width and height.",
+  ],
   usage: `<TextMorph className="h-[420px]" words={["Drafted", "Inked", "Signed", "Sealed"]} />`,
   accessibility:
     "The full word list is rendered once as visually hidden text, and the animated layers are aria-hidden, so screen readers hear every word once instead of a stream of changes. With prefers-reduced-motion the first word rests fully inked with no bleed. The loop pauses off screen and in hidden tabs.",
   browserNotes:
-    "SVG filters (feColorMatrix, feTurbulence, feDisplacementMap) on HTML, CSS container query units and the scale property. Current Chrome, Edge, Firefox and Safari 16+. The serif stack falls back to Georgia where Palatino is missing.",
-  tags: ["text", "morph", "headline", "ink", "paper", "svg-filter"],
+    "SVG filters (feColorMatrix, feTurbulence, feDisplacementMap, feSpecularLighting) on HTML, CSS container query units and the scale property. Current Chrome, Edge, Firefox and Safari 16+. Without Fraunces the serif stack falls back to Palatino or Georgia.",
+  tags: ["text", "morph", "headline", "ink", "paper", "svg-filter", "wet-ink"],
   tier: "premium",
   price: { amountMinor: 400, currency: "USD" },
   tone: "light",

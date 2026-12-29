@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Geist, Geist_Mono } from "next/font/google";
+import { Anton, Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { ToastProvider } from "@/components/ui/toast";
 import { site } from "@/config/site";
 import "./globals.css";
@@ -26,6 +26,15 @@ const anton = Anton({
   preload: false,
 });
 
+/** Fraunces, self-hosted for library previews that need a display serif (Text morph). Variable, not preloaded. */
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  axes: ["SOFT", "WONK", "opsz"],
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },
@@ -46,7 +55,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${anton.variable} antialiased`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${anton.variable} ${fraunces.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="skip-link">
           Skip to content
