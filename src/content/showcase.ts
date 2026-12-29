@@ -32,6 +32,8 @@ export const RETIRED: ReadonlySet<string> = new Set([
   "creator-intro-hero",
   "crimson-studio-hero",
   "ferrofluid-button",
+  // Replaced by the coded selvedge-atelier-website template.
+  "selvedge-atelier",
   // 2026-12-29 audit: cartoonish, sparse or showing placeholder content
   "clay-toys-hero",
   "character-wave",
