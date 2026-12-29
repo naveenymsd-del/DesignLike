@@ -28,7 +28,34 @@ export const SHOWCASE: readonly string[] = [
 ];
 
 /** Pieces taken off the site (owner decision). Filtered out of every catalogue read. */
-export const RETIRED: ReadonlySet<string> = new Set(["creator-intro-hero", "crimson-studio-hero", "ferrofluid-button"]);
+export const RETIRED: ReadonlySet<string> = new Set([
+  "creator-intro-hero",
+  "crimson-studio-hero",
+  "ferrofluid-button",
+  // 2026-12-29 audit: cartoonish, sparse or showing placeholder content
+  "clay-toys-hero",
+  "character-wave",
+  "chalk",
+  "cloth-banner",
+  "curtain-reveal",
+  "crystal-geode",
+  "magnetic-text",
+  "lost-404",
+  "paper-crane",
+  "origami",
+  "pool-float-button",
+  "sunflower-button",
+  "lantern-buddy-card",
+  "lanyard-badge",
+  "rolodex",
+  "contact-sheet-team-grid",
+  "domino-grid",
+  "aquarium-glass-button",
+  "index-card-footer",
+  "split-ledger-faq",
+  "plate-figures-stats",
+  "quiet-launch-hero",
+]);
 
 const rank = new Map(SHOWCASE.map((slug, i) => [slug, i]));
 

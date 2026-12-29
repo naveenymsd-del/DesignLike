@@ -34,7 +34,10 @@ export async function LibraryView({
   if (types && query.types.some((t) => !types.includes(t))) query.types = query.types.filter((t) => types.includes(t));
   if (tier) query.tier = tier;
   const groupOf = (r: (typeof scoped)[number]) => (r.libraryKey ? getLibraryEntry(r.libraryKey)?.group : undefined);
-  const result = filterResources(scoped, query, popularity, groupOf);
+  // Prompts read as plain text and mostly pair with a design card, so the mixed grid shows designs
+  // only. They stay one filter away (type: prompt), on /prompts and on each design's own page.
+  const showPrompts = query.types.includes("prompt") || Boolean(types?.includes("prompt"));
+  const result = filterResources(showPrompts ? scoped : scoped.filter((r) => r.type !== "prompt"), query, popularity, groupOf);
   const groups = [...new Set(scoped.map(groupOf).filter((g): g is LibraryGroup => Boolean(g)))].sort((a, b) => LIBRARY_GROUP_LABELS[a].localeCompare(LIBRARY_GROUP_LABELS[b]));
   const f = facets(scoped);
 
