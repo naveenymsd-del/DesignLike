@@ -20,7 +20,7 @@ export const entry = makeEntry({
   group: "hero",
   summary: "A product hero for an AI model over a Blender-rendered loop of an iridescent glass ring that melts and re-forms on a charcoal sweep.",
   description:
-    "Liquid glass is built around a 5-second seamless film rendered in Blender (Cycles): a ring of clear glass with a thin-film iridescent coat slowly melts, twists and re-forms on a charcoal studio sweep. Coloured light cards hidden from the camera are visible only through the glass, so the refraction carries amber, teal and rose while the set stays neutral and leaves room for a headline.\n\nThe page around it is a complete hero for a fictional on-device AI model: a brand mark, four links, a glass chip with a live dot, a headline whose last two words carry a slow iridescent sheen, a supporting line, a magnetic primary button with a light sweep and three spec figures. The film leans away from the pointer while the copy leans towards it.\n\nNarrow screens recompose the layout: the ring moves into the top half and the copy sits beneath it on a solid fade. A Pause motion button stops the loop and every ambient animation.",
+    "Liquid glass is built around a ring of clear glass rendered live in WebGL: the shader ray-marches the shape every frame, so the tube breathes, two droplets drift off and melt back in, and the ring tumbles slowly and leans toward the pointer. Light passes through it with real refraction and colour dispersion, picks up a thin-film iridescent sheen at the edges and throws soft teal and amber caustics onto the floor. Coloured light cards hidden from the camera show only through the glass, so the set stays neutral and leaves room for a headline. Without WebGL, a 5-second seamless film rendered in Blender (Cycles) plays instead.\n\nThe page around it is a complete hero for a fictional on-device AI model: a brand mark, four links, a glass chip with a live dot, a headline whose last two words carry a slow iridescent sheen, a supporting line, a magnetic primary button with a light sweep and three spec figures. The film leans away from the pointer while the copy leans towards it.\n\nNarrow screens recompose the layout: the ring moves into the top half and the copy sits beneath it on a solid fade. A Pause motion button stops the loop and every ambient animation.",
   controls,
   source,
   markup,
@@ -31,7 +31,7 @@ export const entry = makeEntry({
   label: "Introduction",
   pageBackground: "#0b0b0c",
   accessibility: `The headline is a real h1; the iridescent words are plain text with a gradient fill. ${GLASS_ACCESSIBILITY_BASE}`,
-  tags: ["hero", "video", "glass", "3d", "blender", "ai", "iridescent", "landing", "dark"],
+  tags: ["hero", "webgl", "shader", "glass", "3d", "video", "ai", "iridescent", "landing", "dark"],
   tier: "premium",
   price: { amountMinor: 5900, currency: "USD" },
   tone: "dark",
