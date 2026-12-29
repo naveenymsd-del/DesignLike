@@ -2821,16 +2821,16 @@ delete from public.resource_files where resource_id = (select id from public.res
 
 -- resource: mercury
 insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
-values ('mercury', 'Mercury button', 'A pill of liquid metal that pools toward your pointer, reflects a real room, and bursts into droplets that roll back together when clicked.', 'The button is a puddle of mercury held in a pill shape by surface tension. It is not a gradient: every pixel is shaded from a metaball field, its normal reflected into a small environment (a photo studio, a sunset window or a lamplit study) and lit by a key light that follows your pointer. You get the dark horizon line, bright softbox windows and hard specular glints of real chrome.
+values ('mercury', 'Mercury button', 'A pill of liquid mercury on a dark studio set: true chrome reflections, a floor mirror, metal that reaches toward your pointer and bursts into droplets that pool back together.', 'The button is a pool of mercury held in a pill shape by surface tension, shot like a product on a dark studio set. Every pixel is shaded on the GPU at full screen resolution: the surface normal comes from a liquid metaball field, is reflected into a studio with an overhead softbox, a tall side strip, a cool rim light and a warm floor, and is finished with metal Fresnel and a hard key-light glint that follows your pointer. A mirror reflection and a soft contact shadow sit it on the floor. Slow internal currents keep the surface alive.
 
-Move near it and the metal reaches toward the pointer, stretching up to a set distance before it would tear. Click and it splits into droplets that fly apart, slow down and are pulled back by surface tension until they merge into the pool again. The label is an engraving that fades while the metal is scattered.
+Move near it and the metal reaches toward the pointer, stretching up to a set distance before it would tear. Click and it bursts into droplets that fly apart, slow down and are pulled back until they merge into the pool again. Three studios change the whole mood: Black studio, Sunset loft and Neon night. The label sits in the dark centre band, so it stays readable.
 
-The field is evaluated on a coarse grid and upscaled with smoothing, so it costs very little even on phones. It is a native <button>.', 'component', (select id from public.categories where slug = 'ui-components'), 'designlike-studio', 'DesignLike Studio', 'live', 'mercury', 'mercury', NULL, ARRAY['React', 'TypeScript', 'CSS']::text[], '{}'::text[], '{}'::text[], 'light', ARRAY['button']::text[], 'premium', 1200, 'USD', 'dl-standard', true, 'published', ARRAY['Canvas 2D with per-pixel shading on a coarse grid (about 20k cells). Works in all evergreen browsers.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
+It is a native <button>; without WebGL it falls back to a CSS chrome pill.', 'component', (select id from public.categories where slug = 'ui-components'), 'designlike-studio', 'DesignLike Studio', 'live', 'mercury', 'mercury', NULL, ARRAY['React', 'TypeScript', 'CSS']::text[], '{}'::text[], '{}'::text[], 'dark', ARRAY['button']::text[], 'premium', 1200, 'USD', 'dl-standard', true, 'published', ARRAY['WebGL 1 fragment shader, one full-screen triangle; renders only while on screen and moving. Falls back to a CSS chrome pill where WebGL is unavailable.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
 on conflict (slug) do update set title = excluded.title, summary = excluded.summary, description = excluded.description, resource_type = excluded.resource_type, category_id = excluded.category_id, creator_slug = excluded.creator_slug, creator_name = excluded.creator_name, preview_kind = excluded.preview_kind, preview_key = excluded.preview_key, library_key = excluded.library_key, prompt_slug = excluded.prompt_slug, tech = excluded.tech, styles = excluded.styles, industries = excluded.industries, tone = excluded.tone, animation = excluded.animation, tier = excluded.tier, price_minor = excluded.price_minor, currency = excluded.currency, license_type = excluded.license_type, is_featured = excluded.is_featured, status = excluded.status, compatibility = excluded.compatibility, is_sample = excluded.is_sample, published_at = excluded.published_at
   where public.resources.is_sample;
 delete from public.resource_tags where resource_id = (select id from public.resources where slug = 'mercury') and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'mercury') and x.is_sample);
 insert into public.resource_tags (resource_id, tag_id)
-select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['button', 'liquid-metal', 'chrome', 'metaball', 'canvas', 'signature']::text[])
+select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['button', 'liquid-metal', 'chrome', 'metaball', 'webgl', 'shader', 'signature']::text[])
 where r.slug = 'mercury' and r.is_sample
 on conflict do nothing;
 insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
@@ -32073,9 +32073,9 @@ on conflict (component_id) do update set react_source = excluded.react_source, c
 
 -- component: mercury
 insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
-select r.id, 'mercury', 'Mercury button', 'button', '{"controls":[{"name":"label","label":"Label","type":"text","default":"Pour mercury","maxLength":22},{"name":"tint","label":"Metal tint","type":"color","default":"#dfe6ee"},{"name":"env","label":"Reflected room","type":"select","options":[{"value":"studio","label":"Photo studio"},{"value":"sunset","label":"Sunset window"},{"value":"night","label":"Lamplit study"}],"default":"studio"},{"name":"reach","label":"Reach toward pointer","type":"range","min":0,"max":40,"step":1,"default":24,"unit":"px"},{"name":"viscosity","label":"Viscosity","type":"range","min":0.4,"max":2,"step":0.1,"default":1},{"name":"droplets","label":"Droplets on click","type":"range","min":3,"max":12,"step":1,"default":8},{"name":"text","label":"Engraving colour","type":"color","default":"#1a1f26"}],"defaults":{"label":"Pour mercury","tint":"#dfe6ee","env":"studio","reach":24,"viscosity":1,"droplets":8,"text":"#1a1f26"}}'::jsonb, '[]'::jsonb, ARRAY['Copy mercury.tsx into your components folder.', 'Use <MercuryButton label="Pour mercury" onClick={...} /> like any button. Leave about 70px of room around it for droplets.']::text[], '<MercuryButtonStage>
+select r.id, 'mercury', 'Mercury button', 'button', '{"controls":[{"name":"label","label":"Label","type":"text","default":"Pour mercury","maxLength":22},{"name":"tint","label":"Metal tint","type":"color","default":"#e9eef3"},{"name":"env","label":"Studio","type":"select","options":[{"value":"studio","label":"Black studio"},{"value":"sunset","label":"Sunset loft"},{"value":"night","label":"Neon night"}],"default":"studio"},{"name":"reach","label":"Reach toward pointer","type":"range","min":0,"max":40,"step":1,"default":26,"unit":"px"},{"name":"viscosity","label":"Viscosity","type":"range","min":0.4,"max":2,"step":0.1,"default":1},{"name":"droplets","label":"Droplets on click","type":"range","min":3,"max":12,"step":1,"default":9},{"name":"text","label":"Label colour","type":"color","default":"#f4f6f9"}],"defaults":{"label":"Pour mercury","tint":"#e9eef3","env":"studio","reach":26,"viscosity":1,"droplets":9,"text":"#f4f6f9"}}'::jsonb, '[]'::jsonb, ARRAY['Copy mercury.tsx into your components folder.', 'Use <MercuryButton label="Pour mercury" onClick={...} /> like any button. Leave about 70px of room around it for droplets.']::text[], '<MercuryButtonStage>
   <MercuryButton label="Pour mercury" onClick={submit} />
-</MercuryButtonStage>', 'A real <button> with a text label and a visible focus ring. Keyboard focus makes the metal reach toward the label and Enter or Space splits it through the normal click event. The canvas is aria-hidden. With prefers-reduced-motion the metal is drawn once, without wobble or droplets.', 'Canvas 2D with per-pixel shading on a coarse grid (about 20k cells). Works in all evergreen browsers.'
+</MercuryButtonStage>', 'A real <button> with a text label and a visible focus ring. Keyboard focus makes the metal reach toward the label and Enter or Space splits it through the normal click event. The canvas is aria-hidden. With prefers-reduced-motion the metal is drawn once, without wobble or droplets.', 'WebGL 1 fragment shader, one full-screen triangle; renders only while on screen and moving. Falls back to a CSS chrome pill where WebGL is unavailable.'
 from public.resources r where r.slug = 'mercury' and r.is_sample
 on conflict (library_key) do update set name = excluded.name, component_type = excluded.component_type, preview_config = excluded.preview_config, dependencies = excluded.dependencies, installation_steps = excluded.installation_steps, usage_examples = excluded.usage_examples, accessibility_notes = excluded.accessibility_notes, browser_notes = excluded.browser_notes;
 insert into public.component_sources (component_id, react_source, css_source, html_source, generated_with)
@@ -32091,30 +32091,31 @@ type MercuryButtonOptions = { tint: string; env: string; reach: number; viscosit
 
 /** Tuned values. Edit freely. */
 const OPTIONS = {
-  tint: "#dfe6ee",
+  tint: "#e9eef3",
   env: "studio",
-  reach: 24,
+  reach: 26,
   viscosity: 1,
-  droplets: 8,
+  droplets: 9,
 };
 
 /** Colours and sizes as CSS custom properties. */
 const VARS = {
-  "--hg-text": "#1a1f26",
-  "--hg-ring": "#31353c",
-  "--hg-room": "#d9dbde",
-  "--hg-room-lo": "#a9adb3",
-  "--hg-floor": "#a9adb2",
-  "--hg-room-hi": "rgba(255,255,255,0.75)",
-  "--hg-shadow": "rgba(26,31,38,0.4)",
+  "--hg-text": "#f4f6f9",
+  "--hg-ring": "#f5f7fa",
+  "--hg-room": "#101114",
+  "--hg-room-lo": "#060708",
+  "--hg-floor": "#1b1c20",
+  "--hg-room-hi": "rgba(70,74,84,0.55)",
+  "--hg-shadow": "rgba(244,246,249,0.4)",
 } as CSSProperties;
 
 const CSS = `
-.sig-hg { --hg-split: 0; position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 300px; height: 86px; padding: 0 34px; border: 0; border-radius: 43px; background: transparent; cursor: pointer; color: var(--hg-text); font: 700 20px/1 var(--font-display, system-ui, sans-serif); letter-spacing: -0.01em; -webkit-tap-highlight-color: transparent; }
+.sig-hg { --hg-split: 0; position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 300px; height: 86px; padding: 0 34px; border: 0; border-radius: 43px; background: transparent; cursor: pointer; color: var(--hg-text); font: 600 19px/1 var(--font-display, system-ui, sans-serif); letter-spacing: 0.005em; -webkit-tap-highlight-color: transparent; }
 .sig-hg:focus-visible { outline: 2px solid var(--hg-ring); outline-offset: 8px; }
+.sig-hg--flat { background: linear-gradient(180deg, #fafbfc 0%, #b9c0c8 18%, #2a2e34 46%, #15181c 62%, #6a7079 86%, #c9ced4 100%); box-shadow: 0 18px 30px -16px rgba(0,0,0,.8); }
 .sig-hg__metal { position: absolute; z-index: 0; left: -70px; top: -70px; width: calc(100% + 140px); height: calc(100% + 140px); pointer-events: none; }
-.sig-hg__label { position: relative; z-index: 1; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,255,255,.55), 0 -1px 0 rgba(0,0,0,.25); opacity: calc(1 - var(--hg-split) * 2.4); transform: scale(calc(1 - var(--hg-split) * .3)); }
-.sig-hg-stage { display: grid; place-items: center; overflow: hidden; background: radial-gradient(80% 70% at 20% 8%, var(--hg-room-hi), transparent 60%), linear-gradient(180deg, var(--hg-room) 0%, var(--hg-room-lo) 100%); }
+.sig-hg__label { position: relative; z-index: 1; white-space: nowrap; text-shadow: 0 1px 1px rgba(0,0,0,.55), 0 0 14px rgba(0,0,0,.35); opacity: calc(1 - var(--hg-split) * 2.4); transform: scale(calc(1 - var(--hg-split) * .3)); transition: opacity .2s; }
+.sig-hg-stage { display: grid; place-items: center; overflow: hidden; background: radial-gradient(70% 60% at 50% -6%, var(--hg-room-hi), transparent 72%), radial-gradient(60% 40% at 50% 100%, var(--hg-floor), transparent 75%), linear-gradient(180deg, var(--hg-room) 0%, var(--hg-room-lo) 100%); }
 .sig-grain { position: absolute; inset: 0; z-index: 6; pointer-events: none; mix-blend-mode: overlay; box-shadow: inset 0 0 140px rgba(0,0,0,.2); background-image: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''200'' height=''200''%3E%3Cfilter id=''g''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.85'' numOctaves=''2'' stitchTiles=''stitch''/%3E%3CfeColorMatrix values=''0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0''/%3E%3C/filter%3E%3Crect width=''200'' height=''200'' filter=''url(%23g)''/%3E%3C/svg%3E"); }
 `;
 
@@ -32176,38 +32177,6 @@ function sigLoop(el: Element, frame: (t: number, dt: number) => boolean | void):
   };
 }
 
-type SigCanvas = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; w: number; h: number; dpr: number; destroy: () => void };
-/** A decorative canvas whose backing store follows its CSS size (DPR capped). */
-function sigCanvas(parent: HTMLElement, className: string, maxDpr: number, onResize: () => void): SigCanvas {
-  const canvas = document.createElement("canvas");
-  canvas.className = className;
-  canvas.setAttribute("aria-hidden", "true");
-  parent.appendChild(canvas);
-  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
-  const layer: SigCanvas = { canvas, ctx, w: 1, h: 1, dpr: 1, destroy: () => {} };
-  const measure = (silent?: boolean) => {
-    const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    const w = Math.max(1, Math.round(r.width));
-    const h = Math.max(1, Math.round(r.height));
-    if (w === layer.w && h === layer.h && dpr === layer.dpr && canvas.width > 1) return;
-    layer.w = w;
-    layer.h = h;
-    layer.dpr = dpr;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    if (!silent) onResize();
-  };
-  const ro = new ResizeObserver(() => measure());
-  ro.observe(canvas);
-  measure(true);
-  layer.destroy = () => {
-    ro.disconnect();
-    canvas.remove();
-  };
-  return layer;
-}
-
 function sigRgb(hex: string): [number, number, number] {
   let h = hex.replace("#", "");
   if (h.length === 3) h = h.replace(/./g, "$&$&");
@@ -32218,58 +32187,123 @@ function sigRgb(hex: string): [number, number, number] {
 function mountMercury(root: HTMLElement, o: MercuryButtonOptions): () => void {
   type Drop = { x: number; y: number; vx: number; vy: number; r: number; ax: number; ay: number; age: number };
   const PAD = 70;
+  const MAXD = 12;
   const reduced = sigReduced();
-  const [tr, tg, tb] = sigRgb(o.tint);
-  // Environment: vertical bands of the reflected room, sampled by the reflection vector.
-  const ENVS: Record<string, number[][]> = {
-    studio: [[-1, 255, 255, 255], [-0.55, 238, 242, 247], [-0.2, 198, 206, 216], [0.14, 150, 158, 170], [0.32, 34, 38, 46], [0.48, 70, 76, 84], [0.78, 156, 162, 170], [1, 226, 230, 236]],
-    sunset: [[-1, 255, 248, 232], [-0.55, 255, 222, 182], [-0.2, 244, 172, 128], [0.14, 196, 112, 104], [0.32, 40, 24, 36], [0.48, 76, 50, 62], [0.78, 176, 126, 114], [1, 246, 214, 184]],
-    night: [[-1, 240, 236, 226], [-0.55, 214, 196, 160], [-0.2, 120, 128, 150], [0.14, 70, 78, 100], [0.32, 14, 16, 22], [0.48, 40, 44, 56], [0.78, 190, 150, 96], [1, 236, 206, 150]],
+  const tint = sigRgb(o.tint).map((c) => c / 255);
+  // Reflected studio, linear light: overhead softbox, tall left strip, cool right rim, floor, back wall, wall behind the camera.
+  const ROOMS: Record<string, number[][]> = {
+    studio: [[3.2, 3.1, 3.0], [1.8, 1.75, 1.7], [0.75, 0.9, 1.15], [0.17, 0.16, 0.15], [0.06, 0.062, 0.07], [0.012, 0.012, 0.014]],
+    sunset: [[3.4, 2.2, 1.3], [2.4, 1.1, 0.55], [0.5, 0.6, 1.1], [0.24, 0.13, 0.08], [0.07, 0.035, 0.04], [0.016, 0.01, 0.012]],
+    night: [[0.9, 1.6, 2.6], [2.4, 0.5, 1.8], [0.3, 1.8, 2.2], [0.05, 0.06, 0.11], [0.03, 0.035, 0.07], [0.008, 0.01, 0.02]],
   };
-  const env = ENVS[o.env] || ENVS.studio;
-  const lut = new Uint8ClampedArray(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    const y = (i / 255) * 2 - 1;
-    let k = 0;
-    while (k < env.length - 2 && y > env[k + 1][0]) k++;
-    const a = env[k];
-    const b = env[k + 1];
-    const f = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
-    const s = f * f * (3 - 2 * f);
-    lut[i * 3] = ((a[1] + (b[1] - a[1]) * s) * tr) / 255;
-    lut[i * 3 + 1] = ((a[2] + (b[2] - a[2]) * s) * tg) / 255;
-    lut[i * 3 + 2] = ((a[3] + (b[3] - a[3]) * s) * tb) / 255;
+  const room = ROOMS[o.env] || ROOMS.studio;
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "sig-hg__metal";
+  canvas.setAttribute("aria-hidden", "true");
+  root.appendChild(canvas);
+  const gl = (canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false }) as WebGLRenderingContext | null);
+  if (!gl) {
+    root.classList.add("sig-hg--flat");
+    return () => {
+      canvas.remove();
+      root.classList.remove("sig-hg--flat");
+    };
   }
+
+  const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  const FS = [
+    "precision highp float;",
+    "uniform vec2 uRes;uniform float uDpr;uniform vec4 uCap;uniform vec3 uBlob;uniform vec3 uIn[3];uniform vec3 uDrops[12];",
+    "uniform float uT;uniform vec2 uLight;uniform vec3 uTint;",
+    "uniform vec3 uSoft;uniform vec3 uSide;uniform vec3 uRim;uniform vec3 uFloor;uniform vec3 uBack;uniform vec3 uFront;",
+    "float term(vec2 p,vec3 b,float k,float s,inout vec2 g){vec2 d=p-b.xy;float d2=dot(d,d)+s;float r2=b.z*b.z*k;g-=2.*r2*d/(d2*d2);return r2/d2;}",
+    "float field(vec2 p,out vec2 g){g=vec2(0.);float ax=clamp(p.x,uCap.x-uCap.z,uCap.x+uCap.z);",
+    "float f=term(p,vec3(ax,uCap.y,uCap.w),1.,1.,g);f+=term(p,uBlob,.9,1.,g);",
+    "for(int i=0;i<3;i++){f+=term(p,uIn[i],.35,uIn[i].z*uIn[i].z*.8,g);}",
+    "for(int i=0;i<12;i++){f+=term(p,uDrops[i],1.,1.,g);}return f;}",
+    "float bx(vec2 p,vec2 c,vec2 h,float s){vec2 q=abs(p-c);return (1.-smoothstep(h.x-s,h.x+s,q.x))*(1.-smoothstep(h.y-s,h.y+s,q.y));}",
+    "vec3 env(vec3 r){",
+    "vec3 side=mix(uFloor,uBack*.7,smoothstep(-.22,.22,r.y));",
+    "side+=uFloor*.9*exp(-pow((r.y+.04)/.05,2.));",
+    "side+=uSoft*bx(r.xy,vec2(0.,.84),vec2(.58,.13),.07);",
+    "side+=uSide*bx(r.xy,vec2(-.9,.16),vec2(.08,.5),.06);",
+    "side+=uRim*bx(r.xy,vec2(.9,.1),vec2(.06,.42),.06);",
+    "vec3 c=mix(side,uBack,smoothstep(.15,.85,-r.z)*.8);",
+    "return mix(c,uFront+uSoft*.03*smoothstep(.1,.9,r.y),smoothstep(.2,.8,r.z));}",
+    "vec4 shade(vec2 p,float f,vec2 g,float wave){",
+    "float px=1./uDpr;float gl=max(length(g),1e-5);",
+    "float a=clamp((f-1.)/gl/px+.5,0.,1.);if(a<=0.)return vec4(0.);",
+    "vec2 out2=-g/gl;float q=min(1.,inversesqrt(max(f,1e-4)));float tilt=pow(q,1.25);",
+    "vec3 n=vec3(out2*tilt,sqrt(max(0.,1.-tilt*tilt)));n.y=-n.y;",
+    "float rip=(1.-tilt)*wave;n.xy+=rip*vec2(sin(p.x*.045+uT*1.3)+.6*sin(p.y*.09-uT*.9),cos(p.x*.03-uT*.7)+.5*cos(p.x*.07+p.y*.05+uT*1.1))*.03;n=normalize(n);",
+    "vec3 r=vec3(2.*n.z*n.x,2.*n.z*n.y,2.*n.z*n.z-1.);",
+    "float F=.72+.28*pow(1.-n.z,5.);",
+    "vec3 col=env(r)*uTint*F;",
+    "vec3 L=normalize(vec3((uLight.x-.5)*1.6,(.5-uLight.y)*1.6+.7,1.));vec3 H=normalize(L+vec3(0.,0.,1.));",
+    "col+=vec3(6.)*pow(max(dot(n,H),0.),150.);",
+    "col=1.-exp(-col*1.5);col=pow(col,vec3(1./2.2));return vec4(col*a,a);}",
+    "void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;",
+    "vec4 o=vec4(0.);",
+    "float fy=uCap.y+uCap.w;vec2 sd=vec2((p.x-uCap.x)/(uCap.z+uCap.w*1.1),(p.y-fy)/(uCap.w*.22));",
+    "float sh=.55*exp(-dot(sd,sd)*1.6);o=vec4(0.,0.,0.,sh);",
+    "if(p.y>fy){vec2 mp=vec2(p.x,2.*fy-p.y);vec2 mg;float mf=field(mp,mg);vec4 m=shade(mp,mf,mg,1.);",
+    "float k=.26*clamp(1.-(p.y-fy)/(uCap.w*1.3),0.,1.);o=m*k+o*(1.-m.a*k);}",
+    "vec2 g;float f=field(p,g);vec4 b=shade(p,f,g,1.);o=b+o*(1.-b.a);",
+    "gl_FragColor=o;}",
+  ].join("\n");
+
+  function compile(type: number, src: string): WebGLShader | null {
+    const sh = gl!.createShader(type);
+    if (!sh) return null;
+    gl!.shaderSource(sh, src);
+    gl!.compileShader(sh);
+    return gl!.getShaderParameter(sh, gl!.COMPILE_STATUS) ? sh : null;
+  }
+  const vs = compile(gl.VERTEX_SHADER, VS);
+  const fs = compile(gl.FRAGMENT_SHADER, FS);
+  const prog = gl.createProgram();
+  if (!vs || !fs || !prog) {
+    root.classList.add("sig-hg--flat");
+    return () => canvas.remove();
+  }
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(aLoc);
+  gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+  const U: Record<string, WebGLUniformLocation | null> = {};
+  for (const n of ["uRes", "uDpr", "uCap", "uBlob", "uIn", "uDrops", "uT", "uLight", "uTint", "uSoft", "uSide", "uRim", "uFloor", "uBack", "uFront"]) U[n] = gl.getUniformLocation(prog, n);
+  gl.uniform3f(U.uTint, tint[0], tint[1], tint[2]);
+  ["uSoft", "uSide", "uRim", "uFloor", "uBack", "uFront"].forEach((n, i) => gl!.uniform3f(U[n], room[i][0], room[i][1], room[i][2]));
 
   let w = 0;
   let h = 0;
-  let cell = 2;
-  let gw = 0;
-  let gh = 0;
-  let field = new Float32Array(0);
-  let img: ImageData | null = null;
-  const off = document.createElement("canvas");
-  const octx = off.getContext("2d") as CanvasRenderingContext2D;
-  const layer = sigCanvas(root, "sig-hg__metal", o.maxDpr, () => {
-    size();
-    loop.kick();
-  });
+  let dpr = 1;
   function size() {
     w = root.clientWidth;
     h = root.clientHeight;
-    cell = layer.w * layer.h > 200000 ? 2.5 : 2;
-    gw = Math.ceil(layer.w / cell);
-    gh = Math.ceil(layer.h / cell);
-    field = new Float32Array(gw * gh);
-    off.width = gw;
-    off.height = gh;
-    img = octx.createImageData(gw, gh);
+    dpr = Math.min(window.devicePixelRatio || 1, o.maxDpr);
+    canvas.width = Math.round((w + PAD * 2) * dpr);
+    canvas.height = Math.round((h + PAD * 2) * dpr);
+    gl!.viewport(0, 0, canvas.width, canvas.height);
   }
+  const ro = new ResizeObserver(() => {
+    size();
+    loop.kick();
+  });
 
   // Liquid state.
   const blob = { x: 0, y: 0, vx: 0, vy: 0, r: 0 };
   const inner = [0, 1, 2].map((i) => ({ phase: i * 2.1, x: 0, y: 0 }));
   const drops: Drop[] = [];
+  const dropData = new Float32Array(MAXD * 3);
+  const inData = new Float32Array(9);
   let mass = 1;
   let hot = false;
   let tx = 0;
@@ -32283,7 +32317,8 @@ function mountMercury(root: HTMLElement, o: MercuryButtonOptions): () => void {
     if (reduced) return;
     const cx = PAD + w / 2;
     const cy = PAD + h / 2;
-    const n = Math.round(o.droplets);
+    const n = Math.min(MAXD, Math.round(o.droplets));
+    drops.length = 0;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
       const sp = 220 + Math.random() * 200;
@@ -32296,9 +32331,7 @@ function mountMercury(root: HTMLElement, o: MercuryButtonOptions): () => void {
   }
 
   const frame = (t: number, dt: number) => {
-    const { ctx, dpr } = layer;
-    if (!gw || root.clientWidth !== w || root.clientHeight !== h) size();
-    if (!img) return true;
+    if (!w || root.clientWidth !== w || root.clientHeight !== h) size();
     const cx = PAD + w / 2;
     const cy = PAD + h / 2;
     const R = h / 2;
@@ -32345,10 +32378,11 @@ function mountMercury(root: HTMLElement, o: MercuryButtonOptions): () => void {
     lightY += ((hot ? (ty - PAD) / h : 0.1) - lightY) * Math.min(1, dt * 4);
     mass += (1 - mass) * Math.min(1, dt * (drops.length ? 0.6 : 3));
     const tt = reduced ? 0 : t;
-    for (const b of inner) {
+    inner.forEach((b, i) => {
       b.x = cx + Math.sin(tt * 0.7 + b.phase) * (w / 2 - R) * 0.9;
       b.y = cy + Math.sin(tt * 1.3 + b.phase * 1.7) * R * 0.32;
-    }
+      inData.set([b.x, b.y, R * 0.42], i * 3);
+    });
 
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i];
@@ -32360,122 +32394,29 @@ function mountMercury(root: HTMLElement, o: MercuryButtonOptions): () => void {
       d.y += d.vy * dt;
       if (d.age > 0.6 && Math.hypot(d.x - d.ax, d.y - d.ay) < R * 0.4) drops.splice(i, 1);
     }
+    dropData.fill(0);
+    drops.forEach((d, i) => dropData.set([d.x, d.y, d.r], i * 3));
 
-    // Field: capsule body + pointer blob + inner currents + droplets.
+    const g = gl!;
     const Rb = R * (0.93 + 0.07 * mass) * (1 + (reduced ? 0 : Math.sin(tt * 2.3) * 0.012));
-    const R2 = Rb * Rb;
-    const br2 = blob.r * blob.r * 0.9;
-    const ir2 = (R * 0.42) * (R * 0.42);
-    for (let j = 0; j < gh; j++) {
-      const y = (j + 0.5) * cell;
-      for (let i = 0; i < gw; i++) {
-        const x = (i + 0.5) * cell;
-        const ax = Math.max(x0, Math.min(x1, x));
-        let d2 = (x - ax) * (x - ax) + (y - cy) * (y - cy);
-        let f = R2 / Math.max(d2, 1);
-        d2 = (x - blob.x) * (x - blob.x) + (y - blob.y) * (y - blob.y);
-        f += br2 / Math.max(d2, 1);
-        for (let k = 0; k < 3; k++) {
-          const b = inner[k];
-          d2 = (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y);
-          f += (ir2 / Math.max(d2, 1)) * 0.35;
-        }
-        for (let k = 0; k < drops.length; k++) {
-          const d = drops[k];
-          d2 = (x - d.x) * (x - d.x) + (y - d.y) * (y - d.y);
-          f += (d.r * d.r) / Math.max(d2, 1);
-        }
-        field[j * gw + i] = f;
-      }
-    }
-
-    // Shade: normal from the field gradient, reflect into the room, add a pointer key light.
-    const data = img.data;
-    const lx = (lightX - 0.5) * 1.4;
-    const ly = (lightY - 0.5) * 1.4 - 0.5;
-    const ll = Math.hypot(lx, ly, 1);
-    const Lx = lx / ll;
-    const Ly = ly / ll;
-    const Lz = 1 / ll;
-    const TH = 1.25;
-    for (let j = 0; j < gh; j++) {
-      for (let i = 0; i < gw; i++) {
-        const idx = j * gw + i;
-        const f = field[idx];
-        const p = idx * 4;
-        if (f < 0.9) {
-          data[p + 3] = 0;
-          continue;
-        }
-        const fl = field[j * gw + Math.max(0, i - 1)];
-        const fr = field[j * gw + Math.min(gw - 1, i + 1)];
-        const fu = field[Math.max(0, j - 1) * gw + i];
-        const fd = field[Math.min(gh - 1, j + 1) * gw + i];
-        let gxv = fl - fr;
-        let gyv = fu - fd;
-        const gl = Math.hypot(gxv, gyv) || 1;
-        gxv /= gl;
-        gyv /= gl;
-        // 1/sqrt(f) is the normalised distance to the surface axis: a cylinder profile, flattened a little like a pooled liquid.
-        const q = Math.min(1, 1 / Math.sqrt(f));
-        const tilt = Math.pow(q, TH);
-        const s = Math.sqrt(Math.max(0, 1 - tilt * tilt));
-        const nx = gxv * tilt;
-        const ny = gyv * tilt;
-        const nz = s;
-        // Reflection of a straight-on view ray.
-        const ry = 2 * nz * ny;
-        const rx = 2 * nz * nx;
-        let k = Math.round(((Math.max(-1, Math.min(1, ry + rx * 0.08)) + 1) / 2) * 255);
-        k = k < 0 ? 0 : k > 255 ? 255 : k;
-        let r = lut[k * 3];
-        let g = lut[k * 3 + 1];
-        let b = lut[k * 3 + 2];
-        // Softbox windows in the upper reflection.
-        if (ry < -0.35 && rx > -0.55 && rx < -0.15) {
-          r += 40;
-          g += 40;
-          b += 40;
-        }
-        // Key light (Blinn-Phong with the view straight on).
-        const hx = Lx;
-        const hy = Ly;
-        const hz = Lz + 1;
-        const hl = Math.hypot(hx, hy, hz);
-        const spec = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 60) * 255;
-        r += spec;
-        g += spec;
-        b += spec;
-        data[p] = r;
-        data[p + 1] = g;
-        data[p + 2] = b;
-        data[p + 3] = Math.min(1, (f - 0.9) / 0.2) * 255;
-      }
-    }
-    octx.putImageData(img, 0, 0);
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, layer.w, layer.h);
-    // Contact shadow on the floor.
-    const sh = ctx.createRadialGradient(cx, cy + R * 1.05, 0, cx, cy + R * 1.05, w * 0.55);
-    sh.addColorStop(0, "rgba(0,0,0,0.5)");
-    sh.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.save();
-    ctx.translate(cx, cy + R * 1.05);
-    ctx.scale(1, 0.16);
-    ctx.translate(-cx, -(cy + R * 1.05));
-    ctx.fillStyle = sh;
-    ctx.fillRect(0, 0, layer.w, layer.h);
-    ctx.restore();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(off, 0, 0, gw * cell, gh * cell);
+    g.uniform2f(U.uRes, w + PAD * 2, h + PAD * 2);
+    g.uniform1f(U.uDpr, dpr);
+    g.uniform4f(U.uCap, cx, cy, Math.max(0, w / 2 - R), Rb);
+    g.uniform3f(U.uBlob, blob.x, blob.y, blob.r);
+    g.uniform3fv(U.uIn, inData);
+    g.uniform3fv(U.uDrops, dropData);
+    g.uniform1f(U.uT, tt);
+    g.uniform2f(U.uLight, lightX, lightY);
+    g.clearColor(0, 0, 0, 0);
+    g.clear(g.COLOR_BUFFER_BIT);
+    g.drawArrays(g.TRIANGLES, 0, 3);
 
     root.style.setProperty("--hg-split", (1 - mass).toFixed(3));
-    if (reduced) return false;
-    return true;
+    return !reduced;
   };
+  size();
   const loop = sigLoop(root, frame);
+  ro.observe(root);
 
   const move = (e: PointerEvent) => {
     touched = true;
@@ -32509,7 +32450,9 @@ function mountMercury(root: HTMLElement, o: MercuryButtonOptions): () => void {
   root.addEventListener("blur", leave);
   return () => {
     loop.stop();
-    layer.destroy();
+    ro.disconnect();
+    gl!.getExtension("WEBGL_lose_context")?.loseContext();
+    canvas.remove();
     root.removeEventListener("pointermove", move);
     root.removeEventListener("pointerenter", move);
     root.removeEventListener("pointerleave", leave);
@@ -32566,13 +32509,14 @@ export function MercuryButtonStage({ children, className }: { children: ReactNod
 <style>
   html, body { margin: 0; height: 100%; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-  :root { --hg-text: #1a1f26; --hg-ring: #31353c; --hg-room: #d9dbde; --hg-room-lo: #a9adb3; --hg-floor: #a9adb2; --hg-room-hi: rgba(255,255,255,0.75); --hg-shadow: rgba(26,31,38,0.4); }
+  :root { --hg-text: #f4f6f9; --hg-ring: #f5f7fa; --hg-room: #101114; --hg-room-lo: #060708; --hg-floor: #1b1c20; --hg-room-hi: rgba(70,74,84,0.55); --hg-shadow: rgba(244,246,249,0.4); }
   .sig-hg-stage { position: relative; min-height: 100%; }
-.sig-hg { --hg-split: 0; position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 300px; height: 86px; padding: 0 34px; border: 0; border-radius: 43px; background: transparent; cursor: pointer; color: var(--hg-text); font: 700 20px/1 var(--font-display, system-ui, sans-serif); letter-spacing: -0.01em; -webkit-tap-highlight-color: transparent; }
+.sig-hg { --hg-split: 0; position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 300px; height: 86px; padding: 0 34px; border: 0; border-radius: 43px; background: transparent; cursor: pointer; color: var(--hg-text); font: 600 19px/1 var(--font-display, system-ui, sans-serif); letter-spacing: 0.005em; -webkit-tap-highlight-color: transparent; }
 .sig-hg:focus-visible { outline: 2px solid var(--hg-ring); outline-offset: 8px; }
+.sig-hg--flat { background: linear-gradient(180deg, #fafbfc 0%, #b9c0c8 18%, #2a2e34 46%, #15181c 62%, #6a7079 86%, #c9ced4 100%); box-shadow: 0 18px 30px -16px rgba(0,0,0,.8); }
 .sig-hg__metal { position: absolute; z-index: 0; left: -70px; top: -70px; width: calc(100% + 140px); height: calc(100% + 140px); pointer-events: none; }
-.sig-hg__label { position: relative; z-index: 1; white-space: nowrap; text-shadow: 0 1px 0 rgba(255,255,255,.55), 0 -1px 0 rgba(0,0,0,.25); opacity: calc(1 - var(--hg-split) * 2.4); transform: scale(calc(1 - var(--hg-split) * .3)); }
-.sig-hg-stage { display: grid; place-items: center; overflow: hidden; background: radial-gradient(80% 70% at 20% 8%, var(--hg-room-hi), transparent 60%), linear-gradient(180deg, var(--hg-room) 0%, var(--hg-room-lo) 100%); }
+.sig-hg__label { position: relative; z-index: 1; white-space: nowrap; text-shadow: 0 1px 1px rgba(0,0,0,.55), 0 0 14px rgba(0,0,0,.35); opacity: calc(1 - var(--hg-split) * 2.4); transform: scale(calc(1 - var(--hg-split) * .3)); transition: opacity .2s; }
+.sig-hg-stage { display: grid; place-items: center; overflow: hidden; background: radial-gradient(70% 60% at 50% -6%, var(--hg-room-hi), transparent 72%), radial-gradient(60% 40% at 50% 100%, var(--hg-floor), transparent 75%), linear-gradient(180deg, var(--hg-room) 0%, var(--hg-room-lo) 100%); }
 .sig-grain { position: absolute; inset: 0; z-index: 6; pointer-events: none; mix-blend-mode: overlay; box-shadow: inset 0 0 140px rgba(0,0,0,.2); background-image: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''200'' height=''200''%3E%3Cfilter id=''g''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.85'' numOctaves=''2'' stitchTiles=''stitch''/%3E%3CfeColorMatrix values=''0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0''/%3E%3C/filter%3E%3Crect width=''200'' height=''200'' filter=''url(%23g)''/%3E%3C/svg%3E"); }
 </style>
 </head>
@@ -32640,37 +32584,6 @@ function sigLoop(el, frame) {
   };
 }
 
-/** A decorative canvas whose backing store follows its CSS size (DPR capped). */
-function sigCanvas(parent, className, maxDpr, onResize) {
-  const canvas = document.createElement("canvas");
-  canvas.className = className;
-  canvas.setAttribute("aria-hidden", "true");
-  parent.appendChild(canvas);
-  const ctx = canvas.getContext("2d");
-  const layer = { canvas, ctx, w: 1, h: 1, dpr: 1, destroy: () => {} };
-  const measure = (silent) => {
-    const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    const w = Math.max(1, Math.round(r.width));
-    const h = Math.max(1, Math.round(r.height));
-    if (w === layer.w && h === layer.h && dpr === layer.dpr && canvas.width > 1) return;
-    layer.w = w;
-    layer.h = h;
-    layer.dpr = dpr;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    if (!silent) onResize();
-  };
-  const ro = new ResizeObserver(() => measure());
-  ro.observe(canvas);
-  measure(true);
-  layer.destroy = () => {
-    ro.disconnect();
-    canvas.remove();
-  };
-  return layer;
-}
-
 function sigRgb(hex) {
   let h = hex.replace("#", "");
   if (h.length === 3) h = h.replace(/./g, "$&$&");
@@ -32681,58 +32594,123 @@ function sigRgb(hex) {
 function mountMercury(root, o) {
   
   const PAD = 70;
+  const MAXD = 12;
   const reduced = sigReduced();
-  const [tr, tg, tb] = sigRgb(o.tint);
-  // Environment: vertical bands of the reflected room, sampled by the reflection vector.
-  const ENVS = {
-    studio: [[-1, 255, 255, 255], [-0.55, 238, 242, 247], [-0.2, 198, 206, 216], [0.14, 150, 158, 170], [0.32, 34, 38, 46], [0.48, 70, 76, 84], [0.78, 156, 162, 170], [1, 226, 230, 236]],
-    sunset: [[-1, 255, 248, 232], [-0.55, 255, 222, 182], [-0.2, 244, 172, 128], [0.14, 196, 112, 104], [0.32, 40, 24, 36], [0.48, 76, 50, 62], [0.78, 176, 126, 114], [1, 246, 214, 184]],
-    night: [[-1, 240, 236, 226], [-0.55, 214, 196, 160], [-0.2, 120, 128, 150], [0.14, 70, 78, 100], [0.32, 14, 16, 22], [0.48, 40, 44, 56], [0.78, 190, 150, 96], [1, 236, 206, 150]],
+  const tint = sigRgb(o.tint).map((c) => c / 255);
+  // Reflected studio, linear light: overhead softbox, tall left strip, cool right rim, floor, back wall, wall behind the camera.
+  const ROOMS = {
+    studio: [[3.2, 3.1, 3.0], [1.8, 1.75, 1.7], [0.75, 0.9, 1.15], [0.17, 0.16, 0.15], [0.06, 0.062, 0.07], [0.012, 0.012, 0.014]],
+    sunset: [[3.4, 2.2, 1.3], [2.4, 1.1, 0.55], [0.5, 0.6, 1.1], [0.24, 0.13, 0.08], [0.07, 0.035, 0.04], [0.016, 0.01, 0.012]],
+    night: [[0.9, 1.6, 2.6], [2.4, 0.5, 1.8], [0.3, 1.8, 2.2], [0.05, 0.06, 0.11], [0.03, 0.035, 0.07], [0.008, 0.01, 0.02]],
   };
-  const env = ENVS[o.env] || ENVS.studio;
-  const lut = new Uint8ClampedArray(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    const y = (i / 255) * 2 - 1;
-    let k = 0;
-    while (k < env.length - 2 && y > env[k + 1][0]) k++;
-    const a = env[k];
-    const b = env[k + 1];
-    const f = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0])));
-    const s = f * f * (3 - 2 * f);
-    lut[i * 3] = ((a[1] + (b[1] - a[1]) * s) * tr) / 255;
-    lut[i * 3 + 1] = ((a[2] + (b[2] - a[2]) * s) * tg) / 255;
-    lut[i * 3 + 2] = ((a[3] + (b[3] - a[3]) * s) * tb) / 255;
+  const room = ROOMS[o.env] || ROOMS.studio;
+
+  const canvas = document.createElement("canvas");
+  canvas.className = "sig-hg__metal";
+  canvas.setAttribute("aria-hidden", "true");
+  root.appendChild(canvas);
+  const gl = canvas.getContext("webgl", { premultipliedAlpha: true, antialias: false });
+  if (!gl) {
+    root.classList.add("sig-hg--flat");
+    return () => {
+      canvas.remove();
+      root.classList.remove("sig-hg--flat");
+    };
   }
+
+  const VS = "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
+  const FS = [
+    "precision highp float;",
+    "uniform vec2 uRes;uniform float uDpr;uniform vec4 uCap;uniform vec3 uBlob;uniform vec3 uIn[3];uniform vec3 uDrops[12];",
+    "uniform float uT;uniform vec2 uLight;uniform vec3 uTint;",
+    "uniform vec3 uSoft;uniform vec3 uSide;uniform vec3 uRim;uniform vec3 uFloor;uniform vec3 uBack;uniform vec3 uFront;",
+    "float term(vec2 p,vec3 b,float k,float s,inout vec2 g){vec2 d=p-b.xy;float d2=dot(d,d)+s;float r2=b.z*b.z*k;g-=2.*r2*d/(d2*d2);return r2/d2;}",
+    "float field(vec2 p,out vec2 g){g=vec2(0.);float ax=clamp(p.x,uCap.x-uCap.z,uCap.x+uCap.z);",
+    "float f=term(p,vec3(ax,uCap.y,uCap.w),1.,1.,g);f+=term(p,uBlob,.9,1.,g);",
+    "for(int i=0;i<3;i++){f+=term(p,uIn[i],.35,uIn[i].z*uIn[i].z*.8,g);}",
+    "for(int i=0;i<12;i++){f+=term(p,uDrops[i],1.,1.,g);}return f;}",
+    "float bx(vec2 p,vec2 c,vec2 h,float s){vec2 q=abs(p-c);return (1.-smoothstep(h.x-s,h.x+s,q.x))*(1.-smoothstep(h.y-s,h.y+s,q.y));}",
+    "vec3 env(vec3 r){",
+    "vec3 side=mix(uFloor,uBack*.7,smoothstep(-.22,.22,r.y));",
+    "side+=uFloor*.9*exp(-pow((r.y+.04)/.05,2.));",
+    "side+=uSoft*bx(r.xy,vec2(0.,.84),vec2(.58,.13),.07);",
+    "side+=uSide*bx(r.xy,vec2(-.9,.16),vec2(.08,.5),.06);",
+    "side+=uRim*bx(r.xy,vec2(.9,.1),vec2(.06,.42),.06);",
+    "vec3 c=mix(side,uBack,smoothstep(.15,.85,-r.z)*.8);",
+    "return mix(c,uFront+uSoft*.03*smoothstep(.1,.9,r.y),smoothstep(.2,.8,r.z));}",
+    "vec4 shade(vec2 p,float f,vec2 g,float wave){",
+    "float px=1./uDpr;float gl=max(length(g),1e-5);",
+    "float a=clamp((f-1.)/gl/px+.5,0.,1.);if(a<=0.)return vec4(0.);",
+    "vec2 out2=-g/gl;float q=min(1.,inversesqrt(max(f,1e-4)));float tilt=pow(q,1.25);",
+    "vec3 n=vec3(out2*tilt,sqrt(max(0.,1.-tilt*tilt)));n.y=-n.y;",
+    "float rip=(1.-tilt)*wave;n.xy+=rip*vec2(sin(p.x*.045+uT*1.3)+.6*sin(p.y*.09-uT*.9),cos(p.x*.03-uT*.7)+.5*cos(p.x*.07+p.y*.05+uT*1.1))*.03;n=normalize(n);",
+    "vec3 r=vec3(2.*n.z*n.x,2.*n.z*n.y,2.*n.z*n.z-1.);",
+    "float F=.72+.28*pow(1.-n.z,5.);",
+    "vec3 col=env(r)*uTint*F;",
+    "vec3 L=normalize(vec3((uLight.x-.5)*1.6,(.5-uLight.y)*1.6+.7,1.));vec3 H=normalize(L+vec3(0.,0.,1.));",
+    "col+=vec3(6.)*pow(max(dot(n,H),0.),150.);",
+    "col=1.-exp(-col*1.5);col=pow(col,vec3(1./2.2));return vec4(col*a,a);}",
+    "void main(){vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;",
+    "vec4 o=vec4(0.);",
+    "float fy=uCap.y+uCap.w;vec2 sd=vec2((p.x-uCap.x)/(uCap.z+uCap.w*1.1),(p.y-fy)/(uCap.w*.22));",
+    "float sh=.55*exp(-dot(sd,sd)*1.6);o=vec4(0.,0.,0.,sh);",
+    "if(p.y>fy){vec2 mp=vec2(p.x,2.*fy-p.y);vec2 mg;float mf=field(mp,mg);vec4 m=shade(mp,mf,mg,1.);",
+    "float k=.26*clamp(1.-(p.y-fy)/(uCap.w*1.3),0.,1.);o=m*k+o*(1.-m.a*k);}",
+    "vec2 g;float f=field(p,g);vec4 b=shade(p,f,g,1.);o=b+o*(1.-b.a);",
+    "gl_FragColor=o;}",
+  ].join("\n");
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    if (!sh) return null;
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+  }
+  const vs = compile(gl.VERTEX_SHADER, VS);
+  const fs = compile(gl.FRAGMENT_SHADER, FS);
+  const prog = gl.createProgram();
+  if (!vs || !fs || !prog) {
+    root.classList.add("sig-hg--flat");
+    return () => canvas.remove();
+  }
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const aLoc = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(aLoc);
+  gl.vertexAttribPointer(aLoc, 2, gl.FLOAT, false, 0, 0);
+  const U = {};
+  for (const n of ["uRes", "uDpr", "uCap", "uBlob", "uIn", "uDrops", "uT", "uLight", "uTint", "uSoft", "uSide", "uRim", "uFloor", "uBack", "uFront"]) U[n] = gl.getUniformLocation(prog, n);
+  gl.uniform3f(U.uTint, tint[0], tint[1], tint[2]);
+  ["uSoft", "uSide", "uRim", "uFloor", "uBack", "uFront"].forEach((n, i) => gl.uniform3f(U[n], room[i][0], room[i][1], room[i][2]));
 
   let w = 0;
   let h = 0;
-  let cell = 2;
-  let gw = 0;
-  let gh = 0;
-  let field = new Float32Array(0);
-  let img = null;
-  const off = document.createElement("canvas");
-  const octx = off.getContext("2d");
-  const layer = sigCanvas(root, "sig-hg__metal", o.maxDpr, () => {
-    size();
-    loop.kick();
-  });
+  let dpr = 1;
   function size() {
     w = root.clientWidth;
     h = root.clientHeight;
-    cell = layer.w * layer.h > 200000 ? 2.5 : 2;
-    gw = Math.ceil(layer.w / cell);
-    gh = Math.ceil(layer.h / cell);
-    field = new Float32Array(gw * gh);
-    off.width = gw;
-    off.height = gh;
-    img = octx.createImageData(gw, gh);
+    dpr = Math.min(window.devicePixelRatio || 1, o.maxDpr);
+    canvas.width = Math.round((w + PAD * 2) * dpr);
+    canvas.height = Math.round((h + PAD * 2) * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
   }
+  const ro = new ResizeObserver(() => {
+    size();
+    loop.kick();
+  });
 
   // Liquid state.
   const blob = { x: 0, y: 0, vx: 0, vy: 0, r: 0 };
   const inner = [0, 1, 2].map((i) => ({ phase: i * 2.1, x: 0, y: 0 }));
   const drops = [];
+  const dropData = new Float32Array(MAXD * 3);
+  const inData = new Float32Array(9);
   let mass = 1;
   let hot = false;
   let tx = 0;
@@ -32746,7 +32724,8 @@ function mountMercury(root, o) {
     if (reduced) return;
     const cx = PAD + w / 2;
     const cy = PAD + h / 2;
-    const n = Math.round(o.droplets);
+    const n = Math.min(MAXD, Math.round(o.droplets));
+    drops.length = 0;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
       const sp = 220 + Math.random() * 200;
@@ -32759,9 +32738,7 @@ function mountMercury(root, o) {
   }
 
   const frame = (t, dt) => {
-    const { ctx, dpr } = layer;
-    if (!gw || root.clientWidth !== w || root.clientHeight !== h) size();
-    if (!img) return true;
+    if (!w || root.clientWidth !== w || root.clientHeight !== h) size();
     const cx = PAD + w / 2;
     const cy = PAD + h / 2;
     const R = h / 2;
@@ -32808,10 +32785,11 @@ function mountMercury(root, o) {
     lightY += ((hot ? (ty - PAD) / h : 0.1) - lightY) * Math.min(1, dt * 4);
     mass += (1 - mass) * Math.min(1, dt * (drops.length ? 0.6 : 3));
     const tt = reduced ? 0 : t;
-    for (const b of inner) {
+    inner.forEach((b, i) => {
       b.x = cx + Math.sin(tt * 0.7 + b.phase) * (w / 2 - R) * 0.9;
       b.y = cy + Math.sin(tt * 1.3 + b.phase * 1.7) * R * 0.32;
-    }
+      inData.set([b.x, b.y, R * 0.42], i * 3);
+    });
 
     for (let i = drops.length - 1; i >= 0; i--) {
       const d = drops[i];
@@ -32823,122 +32801,29 @@ function mountMercury(root, o) {
       d.y += d.vy * dt;
       if (d.age > 0.6 && Math.hypot(d.x - d.ax, d.y - d.ay) < R * 0.4) drops.splice(i, 1);
     }
+    dropData.fill(0);
+    drops.forEach((d, i) => dropData.set([d.x, d.y, d.r], i * 3));
 
-    // Field: capsule body + pointer blob + inner currents + droplets.
+    const g = gl;
     const Rb = R * (0.93 + 0.07 * mass) * (1 + (reduced ? 0 : Math.sin(tt * 2.3) * 0.012));
-    const R2 = Rb * Rb;
-    const br2 = blob.r * blob.r * 0.9;
-    const ir2 = (R * 0.42) * (R * 0.42);
-    for (let j = 0; j < gh; j++) {
-      const y = (j + 0.5) * cell;
-      for (let i = 0; i < gw; i++) {
-        const x = (i + 0.5) * cell;
-        const ax = Math.max(x0, Math.min(x1, x));
-        let d2 = (x - ax) * (x - ax) + (y - cy) * (y - cy);
-        let f = R2 / Math.max(d2, 1);
-        d2 = (x - blob.x) * (x - blob.x) + (y - blob.y) * (y - blob.y);
-        f += br2 / Math.max(d2, 1);
-        for (let k = 0; k < 3; k++) {
-          const b = inner[k];
-          d2 = (x - b.x) * (x - b.x) + (y - b.y) * (y - b.y);
-          f += (ir2 / Math.max(d2, 1)) * 0.35;
-        }
-        for (let k = 0; k < drops.length; k++) {
-          const d = drops[k];
-          d2 = (x - d.x) * (x - d.x) + (y - d.y) * (y - d.y);
-          f += (d.r * d.r) / Math.max(d2, 1);
-        }
-        field[j * gw + i] = f;
-      }
-    }
-
-    // Shade: normal from the field gradient, reflect into the room, add a pointer key light.
-    const data = img.data;
-    const lx = (lightX - 0.5) * 1.4;
-    const ly = (lightY - 0.5) * 1.4 - 0.5;
-    const ll = Math.hypot(lx, ly, 1);
-    const Lx = lx / ll;
-    const Ly = ly / ll;
-    const Lz = 1 / ll;
-    const TH = 1.25;
-    for (let j = 0; j < gh; j++) {
-      for (let i = 0; i < gw; i++) {
-        const idx = j * gw + i;
-        const f = field[idx];
-        const p = idx * 4;
-        if (f < 0.9) {
-          data[p + 3] = 0;
-          continue;
-        }
-        const fl = field[j * gw + Math.max(0, i - 1)];
-        const fr = field[j * gw + Math.min(gw - 1, i + 1)];
-        const fu = field[Math.max(0, j - 1) * gw + i];
-        const fd = field[Math.min(gh - 1, j + 1) * gw + i];
-        let gxv = fl - fr;
-        let gyv = fu - fd;
-        const gl = Math.hypot(gxv, gyv) || 1;
-        gxv /= gl;
-        gyv /= gl;
-        // 1/sqrt(f) is the normalised distance to the surface axis: a cylinder profile, flattened a little like a pooled liquid.
-        const q = Math.min(1, 1 / Math.sqrt(f));
-        const tilt = Math.pow(q, TH);
-        const s = Math.sqrt(Math.max(0, 1 - tilt * tilt));
-        const nx = gxv * tilt;
-        const ny = gyv * tilt;
-        const nz = s;
-        // Reflection of a straight-on view ray.
-        const ry = 2 * nz * ny;
-        const rx = 2 * nz * nx;
-        let k = Math.round(((Math.max(-1, Math.min(1, ry + rx * 0.08)) + 1) / 2) * 255);
-        k = k < 0 ? 0 : k > 255 ? 255 : k;
-        let r = lut[k * 3];
-        let g = lut[k * 3 + 1];
-        let b = lut[k * 3 + 2];
-        // Softbox windows in the upper reflection.
-        if (ry < -0.35 && rx > -0.55 && rx < -0.15) {
-          r += 40;
-          g += 40;
-          b += 40;
-        }
-        // Key light (Blinn-Phong with the view straight on).
-        const hx = Lx;
-        const hy = Ly;
-        const hz = Lz + 1;
-        const hl = Math.hypot(hx, hy, hz);
-        const spec = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), 60) * 255;
-        r += spec;
-        g += spec;
-        b += spec;
-        data[p] = r;
-        data[p + 1] = g;
-        data[p + 2] = b;
-        data[p + 3] = Math.min(1, (f - 0.9) / 0.2) * 255;
-      }
-    }
-    octx.putImageData(img, 0, 0);
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, layer.w, layer.h);
-    // Contact shadow on the floor.
-    const sh = ctx.createRadialGradient(cx, cy + R * 1.05, 0, cx, cy + R * 1.05, w * 0.55);
-    sh.addColorStop(0, "rgba(0,0,0,0.5)");
-    sh.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.save();
-    ctx.translate(cx, cy + R * 1.05);
-    ctx.scale(1, 0.16);
-    ctx.translate(-cx, -(cy + R * 1.05));
-    ctx.fillStyle = sh;
-    ctx.fillRect(0, 0, layer.w, layer.h);
-    ctx.restore();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(off, 0, 0, gw * cell, gh * cell);
+    g.uniform2f(U.uRes, w + PAD * 2, h + PAD * 2);
+    g.uniform1f(U.uDpr, dpr);
+    g.uniform4f(U.uCap, cx, cy, Math.max(0, w / 2 - R), Rb);
+    g.uniform3f(U.uBlob, blob.x, blob.y, blob.r);
+    g.uniform3fv(U.uIn, inData);
+    g.uniform3fv(U.uDrops, dropData);
+    g.uniform1f(U.uT, tt);
+    g.uniform2f(U.uLight, lightX, lightY);
+    g.clearColor(0, 0, 0, 0);
+    g.clear(g.COLOR_BUFFER_BIT);
+    g.drawArrays(g.TRIANGLES, 0, 3);
 
     root.style.setProperty("--hg-split", (1 - mass).toFixed(3));
-    if (reduced) return false;
-    return true;
+    return !reduced;
   };
+  size();
   const loop = sigLoop(root, frame);
+  ro.observe(root);
 
   const move = (e) => {
     touched = true;
@@ -32972,7 +32857,9 @@ function mountMercury(root, o) {
   root.addEventListener("blur", leave);
   return () => {
     loop.stop();
-    layer.destroy();
+    ro.disconnect();
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    canvas.remove();
     root.removeEventListener("pointermove", move);
     root.removeEventListener("pointerenter", move);
     root.removeEventListener("pointerleave", leave);
@@ -32983,11 +32870,11 @@ function mountMercury(root, o) {
 }
 
   const OPTIONS = {
-    tint: "#dfe6ee",
+    tint: "#e9eef3",
     env: "studio",
-    reach: 24,
+    reach: 26,
     viscosity: 1,
-    droplets: 8,
+    droplets: 9,
     autoplay: false,
     maxDpr: 2,
   };
@@ -32996,7 +32883,7 @@ function mountMercury(root, o) {
 </script>
 </body>
 </html>
-', '{"label":"Pour mercury","tint":"#dfe6ee","env":"studio","reach":24,"viscosity":1,"droplets":8,"text":"#1a1f26"}'::jsonb
+', '{"label":"Pour mercury","tint":"#e9eef3","env":"studio","reach":26,"viscosity":1,"droplets":9,"text":"#f4f6f9"}'::jsonb
 from public.components c where c.library_key = 'mercury'
 on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
   html_source = excluded.html_source, generated_with = excluded.generated_with;
