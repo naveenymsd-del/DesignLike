@@ -45,6 +45,14 @@ const ARCHIVE = [
   { id: "32794666", t: "The stool", kind: "Studio" },
 ];
 
+/** Hero frames: the slideshow cycles through these with a shutter blink. */
+const HERO = [
+  { id: "32815515", alt: "A model in a red outfit against a red studio backdrop", n: "01", lens: "50mm, f/4, 1/160, ISO 100", cap: "Skincare campaign, 2026", pos: "50% 40%" },
+  { id: "33048507", alt: "A woman in a green saree among trees", n: "07", lens: "50mm, f/1.8, 1/320, ISO 200", cap: "Forest saree, Aarey", pos: "50% 30%" },
+  { id: "11988141", alt: "A woman in a black fedora lit from the side", n: "14", lens: "85mm, f/2, 1/160, ISO 100", cap: "Fedora, studio B", pos: "50% 30%" },
+  { id: "36951188", alt: "A woman in a red saree by the sea", n: "22", lens: "35mm, f/4, 1/500, ISO 100", cap: "Red saree, Worli sea face", pos: "50% 30%" },
+];
+
 const RATES = [
   { name: "Portrait session", price: "₹6,500", note: "1 hour in studio, 10 edited frames" },
   { name: "Editorial day", price: "₹45,000", note: "Up to 8 hours, crew and a shot list" },
@@ -59,7 +67,7 @@ ${R} .wrap{width:min(1320px,100% - 2 * clamp(18px,4cqi,56px));margin-inline:auto
 ${R} .meta{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:${MUTED};font-variant-numeric:tabular-nums}
 ${R} .meta i{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--red);vertical-align:1px}
 ${R} .serif{font-family:"Newsreader",${STACK.serif};font-weight:300}
-${R} em{font-family:"Newsreader",${STACK.serif};font-style:italic;font-weight:300;color:var(--redInk)}
+${R} em,${R} .state .em{font-family:"Newsreader",${STACK.serif};font-style:italic;font-weight:300;color:inherit;padding:0 .14em;margin:0 -.04em;background:linear-gradient(var(--red),var(--red)) 0 0/.34em 2px no-repeat,linear-gradient(var(--red),var(--red)) 0 0/2px .34em no-repeat,linear-gradient(var(--red),var(--red)) 0 100%/.34em 2px no-repeat,linear-gradient(var(--red),var(--red)) 0 100%/2px .34em no-repeat,linear-gradient(var(--red),var(--red)) 100% 0/.34em 2px no-repeat,linear-gradient(var(--red),var(--red)) 100% 0/2px .34em no-repeat,linear-gradient(var(--red),var(--red)) 100% 100%/.34em 2px no-repeat,linear-gradient(var(--red),var(--red)) 100% 100%/2px .34em no-repeat}
 /* button: red fill grows from the left edge, label rolls */
 ${R} .btn{position:relative;display:inline-flex;align-items:center;gap:12px;padding:14px 22px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(236,231,223,.35);font:500 14px/1 "Inter Tight",${STACK.sans};overflow:hidden;isolation:isolate;transform:translate(var(--mx,0),var(--my,0));transition:transform .5s cubic-bezier(.2,.9,.25,1.4),color .35s,box-shadow .35s}
 ${R} .btn::before{content:"";position:absolute;left:0;top:0;bottom:0;width:100%;z-index:-1;background:var(--red);clip-path:circle(0 at 0 50%);transition:clip-path .6s cubic-bezier(.7,0,.2,1)}
@@ -83,9 +91,26 @@ ${R} .hd nav a{color:rgba(236,231,223,.8);transition:color .3s}
 ${R} .hd nav a:is(:hover,:focus-visible){color:var(--redInk)}
 /* hero */
 ${R} .hero{position:relative;height:max(560px,var(--vh,100svh));overflow:hidden}
-${R} .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-${R}.anim .hero>img{transform:scale(1.08);filter:brightness(.4);transition:transform 2.6s cubic-bezier(.16,1,.3,1) 1.2s,filter 1.6s ease 1.2s}
-${R}.anim.is-in .hero>img{transform:none;filter:none}
+${R} .frames{position:absolute;inset:0}
+${R} .frames img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+${R} .frames img.on{opacity:1}
+${R}.anim .frames img.on{animation:pf-drift 7s linear both}
+${R}.anim:not(.is-in) .frames{transform:scale(1.08);filter:brightness(.4)}
+${R}.anim .frames{transition:transform 2.6s cubic-bezier(.16,1,.3,1) 1.2s,filter 1.6s ease 1.2s}
+@keyframes pf-drift{from{transform:scale(1.06)}to{transform:scale(1)}}
+${R} .blink{position:absolute;inset:0;z-index:3;pointer-events:none}
+${R} .blink i{position:absolute;left:0;right:0;height:50.5%;background:${BG};transform:scaleY(0);transition:transform .16s cubic-bezier(.7,0,.3,1)}
+${R} .blink i:first-child{top:0;transform-origin:50% 0}
+${R} .blink i:last-child{bottom:0;transform-origin:50% 100%}
+${R} .blink.shut-now i{transform:scaleY(1)}
+${R} .ticks{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+${R} .ticks b{width:22px;height:2px;background:rgba(236,231,223,.25);overflow:hidden}
+${R} .ticks b.on::after{content:"";display:block;height:100%;background:var(--red);animation:pf-tick 5.6s linear both}
+${R}:not(.anim) .ticks b.on::after,${R} .ticks b.hold::after{animation:none;width:100%}
+${R} .play{position:absolute;z-index:4;right:clamp(18px,4cqi,56px);top:clamp(200px,17cqi,230px);padding:6px 0;background:none;border:0;color:${MUTED};cursor:pointer;border-bottom:1px solid currentColor}
+${R} .play:is(:hover,:focus-visible){color:${INK}}
+${R} .play[hidden]{display:none}
+@keyframes pf-tick{from{width:0}to{width:100%}}
 ${R} .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,11,10,.92) 0%,rgba(11,11,10,.2) 42%,rgba(11,11,10,.35) 100%)}
 ${R} .hero .bot{position:absolute;z-index:2;left:clamp(18px,4cqi,56px);right:clamp(18px,4cqi,56px);bottom:clamp(22px,4cqi,48px)}
 ${R} .hero h1{font:400 clamp(72px,15.5cqi,250px)/.82 "Anton",${STACK.condensed};text-transform:uppercase;letter-spacing:-.01em}
@@ -93,16 +118,16 @@ ${R}.anim .hero h1 .wi{transform:translateY(102%);transition:transform 1.2s cubi
 ${R}.anim.is-in .hero h1 .wi{transform:none}
 ${R} .hero .row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px;margin-top:20px}
 ${R} .hero .row p{max-width:42ch;color:rgba(236,231,223,.86)}
-${R} .exif{position:absolute;z-index:2;right:clamp(18px,4cqi,56px);top:clamp(90px,10cqi,120px);text-align:right;display:grid;gap:6px}
+${R} .exif{text-shadow:0 1px 10px rgba(0,0,0,.6);position:absolute;z-index:2;right:clamp(18px,4cqi,56px);top:clamp(90px,10cqi,120px);text-align:right;display:grid;gap:6px}
 ${R} .late{transition:opacity .8s ease 2.2s}
 ${R}.anim:not(.is-in) .late{opacity:0}
 /* statement */
-${R} .state{padding:clamp(90px,12cqi,170px) 0}
+${R} .state{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(20px,5cqi,80px);align-items:end;padding:clamp(80px,10cqi,140px) 0}
+${R} .state>.meta{grid-column:1/-1}
 ${R} .state h2{font:300 clamp(40px,6.2cqi,96px)/1.02 "Newsreader",${STACK.serif};letter-spacing:-.03em;max-width:16ch;text-wrap:balance}
-${R} .state .em{font-style:italic;color:var(--redInk)}
 ${R}.anim .state h2 .wi{transform:translateY(100%);transition:transform 1s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i) * 45ms)}
 ${R}.anim .state h2.in .wi{transform:none}
-${R} .state p{margin:28px 0 0 auto;max-width:44ch;color:${MUTED};font-size:17px}
+${R} .state p{max-width:40ch;color:${MUTED};font-size:17px;padding-bottom:.6em}
 /* film strip */
 ${R} .strip{background:#141412;padding:22px 0;border-block:1px solid #24231f}
 ${R} .film{display:flex;gap:10px;overflow-x:auto;padding:0 clamp(18px,4cqi,56px) 10px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:var(--red) transparent}
@@ -197,6 +222,8 @@ ${R} .wt-cur.prev .vf-prev{opacity:1}
   ${R} .ix a .meta{grid-column:2}
   ${R} .ix .thumb{grid-row:span 2}
   ${R} .exif{display:none}
+  ${R} .play{top:84px}
+  ${R} .state{grid-template-columns:1fr}
 }
 @container (max-width:560px){
   ${R} .tile:nth-child(n){grid-column:span 12;aspect-ratio:4/3}
@@ -218,8 +245,10 @@ export function markup(o: Opts): string {
 <a class="btn" href="#pf-contact" data-magnet>${roll(cta)}</a>
 </header>
 <section class="hero" id="pf-top" aria-labelledby="pf-h1" data-cur="frame" data-exif="Frame 01, 50mm f/4">
-<img src="${img("32815515", 2000)}" alt="A model in a red outfit against a red studio backdrop" fetchpriority="high">
-<div class="exif late meta" aria-hidden="true"><span><i></i>Frame 01 / 36</span><span>50mm, f/4, 1/160, ISO 100</span><span>Skincare campaign, 2026</span></div>
+<div class="frames">${HERO.map((f, i) => `<img${i ? "" : ' class="on"'} src="${img(f.id, 2000)}" alt="${esc(f.alt)}" style="object-position:${f.pos}"${i ? ' loading="lazy"' : ' fetchpriority="high"'}>`).join("")}</div>
+<div class="blink" aria-hidden="true"><i></i><i></i></div>
+<button class="play late meta" type="button" data-play aria-pressed="false">Pause frames</button>
+<div class="exif late meta" aria-hidden="true"><span><i></i>Frame <span data-fn>01</span> / 36</span><span data-lens>${HERO[0].lens}</span><span data-cap>${HERO[0].cap}</span><span class="ticks">${HERO.map((_, i) => `<b${i ? "" : ' class="on"'}></b>`).join("")}</span></div>
 <div class="bot">
 <h1 id="pf-h1">${split(name, 0)}</h1>
 <div class="row late"><p>${esc(o.intro)}</p><a class="btn solid" href="#pf-contact" data-magnet>${roll(cta)}</a></div>
@@ -282,6 +311,58 @@ export function mount(root: HTMLElement, o: Opts): () => void {
     };
     ctx.frame(step);
   }
+  // Hero slideshow: a shutter blink, then the next frame and its EXIF line.
+  const frames = [...ctx.el.querySelectorAll<HTMLImageElement>(".frames img")];
+  const ticks = [...ctx.el.querySelectorAll<HTMLElement>(".ticks b")];
+  const blink = ctx.el.querySelector<HTMLElement>(".blink");
+  const fn = ctx.el.querySelector<HTMLElement>("[data-fn]");
+  const lens = ctx.el.querySelector<HTMLElement>("[data-lens]");
+  const cap = ctx.el.querySelector<HTMLElement>("[data-cap]");
+  let shown = 0;
+  let paused = false;
+  const timers: number[] = [];
+  const show = (i: number) => {
+    frames.forEach((f, k) => f.classList.toggle("on", k === i));
+    ticks.forEach((t, k) => {
+      t.classList.remove("on");
+      if (k === i) {
+        void t.offsetWidth;
+        t.classList.add("on");
+      }
+    });
+    if (fn) fn.textContent = HERO[i].n;
+    if (lens) lens.textContent = HERO[i].lens;
+    if (cap) cap.textContent = HERO[i].cap;
+    if (frames[i]) frames[i].alt = HERO[i].alt;
+    shown = i;
+  };
+  const next = () => {
+    if (paused || document.hidden) return;
+    blink?.classList.add("shut-now");
+    timers.push(window.setTimeout(() => {
+      show((shown + 1) % frames.length);
+      blink?.classList.remove("shut-now");
+    }, 190));
+  };
+  let cycle = 0;
+  if (!ctx.reduced && frames.length > 1) {
+    timers.push(window.setTimeout(() => {
+      cycle = window.setInterval(next, 5600);
+    }, 2400));
+  }
+  const play = ctx.el.querySelector<HTMLButtonElement>("[data-play]");
+  const toggle = () => {
+    paused = !paused;
+    if (play) {
+      play.setAttribute("aria-pressed", String(paused));
+      play.textContent = paused ? "Play frames" : "Pause frames";
+    }
+    ticks.forEach((t) => t.classList.toggle("hold", paused));
+  };
+  if (play) {
+    if (ctx.reduced || frames.length < 2) play.hidden = true;
+    else play.addEventListener("click", toggle);
+  }
   const layer = ctx.el.querySelector<HTMLElement>(".wt-cur");
   const vf = layer?.querySelector<HTMLElement>(".vf");
   const dot = layer?.querySelector<HTMLElement>(".vf-dot");
@@ -334,6 +415,9 @@ export function mount(root: HTMLElement, o: Opts): () => void {
     },
   );
   return () => {
+    window.clearInterval(cycle);
+    timers.forEach((t) => window.clearTimeout(t));
+    play?.removeEventListener("click", toggle);
     stop();
     ctx.done();
   };
