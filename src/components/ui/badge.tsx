@@ -37,5 +37,9 @@ export function TierBadge({ tier }: { tier: "free" | "premium" }) {
  */
 export function TierChip({ premium, className }: { premium: boolean; className?: string }) {
   if (!premium) return <span className={cn("chip-tier chip-free", className)}>Free</span>;
-  return <span className={cn("chip-tier chip-pro", className)}>Premium</span>;
+  return (
+    <span className={cn("chip-tier chip-pro", className)}>
+      <span>Premium</span>
+    </span>
+  );
 }
