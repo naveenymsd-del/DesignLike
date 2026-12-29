@@ -118,13 +118,127 @@ export function markup(o: Opts): string {
 </div>`;
 }
 
+/** Per-pixel pin renderer: chrome heads that reflect a studio, shafts and soft cast shadows. */
+const PIN_FRAG = `precision highp float;
+uniform sampler2D uTex;uniform vec2 uGrid;uniform float uGap;uniform vec2 uO;uniform vec2 uSize;uniform float uK;
+uniform vec3 uHi;uniform vec3 uMid;uniform vec3 uLo;uniform vec3 uShaft;uniform vec3 uPlate;
+float hAt(vec2 c){if(c.x<0.||c.y<0.||c.x>=uGrid.x||c.y>=uGrid.y)return -1.;return texture2D(uTex,(c+.5)/uGrid).r*1.3;}
+void main(){
+vec2 p=vec2(gl_FragCoord.x,uSize.y*uK-gl_FragCoord.y)/uK;
+vec2 c0=floor((p-uO)/uGap+.5);
+float lift=uGap*1.35;float r0=uGap*.4;
+float grain=fract(sin(dot(floor(p*vec2(.7,2.6)),vec2(12.9898,78.233)))*43758.5453);
+vec3 col=uPlate*(.9+.12*grain);
+float shadow=0.;float hole=1.;float bestH=-1.;float bestA=0.;vec3 headCol=vec3(0.);float shaftH=-1.;float shaftX=0.;
+for(int j=-2;j<=1;j++){for(int i=-1;i<=2;i++){
+vec2 c=c0+vec2(float(i),float(j));float hh=hAt(c);if(hh<0.)continue;
+vec2 base=uO+c*uGap;
+hole=min(hole,mix(.35,1.,smoothstep(r0*.62,r0*1.02,length(p-base))));
+vec2 sc=base+vec2(.55,.7)*lift*hh;
+shadow=max(shadow,(1.-smoothstep(r0*.35,r0*1.6,length(p-sc)))*smoothstep(.03,.2,hh)*.7);
+vec2 hc=base+vec2(-.28,.42)*lift*hh;float rr=r0*(1.+.3*hh);
+vec2 ba=hc-base;float l2=dot(ba,ba);
+if(l2>.04){float t=clamp(dot(p-base,ba)/l2,0.,1.);vec2 dv=p-base-ba*t;float dsh=length(dv);float sw=uGap*.085;
+if(dsh<sw&&hh*t>shaftH){shaftH=hh*t;shaftX=dot(dv,normalize(vec2(-ba.y,ba.x)))/sw;}}
+float dh=length(p-hc);
+if(dh<rr+1.&&hh>bestH){
+bestH=hh;bestA=clamp(rr-dh+.5,0.,1.);
+vec2 d=(p-hc)/rr;float z=sqrt(max(0.,1.-dot(d,d)));vec3 n=vec3(d.x,-d.y,z);
+vec3 r=vec3(2.*z*n.x,2.*z*n.y,2.*z*z-1.);
+vec3 Lk=normalize(vec3(-.55,.6,.6));float k=max(dot(r,Lk),0.);
+vec3 hc3=mix(uLo,uMid,smoothstep(-.3,.35,r.y));
+hc3=mix(hc3,uLo*.6,smoothstep(.15,-.25,r.y)*smoothstep(-.9,-.2,r.y)*.6);
+float lit=.15+.85*smoothstep(.05,.5,hh);hc3+=uHi*(smoothstep(.9,.96,k)*1.1+pow(k,5.)*.22)*lit;
+hc3+=uHi*.18*smoothstep(.75,1.,r.x)*smoothstep(-.2,.3,r.y);
+hc3*=.6+.4*smoothstep(1.,.7,length(d));
+hc3*=.42+.58*smoothstep(0.,.45,hh);
+headCol=hc3;}
+}}
+col*=hole;col*=1.-shadow;
+if(shaftH>-.5&&shaftH>=bestH-.02){col=uShaft*(.55+.6*(1.-abs(shaftX))*smoothstep(-1.,.4,-shaftX));}
+if(bestH>-.5)col=mix(col,headCol,bestA);
+gl_FragColor=vec4(col,1.);}`;
+
+function hex3(hex: string): [number, number, number] {
+  const s = hex.length === 4 ? hex.slice(1).replace(/./g, "$&$&") : hex.slice(1);
+  const v = parseInt(s, 16);
+  return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+}
+
+interface PinGL {
+  draw(h: Float32Array, cols: number, rows: number, gap: number, ox: number, oy: number, w: number, hgt: number, k: number): void;
+}
+
+/** Sets up the WebGL pin renderer, or returns null so the caller can fall back to Canvas 2D. */
+function pinGL(gl: WebGLRenderingContext, p: Palette): PinGL | null {
+  const sh = (type: number, src: string) => {
+    const s = gl.createShader(type);
+    if (!s) return null;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+  };
+  const vs = sh(gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}");
+  const fs = sh(gl.FRAGMENT_SHADER, PIN_FRAG);
+  const prog = gl.createProgram();
+  if (!vs || !fs || !prog) return null;
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(prog, "a");
+  gl.enableVertexAttribArray(a);
+  gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const U = (n: string) => gl.getUniformLocation(prog, n);
+  const set3 = (n: string, hex: string) => {
+    const c = hex3(hex);
+    gl.uniform3f(U(n), c[0], c[1], c[2]);
+  };
+  set3("uHi", p.pinHi);
+  set3("uMid", p.pinMid);
+  set3("uLo", p.pinLo);
+  set3("uShaft", p.shaft);
+  set3("uPlate", p.plate);
+  const uGrid = U("uGrid"), uGap = U("uGap"), uO = U("uO"), uSize = U("uSize"), uK = U("uK");
+  let bytes = new Uint8Array(1);
+  return {
+    draw(h, cols, rows, gap, ox, oy, w, hgt, k) {
+      const n = cols * rows;
+      if (bytes.length !== n) bytes = new Uint8Array(n);
+      for (let i = 0; i < n; i++) bytes[i] = Math.max(0, Math.min(255, Math.round((h[i] / 1.3) * 255)));
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, cols, rows, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, bytes);
+      gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+      gl.uniform2f(uGrid, cols, rows);
+      gl.uniform1f(uGap, gap);
+      gl.uniform2f(uO, ox, oy);
+      gl.uniform2f(uSize, w, hgt);
+      gl.uniform1f(uK, k);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+  };
+}
+
 export function mount(root: HTMLElement, o: Opts): () => void {
   const el = root.querySelector<HTMLElement>(".dl-pin");
   const canvas = el?.querySelector("canvas");
-  const ctx = canvas?.getContext("2d");
-  if (!el || !canvas || !ctx) return () => {};
-  const reduced = prefersReducedMotion();
+  if (!el || !canvas) return () => {};
   const p = pal(o);
+  // WebGL draws chrome pins per pixel; Canvas 2D is the fallback.
+  const glCtx = canvas.getContext("webgl", { antialias: false, alpha: false });
+  const renderer = glCtx ? pinGL(glCtx, p) : null;
+  const ctx = renderer ? null : canvas.getContext("2d");
+  if (!renderer && !ctx) return () => {};
+  const reduced = prefersReducedMotion();
   const L = listeners();
   const grain = addGrain(el, 0.05, 23);
   const liveRegion = el.querySelector<HTMLElement>("[data-live]");
@@ -186,7 +300,7 @@ export function mount(root: HTMLElement, o: Opts): () => void {
     W = canvas.offsetWidth;
     H = canvas.offsetHeight;
     if (!W || !H) return;
-    gap = Math.max(8, Math.sqrt((W * H) / 3400));
+    gap = Math.max(9, Math.sqrt((W * H) / (renderer ? 1500 : 3400)));
     cols = Math.floor(W / gap);
     rows = Math.floor(H / gap);
     const n = cols * rows;
@@ -196,7 +310,7 @@ export function mount(root: HTMLElement, o: Opts): () => void {
     imprint = new Float32Array(n);
     buildMask();
     if (reduced || o.card) h.set(wordMask);
-    buildHead(sizeCanvas(canvas, 1.75).k);
+    if (!renderer) buildHead(sizeCanvas(canvas, 1.75).k);
     awake = true;
   };
 
@@ -220,6 +334,11 @@ export function mount(root: HTMLElement, o: Opts): () => void {
 
   const draw = () => {
     const { k } = sizeCanvas(canvas, 1.75);
+    if (renderer) {
+      renderer.draw(h, cols, rows, gap, (W - (cols - 1) * gap) / 2, (H - (rows - 1) * gap) / 2, W, H, k);
+      return;
+    }
+    if (!ctx) return;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.clearRect(0, 0, W, H);
     const ox = (W - (cols - 1) * gap) / 2;

@@ -29,7 +29,7 @@ export const entry = makeEntry({
   group: "hero",
   summary: "A pin-art toy as a hero: thousands of steel pins hold your word in relief, and your pointer presses a hand imprint through them that slowly relaxes.",
   description:
-    "Pinscreen stages a pin-art toy like a product shot: an aluminium frame on a seamless studio sweep, a dark plate drilled with a few thousand steel pins and a soft contact shadow underneath. Your word is pressed up through the pins in relief, so it reads as raised metal rather than printed type.\n\nDrag across the screen (or just move a mouse over it) and a soft round imprint pushes the pins out from behind, as if a hand were pressing into the back of the toy. Each pin rides its own spring, so they rise with a small overshoot, lean toward the viewer, grow a touch nearer and cast a longer shadow down-right as they come up. The imprint relaxes back over a few seconds like memory foam, and the word always remains.\n\nIt is drawn on one canvas with pre-rendered pin heads and batched shadows and shafts, and it sleeps whenever the pins are still. Choose the finish (steel in a grey studio, brass on oxblood, or midnight steel), the word and how long the pins remember a touch.",
+    "Pinscreen stages a pin-art toy like a product shot: an aluminium frame on a seamless studio sweep, a dark plate drilled with a few thousand steel pins and a soft contact shadow underneath. Your word is pressed up through the pins in relief, so it reads as raised metal rather than printed type.\n\nDrag across the screen (or just move a mouse over it) and a soft round imprint pushes the pins out from behind, as if a hand were pressing into the back of the toy. Each pin rides its own spring, so they rise with a small overshoot, lean toward the viewer, grow a touch nearer and cast a longer shadow down-right as they come up. The imprint relaxes back over a few seconds like memory foam, and the word always remains.\n\nEvery pin is shaded per pixel in WebGL: a polished head that reflects the studio with a sharp key highlight, a lit shaft when it rises and a soft shadow on the plate, while resting pins sit dim in their holes so the word stands out in metal. Without WebGL it falls back to a Canvas 2D drawing, and it sleeps whenever the pins are still. Choose the finish (steel in a grey studio, brass on oxblood, or midnight steel), the word and how long the pins remember a touch.",
   controls,
   source,
   markup,
@@ -39,7 +39,7 @@ export const entry = makeEntry({
   label: "Introduction",
   pageBackground: "#dcd8d1",
   accessibility: `The headline is a real h1; the pinscreen is decorative and hidden from assistive tech. "Press a hand in" plays the same gesture for keyboard and switch users, and "Smooth the pins" clears it; both announce what happened. Touch drags inside the frame press the pins (the page scrolls everywhere else). With reduced motion the pins snap straight to their positions with no spring or entrance, and an imprint stays until you smooth it. ${SIGNATURE_ACCESSIBILITY_BASE}`,
-  tags: ["hero", "canvas", "pin art", "tactile", "packaging", "interactive", "relief", "product"],
+  tags: ["hero", "webgl", "shader", "canvas", "pin art", "tactile", "packaging", "interactive", "relief", "product"],
   tier: "premium",
   price: { amountMinor: 5500, currency: "USD" },
   featured: true,
