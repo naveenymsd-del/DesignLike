@@ -34,7 +34,7 @@ export function SiteFooter() {
       </div>
       <div className="flex flex-col gap-2 border-t border-rule px-[var(--gutter)] py-6 text-[0.8125rem] text-graphite sm:flex-row sm:justify-between">
         <p>© 2026 DesignLike. Original work by DesignLike Studio and credited creators.</p>
-        <p>Prices are shown in USD. Checkout is processed by PayPal.</p>
+        <p>Pro is billed through PayPal, or Razorpay in India.</p>
       </div>
     </footer>
   );

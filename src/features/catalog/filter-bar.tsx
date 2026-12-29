@@ -124,8 +124,6 @@ export function FilterBar({ query, typeOptions, showTypes, showTier, facets, gro
               <option value="featured">{query.q ? "best match" : "featured"}</option>
               <option value="popular">popular</option>
               <option value="newest">newest</option>
-              <option value="price-asc">price: low to high</option>
-              <option value="price-desc">price: high to low</option>
             </select>
             <IconChevronDown aria-hidden className="pointer-events-none absolute right-3.5 top-1/2 size-4 -translate-y-1/2 text-graphite" />
           </div>
