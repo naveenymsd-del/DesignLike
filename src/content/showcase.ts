@@ -3,6 +3,9 @@
  * these pieces come first, best first, in exactly this order. Everything else follows.
  */
 export const SHOWCASE: readonly string[] = [
+  "afterhours-city-website",
+  "living-bust-hero",
+  "span-house-website",
   "hitec-city-live-hero",
   "aerial-court-hero",
   "air-traffic",

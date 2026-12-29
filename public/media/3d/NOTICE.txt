@@ -1,0 +1,2 @@
+living-bust.glb is derived from GNM Head v4 by Google (https://github.com/google/GNM), licensed under the Apache License 2.0 (see LICENSE-GNM-Apache-2.0.txt).
+Modifications by DesignLike: one original face generated from the identity decoder with a fixed seed, nine expression shape keys baked from the expression decoder, and a per-vertex region attribute for the eyes and mouth.
