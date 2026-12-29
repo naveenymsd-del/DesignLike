@@ -22,7 +22,7 @@ const controls: ControlDef[] = [
       { value: "md", label: "Medium" },
       { value: "lg", label: "Large" },
     ],
-    default: "md",
+    default: "lg",
   },
   { name: "strength", label: "Magnetic strength", type: "range", min: 0, max: 1, step: 0.05, default: 0.6 },
   { name: "duration", label: "Bearing lap", type: "range", min: 800, max: 6000, step: 100, default: 3200, unit: "ms" },
@@ -58,16 +58,19 @@ export const MOB_CSS = `.mob-zone { position: relative; display: inline-grid; pl
 .mob-shadow, .mob-face, .mob-orbit, .mob-bead { position: absolute; pointer-events: none; }
 .mob-shadow { left: 7%; right: 7%; bottom: calc(-13 * var(--u)); height: calc(24 * var(--u)); z-index: -2; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(52,26,12,.55), rgba(52,26,12,.2) 62%, transparent); filter: blur(calc(5 * var(--u))); transition: opacity .5s, scale .5s cubic-bezier(.2,.8,.2,1); }
-.mob-orbit { left: -10%; right: -10%; top: -30%; bottom: -30%; z-index: -1; border-radius: 50%; rotate: -8deg; border: 1px solid color-mix(in srgb, var(--c), #2a1810 45%); opacity: .28; }
+.mob-orbit, .mob-btn::after { left: -10%; right: -10%; top: -30%; bottom: -30%; z-index: -1; border-radius: 50%; rotate: -8deg; scale: var(--tight, 1); background: conic-gradient(from 210deg, #fbfaf7, #9a948a 12%, #f4f1ea 22%, #57524b 35%, #d9d4cb 50%, #fdfcf9 62%, #7c766d 75%, #efebe4 88%, #fbfaf7); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5 * var(--u)), #000 calc(100% - 3 * var(--u))); mask: radial-gradient(farthest-side, transparent calc(100% - 3.5 * var(--u)), #000 calc(100% - 3 * var(--u))); }
+.mob-btn::after { content: ""; position: absolute; z-index: 3; pointer-events: none; clip-path: inset(50% 0 0 0); }
+.mob-btn::before { content: ""; position: absolute; inset: calc(-3 * var(--u)); z-index: 0; pointer-events: none; border-radius: calc((var(--r) + 3) * var(--u));
+  background: linear-gradient(180deg, #f6ebcf, #c9a35e 28%, #7a5a2a 50%, #b8924f 70%, #f1dfb2); box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(50,30,10,.45), inset 0 0 0 calc(.5 * var(--u)) rgba(255,255,255,.35); }
 .mob-face { inset: 0; overflow: hidden; border-radius: inherit; transition: background .35s, filter .4s;
-  background: radial-gradient(130% 110% at 26% -12%, rgba(255,255,255,.5), rgba(255,255,255,0) 46%), linear-gradient(180deg, var(--hi), var(--c) 46%, var(--lo));
+  background: radial-gradient(130% 110% at 26% -12%, rgba(255,255,255,.42), rgba(255,255,255,0) 46%), repeating-conic-gradient(from 0deg at 18% 50%, rgba(255,255,255,.055) 0 1.2deg, rgba(0,0,0,.04) 1.2deg 2.4deg, transparent 2.4deg 4deg), linear-gradient(180deg, var(--hi), var(--c) 46%, var(--lo));
   box-shadow: inset 0 calc(1.5 * var(--u)) 0 rgba(255,255,255,.55), inset 0 calc(-2 * var(--u)) calc(1 * var(--u)) rgba(0,0,0,.28), inset 0 calc(-12 * var(--u)) calc(18 * var(--u)) rgba(0,0,0,.16),
     inset calc(-4 * var(--u)) 0 calc(8 * var(--u)) calc(-3 * var(--u)) rgba(255,214,180,.35), 0 calc(1 * var(--u)) calc(1 * var(--u)) rgba(60,26,10,.4); }
-.mob-face::before { content: ""; position: absolute; left: 9%; right: 34%; top: 7%; height: 32%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,0)); opacity: .55; }
+.mob-face::before { content: ""; position: absolute; left: 7%; right: 38%; top: 6%; height: 26%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,0)); opacity: .4; }
 .mob-face::after { content: ""; position: absolute; inset: 0; translate: -130% 0; background: linear-gradient(105deg, transparent 32%, rgba(255,255,255,.42) 50%, transparent 68%); transition: translate 1.1s cubic-bezier(.2,.8,.2,1); }
 .mob-bead { left: 0; top: 0; width: calc(var(--h) * .3 * var(--u)); height: calc(var(--h) * .3 * var(--u)); border-radius: 50%;
-  background: radial-gradient(circle at 34% 30%, #fff 0 7%, #f2efe8 15%, #bdb8ae 40%, #605b54 70%, #2a2724 100%);
-  box-shadow: 0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(45,22,10,.38), inset calc(-1 * var(--u)) calc(-1.5 * var(--u)) calc(2 * var(--u)) rgba(0,0,0,.3); }
+  background: radial-gradient(circle at 36% 28%, #fff 0 6%, rgba(255,255,255,0) 13%), linear-gradient(172deg, #fbfaf6 0%, #d8d3ca 30%, #8f897f 46%, #2c2925 50%, #5b564f 58%, #c9c3b8 78%, #f4f1ea 100%);
+  box-shadow: 0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(45,22,10,.42), inset calc(-1 * var(--u)) calc(-1.5 * var(--u)) calc(2 * var(--u)) rgba(0,0,0,.35), inset 0 0 0 calc(.5 * var(--u)) rgba(0,0,0,.25); }
 .mob-content { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: .6em; text-shadow: 0 1px 0 rgba(0,0,0,.18); }
 .mob-icon { display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%; background: rgba(255,255,255,.16);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 2px rgba(0,0,0,.18); transition: rotate .7s cubic-bezier(.34,1.8,.5,1), background .3s, color .3s; }
@@ -138,6 +141,7 @@ export const ENGINE = `function mountMagneticOrbit(zone/*: HTMLElement*/, btn/*:
     bead.style.translate = (W / 2 + x - b / 2).toFixed(2) + "px " + (H / 2 + y - b / 2).toFixed(2) + "px";
     bead.style.scale = (0.84 + 0.2 * (near + 1) / 2).toFixed(3);
     bead.style.zIndex = near > 0 ? "3" : "-1";
+    btn.style.setProperty("--tight", st[8].toFixed(4));
   }
   function step(dt/*: number*/) {
     clock += dt;
@@ -277,14 +281,14 @@ export const entry: LibraryEntry = {
   group: "interactive",
   summary: "An enamel call-to-action that leans toward the cursor on a spring while a chrome bearing orbits it, passing behind and in front.",
   description:
-    "The button is a piece of fired enamel: a lacquered gradient face with a soft key light from the upper left, a warm rim on the far edge and a contact shadow that stays on the floor while the button leans. A small chrome bearing travels a tilted orbit around it and is depth-sorted every frame, so it slips behind the button on the far side and rolls across the front on the near side.\n\nMove toward it and the magnet wakes up. The button and its label lean toward the pointer on two damped springs, the bearing speeds up and its orbit tightens, a sheen sweeps the enamel and the magnet glyph swings round with a little overshoot. Move away and everything settles back to rest.\n\nIt is a real <button>, so keyboard, form and screen reader behaviour are native, and keyboard focus lights it exactly like hover. Every length scales with one CSS variable, and an optional demo mode lets it show itself off with a virtual pointer until a visitor reaches for it.",
+    "The button is made like a piece of jewellery: translucent fired enamel over a guilloché sunburst, set in a polished brass bezel, with a soft key light from the upper left and a contact shadow that stays on the floor while the button leans. A mirror-chrome bearing runs in a machined steel hoop around it. Hoop and bearing are depth-sorted, so they pass behind the button on the far side and across the front on the near side, and the hoop tightens with the orbit when the magnet wakes.\n\nMove toward it and the magnet wakes up. The button and its label lean toward the pointer on two damped springs, the bearing speeds up and its orbit tightens, a sheen sweeps the enamel and the magnet glyph swings round with a little overshoot. Move away and everything settles back to rest.\n\nIt is a real <button>, so keyboard, form and screen reader behaviour are native, and keyboard focus lights it exactly like hover. Every length scales with one CSS variable, and an optional demo mode lets it show itself off with a virtual pointer until a visitor reaches for it.",
   controls,
   generate(values) {
     const label = str(values, "label", "Feel the pull") || "Feel the pull";
     const bg = color(values, "background", "#b8361f");
     const fg = color(values, "textColor", "#fbf0e2");
     const radius = num(values, "radius", 40);
-    const sizeKey = str(values, "size", "md");
+    const sizeKey = str(values, "size", "lg");
     const safeSize = MOB_SIZES[sizeKey] ? sizeKey : "md";
     const size = MOB_SIZES[safeSize];
     const strength = num(values, "strength", 0.6);

@@ -14,7 +14,6 @@ interface MagneticOrbitOptions {
   /** Self-demonstrate with a virtual pointer until a real one arrives. */
   demo: boolean;
 }
-
 function mountMagneticOrbit(zone: HTMLElement, btn: HTMLElement, content: HTMLElement, bead: HTMLElement, shadow: HTMLElement, o: MagneticOrbitOptions): () => void {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ptr = { x: 0, y: 0, inside: false };
@@ -55,6 +54,7 @@ function mountMagneticOrbit(zone: HTMLElement, btn: HTMLElement, content: HTMLEl
     bead.style.translate = (W / 2 + x - b / 2).toFixed(2) + "px " + (H / 2 + y - b / 2).toFixed(2) + "px";
     bead.style.scale = (0.84 + 0.2 * (near + 1) / 2).toFixed(3);
     bead.style.zIndex = near > 0 ? "3" : "-1";
+    btn.style.setProperty("--tight", st[8].toFixed(4));
   }
   function step(dt: number) {
     clock += dt;
@@ -196,7 +196,7 @@ export default function Preview({ values, mode }: PreviewProps) {
   const bg = color(values, "background", "#b8361f");
   const fg = color(values, "textColor", "#fbf0e2");
   const radius = num(values, "radius", 40);
-  const sizeKey = str(values, "size", "md");
+  const sizeKey = str(values, "size", "lg");
   const size = MOB_SIZES[sizeKey] ?? MOB_SIZES.md;
   const strength = num(values, "strength", 0.6);
   const lap = num(values, "duration", 3200);
