@@ -3960,7 +3960,7 @@ delete from public.resource_files where resource_id = (select id from public.res
 
 -- resource: mission-control
 insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
-values ('mission-control', 'Mission control', 'A launch-operations console: live telemetry strips, an ascent trajectory, a mission clock, subsystem lights and an event log that ticks in.', 'Mission control is a complete operations dashboard dressed as a flight console. A mission clock counts up from liftoff while a second clock counts down to the next milestone; the ascent trajectory draws the flown path over the dashed plan, with every milestone marked and the vehicle pinging at the head of the line. Telemetry strips scroll like an oscilloscope in phosphor green, and the event log types new lines in as the flight goes on.
+values ('mission-control', 'Mission control', 'A launch-operations console: live telemetry strips, an ascent trajectory, a mission clock, subsystem lights and an event log that ticks in.', 'Mission control is a complete operations dashboard dressed as a flight console. A mission clock counts up from liftoff while a second clock counts down to the next milestone; the ascent trajectory draws the flown path over the dashed plan and the curve of the Earth, with a blue atmosphere glow on the limb,, with every milestone marked and the vehicle pinging at the head of the line. Telemetry strips scroll like an oscilloscope, and the event log types new lines in as the flight goes on.
 
 It is a real app screen, not a picture. Subsystem chips filter the status lights, the telemetry strips and the log together; the window toggle redraws the ground-network chart and station list; every chart has a crosshair tooltip that you can also drive with the arrow keys. The rail scrolls to each panel. Night console and day console themes, two densities and any accent colour are built in.
 
@@ -78754,8 +78754,8 @@ on conflict (component_id) do update set react_source = excluded.react_source, c
 
 -- component: mission-control
 insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
-select r.id, 'mission-control', 'Mission control', 'dashboard', '{"controls":[{"name":"accent","label":"Accent colour","type":"color","default":"#f0561d"},{"name":"theme","label":"Theme","type":"select","options":[{"value":"dark","label":"Night console"},{"value":"light","label":"Studio grey"}],"default":"light"},{"name":"density","label":"Density","type":"select","options":[{"value":"comfortable","label":"Comfortable"},{"value":"compact","label":"Compact"}],"default":"comfortable"},{"name":"company","label":"Sample company name","type":"text","default":"Halcyon Orbital","maxLength":32},{"name":"animate","label":"Animation","type":"toggle","default":true}],"defaults":{"accent":"#f0561d","theme":"light","density":"comfortable","company":"Halcyon Orbital","animate":true}}'::jsonb, '[]'::jsonb, ARRAY['Copy mission-control.tsx into your components folder (React 18+, no chart library needed).', 'Render <MissionControl /> inside a box with a height, e.g. a full-height app route.', 'Replace the seeded sample-data generator with your own data source.']::text[], '<div style={{ height: "100vh" }}>
-  <MissionControl company="Your company" theme="light" density="comfortable" />
+select r.id, 'mission-control', 'Mission control', 'dashboard', '{"controls":[{"name":"accent","label":"Accent colour","type":"color","default":"#ff6a2b"},{"name":"theme","label":"Theme","type":"select","options":[{"value":"dark","label":"Night console"},{"value":"light","label":"Studio grey"}],"default":"dark"},{"name":"density","label":"Density","type":"select","options":[{"value":"comfortable","label":"Comfortable"},{"value":"compact","label":"Compact"}],"default":"comfortable"},{"name":"company","label":"Sample company name","type":"text","default":"Halcyon Orbital","maxLength":32},{"name":"animate","label":"Animation","type":"toggle","default":true}],"defaults":{"accent":"#ff6a2b","theme":"dark","density":"comfortable","company":"Halcyon Orbital","animate":true}}'::jsonb, '[]'::jsonb, ARRAY['Copy mission-control.tsx into your components folder (React 18+, no chart library needed).', 'Render <MissionControl /> inside a box with a height, e.g. a full-height app route.', 'Replace the seeded sample-data generator with your own data source.']::text[], '<div style={{ height: "100vh" }}>
+  <MissionControl company="Your company" theme="dark" density="comfortable" />
 </div>', 'Charts are focusable with a text summary; arrow keys, Home and End step through samples and the readout is announced through a polite live region. Filters and the window toggle are buttons with aria-pressed, the rail buttons have accessible names, and status lights pair colour with shape and a written state. Animation stops with prefers-reduced-motion or the animation setting, leaving a complete still screen.', 'Uses SVG, Canvas 2D, CSS container queries and color-mix() (Chrome 111+, Safari 16.4+, Firefox 113+). Animation pauses when the dashboard is off screen or the tab is hidden.'
 from public.resources r where r.slug = 'mission-control' and r.is_sample
 on conflict (library_key) do update set name = excluded.name, component_type = excluded.component_type, preview_config = excluded.preview_config, dependencies = excluded.dependencies, installation_steps = excluded.installation_steps, usage_examples = excluded.usage_examples, accessibility_notes = excluded.accessibility_notes, browser_notes = excluded.browser_notes;
@@ -78771,13 +78771,13 @@ import { useEffect, useRef } from "react";
 
 const STYLES = `.mc-host { position: relative; height: 100%; container-type: inline-size; overflow: hidden; }
 .mc {
-  --bg: #030806; --panel: rgba(10, 24, 18, .72); --line: rgba(120, 255, 190, .11); --ink: #d9ffeb; --muted: rgba(190, 255, 222, .56);
-  --faint: rgba(190, 255, 222, .3); --good: #43e38c; --watch: #ffb547; --fault: #ff5a6e; --off: #6f8a7e;
+  --bg: #06080d; --panel: linear-gradient(180deg, rgba(20, 26, 38, .82), rgba(12, 16, 24, .82)); --line: rgba(170, 195, 255, .085); --ink: #e9eef8; --muted: rgba(205, 216, 238, .58);
+  --faint: rgba(205, 216, 238, .28); --good: #3ddc97; --watch: #ffb547; --fault: #ff5a6e; --off: #6c7689;
   --acc-ink: var(--acc); --glow: color-mix(in srgb, var(--acc) 55%, transparent);
   --pad: 16px; --gap: 12px; --r: 10px; --kpi-h: 96px; --row-a: 304px; --row-b: 248px; --fs: 13px;
   position: relative; height: 100%; display: grid; grid-template-columns: 64px 1fr; color: var(--ink); font-size: var(--fs);
   font-family: var(--font-sans, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
-  background: radial-gradient(120% 80% at 70% -10%, color-mix(in srgb, var(--acc) 9%, transparent), transparent 60%), radial-gradient(90% 70% at 0% 110%, rgba(40, 120, 255, .06), transparent 60%), var(--bg);
+  background: radial-gradient(120% 80% at 70% -10%, color-mix(in srgb, var(--acc) 7%, transparent), transparent 60%), radial-gradient(90% 70% at 0% 110%, rgba(60, 130, 255, .08), transparent 60%), var(--bg);
 }
 .mc[data-density="compact"] { --pad: 11px; --gap: 8px; --kpi-h: 80px; --row-a: 270px; --row-b: 220px; --fs: 12px; }
 .mc[data-theme="light"] {
@@ -78787,7 +78787,7 @@ const STYLES = `.mc-host { position: relative; height: 100%; container-type: inl
   background: radial-gradient(110% 80% at 80% -20%, #f2f0eb, transparent 60%), linear-gradient(180deg, #e8e6e1, #dedbd5);
 }
 .mc::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, .35)); }
+  background: radial-gradient(130% 100% at 50% 50%, transparent 62%, rgba(0, 0, 0, .4)); }
 .mc[data-theme="light"]::after { display: none; }
 .mc[data-theme="light"] .mc-rail { background: #1d1d20; color: #e9e7e2; border-right: 0; }
 .mc[data-theme="light"] .mc-rail .mc-nav { color: rgba(233, 231, 226, .55); }
@@ -78854,6 +78854,15 @@ const STYLES = `.mc-host { position: relative; height: 100%; container-type: inl
 .mc-plot { position: relative; flex: 1; min-height: 0; border-radius: 6px; }
 .mc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .mc-plot:focus-visible { outline-offset: 4px; }
+.mc-traj .mc-plot { margin: 0 calc(2px - var(--pad)) calc(2px - var(--pad)); border-radius: 0 0 var(--r) var(--r); overflow: hidden; }
+.mc-star { fill: #fff; }
+.mc-limb { fill: none; stroke: #9fd0ff; stroke-width: 1.2; opacity: .9; }
+.mc-atmo { fill: none; stroke: #4aa0ff; stroke-width: 22; opacity: .16; filter: blur(6px); }
+.mc-contour { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.mc-trail { fill: none; stroke-linecap: round; }
+.mc[data-theme="light"] .mc-star { display: none; }
+.mc[data-theme="light"] .mc-atmo { opacity: .1; }
+.mc[data-theme="light"] .mc-limb { stroke: #5b8fc4; }
 .mc-axis { font-size: 10px; fill: var(--muted); font-family: var(--font-mono, "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace); }
 .mc-gridl { stroke: var(--line); stroke-width: 1; }
 .mc-plan { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 5 5; }
@@ -78887,7 +78896,7 @@ const STYLES = `.mc-host { position: relative; height: 100%; container-type: inl
 .mc-strip-labels b { color: var(--ink); font-weight: 600; }
 
 .mc-bars { position: relative; flex: 1; min-height: 50px; margin-top: 6px; }
-.mc-bar { fill: var(--acc); opacity: .85; }
+.mc-bar { fill: var(--acc); opacity: .78; rx: 1.5; }
 .mc-bar.is-hot { opacity: 1; filter: drop-shadow(0 0 5px var(--glow)); }
 .mc-stations { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
 .mc-stations li { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; font-size: 11.5px; }
@@ -79389,8 +79398,18 @@ function mountMissionControl(root: HTMLElement, o: DashOptions): () => void {
     return 44 + (down / 2400) * (traj.w - 60);
   }
   function trajY(alt: number) {
-    return traj.h - 24 - (alt / 240) * (traj.h - 40);
+    return traj.h - 52 - (alt / 240) * (traj.h - 76);
   }
+  /** Earth curves away from the launch site: every point sinks by the limb''s sag at its x. */
+  function sag(x: number) {
+    const u = (x - 44) / Math.max(1, traj.w - 60);
+    return traj.h * 0.085 * u * u;
+  }
+  function Y(x: number, alt: number) {
+    return trajY(alt) + sag(x);
+  }
+  const starRand = rng(seed ^ 0x51a7);
+  const STARS = Array.from({ length: 70 }, () => [starRand(), starRand() * 0.8, 0.25 + starRand() * 0.9, 0.15 + starRand() * 0.6]);
   function renderTraj() {
     const [w, h] = size(trajEl);
     traj.w = w;
@@ -79398,41 +79417,64 @@ function mountMissionControl(root: HTMLElement, o: DashOptions): () => void {
     const plan: number[][] = [];
     for (let t = 0; t <= T_END; t += 10) {
       const f = flight(t);
-      plan.push([trajX(f.down), trajY(f.alt)]);
+      const x = trajX(f.down);
+      plan.push([x, Y(x, f.alt)]);
     }
     const pts: number[][] = [];
     for (let t = 0; t <= state.mt; t += 10) {
       const p = flown(t);
-      pts.push([trajX(p[0]), trajY(p[1])]);
+      const x = trajX(p[0]);
+      pts.push([x, Y(x, p[1])]);
     }
     const now = flown(state.mt);
-    pts.push([trajX(now[0]), trajY(now[1])]);
+    const nx = trajX(now[0]);
+    pts.push([nx, Y(nx, now[1])]);
     traj.pts = pts;
-    let s = ''<svg viewBox="0 0 '' + w + " " + h + ''" aria-hidden="true"><defs><linearGradient id="'' + fadeId + ''" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'' + o.accent + ''" stop-opacity="'' + (light ? 0.14 : 0.2) + ''"/><stop offset="1" stop-color="'' + o.accent + ''" stop-opacity="0"/></linearGradient></defs>'';
-    for (let a = 0; a <= 240; a += 60) s += ''<line class="mc-gridl" x1="44" x2="'' + (w - 16) + ''" y1="'' + trajY(a) + ''" y2="'' + trajY(a) + ''"/><text class="mc-axis" x="38" y="'' + (trajY(a) + 3) + ''" text-anchor="end">'' + a + "</text>";
-    for (let d = 0; d <= 2400; d += 600) s += ''<text class="mc-axis" x="'' + trajX(d) + ''" y="'' + (h - 6) + ''" text-anchor="middle">'' + d + (d === 2400 ? " km" : "") + "</text>";
-    s += ''<line class="mc-gridl" x1="'' + trajX(0) + ''" x2="'' + trajX(0) + ''" y1="8" y2="'' + trajY(0) + ''"/>'';
+    const arc = (alt: number) => {
+      let d = "";
+      for (let x = -20; x <= w + 20; x += 16) d += (d ? "L" : "M") + x.toFixed(1) + " " + Y(x, alt).toFixed(1);
+      return d;
+    };
+    const limb = arc(0);
+    const eg = fadeId + "e";
+    const tg = fadeId + "t";
+    let s = ''<svg viewBox="0 0 '' + w + " " + h + ''" aria-hidden="true"><defs>'' +
+      ''<linearGradient id="'' + fadeId + ''" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'' + o.accent + ''" stop-opacity="'' + (light ? 0.14 : 0.22) + ''"/><stop offset="1" stop-color="'' + o.accent + ''" stop-opacity="0"/></linearGradient>'' +
+      ''<linearGradient id="'' + eg + ''" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'' + (light ? "#c9d9ea" : "#16365e") + ''"/><stop offset=".08" stop-color="'' + (light ? "#b3c7dd" : "#0d2444") + ''"/><stop offset="1" stop-color="'' + (light ? "#9fb3c9" : "#03070f") + ''"/></linearGradient>'' +
+      ''<linearGradient id="'' + tg + ''" gradientUnits="userSpaceOnUse" x1="'' + (pts.length > 6 ? pts[pts.length - 7][0] : pts[0][0]) + ''" y1="0" x2="'' + nx + ''" y2="0"><stop offset="0" stop-color="'' + o.accent + ''" stop-opacity="0"/><stop offset=".7" stop-color="'' + o.accent + ''"/><stop offset="1" stop-color="#fff6e0"/></linearGradient></defs>'';
+    if (!light) for (const st of STARS) s += ''<circle class="mc-star" cx="'' + (st[0] * w).toFixed(1) + ''" cy="'' + (st[1] * h).toFixed(1) + ''" r="'' + (st[2] * 0.8).toFixed(2) + ''" opacity="'' + st[3].toFixed(2) + ''"/>'';
+    s += ''<path class="mc-atmo" d="'' + limb + ''"/>'';
+    s += ''<path fill="url(#'' + eg + '')" d="'' + limb + "L" + (w + 20) + " " + (h + 20) + "L-20 " + (h + 20) + ''Z"/>'';
+    s += ''<path class="mc-limb" d="'' + limb + ''"/>'';
+    for (let a = 60; a <= 240; a += 60) s += ''<path class="mc-contour" d="'' + arc(a) + ''"/><text class="mc-axis" x="12" y="'' + (Y(12, a) - 4).toFixed(1) + ''">'' + a + (a === 240 ? " km" : "") + "</text>";
+    for (let d = 600; d <= 2400; d += 600) {
+      const x = trajX(d);
+      s += ''<text class="mc-axis" x="'' + x + ''" y="'' + (Y(x, 0) + 16).toFixed(1) + ''" text-anchor="'' + (d === 2400 ? "end" : "middle") + ''" opacity=".8">'' + d + (d === 2400 ? " km" : "") + "</text>";
+    }
     s += ''<path class="mc-plan" d="'' + smooth(plan) + ''"/>'';
     const flownPath = smooth(pts);
-    s += ''<path fill="url(#'' + fadeId + '')" d="'' + flownPath + "L" + pts[pts.length - 1][0].toFixed(1) + " " + trajY(0) + "L" + pts[0][0] + " " + trajY(0) + ''Z"/>'';
+    let back = "";
+    for (let i = pts.length - 1; i >= 0; i--) back += "L" + pts[i][0].toFixed(1) + " " + Y(pts[i][0], 0).toFixed(1);
+    s += ''<path fill="url(#'' + fadeId + '')" d="'' + flownPath + back + ''Z"/>'';
     s += ''<path class="mc-flown" d="'' + flownPath + ''"/>'';
+    if (pts.length > 3) s += ''<path class="mc-trail" stroke="url(#'' + tg + '')" stroke-width="4.5" d="'' + smooth(pts.slice(-7)) + ''"/>'';
     EVENTS.slice(1).forEach((e, i) => {
       const f = flight(e.t);
       const x = trajX(f.down);
-      const y = trajY(f.alt);
+      const y = Y(x, f.alt);
       const done = e.t <= state.mt;
       s += ''<rect class="mc-evt'' + (done ? " is-done" : "") + ''" x="'' + (x - 4) + ''" y="'' + (y - 4) + ''" width="8" height="8" transform="rotate(45 '' + x + " " + y + '')"/>'';
       s += ''<text class="mc-evl" x="'' + x + ''" y="'' + (y + (i % 2 ? 18 : -10)) + ''" text-anchor="middle">'' + e.code + "</text>";
     });
     const v = pts[pts.length - 1];
-    s += ''<circle class="mc-ring" cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="6"/><circle class="mc-veh" cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="4.5"/>'';
+    s += ''<circle class="mc-ring" cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="6"/><circle class="mc-veh" cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="4.5"/><circle cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="1.8" fill="#fff"/>'';
     s += ''<text class="mc-direct" x="'' + (v[0] + 10) + ''" y="'' + (v[1] + 4) + ''">HX-7</text>'';
     if (state.trajHover >= 0 && state.trajHover < pts.length) {
       const p = pts[state.trajHover];
-      s += ''<line class="mc-cursor" x1="'' + p[0] + ''" x2="'' + p[0] + ''" y1="8" y2="'' + trajY(0) + ''"/><circle class="mc-dot" cx="'' + p[0] + ''" cy="'' + p[1] + ''" r="4.5"/>'';
+      s += ''<line class="mc-cursor" x1="'' + p[0] + ''" x2="'' + p[0] + ''" y1="8" y2="'' + Y(p[0], 0) + ''"/><circle class="mc-dot" cx="'' + p[0] + ''" cy="'' + p[1] + ''" r="4.5"/>'';
     }
     trajEl.innerHTML = s + "</svg>";
-    trajEl.setAttribute("aria-label", "Ascent trajectory. Altitude " + flight(state.mt).alt.toFixed(0) + " km at " + now[0].toFixed(0) + " km downrange. Use arrow keys to read each 10 second sample.");
+    trajEl.setAttribute("aria-label", "Ascent trajectory over the curve of the Earth. Altitude " + flight(state.mt).alt.toFixed(0) + " km at " + now[0].toFixed(0) + " km downrange. Use arrow keys to read each 10 second sample.");
   }
   function trajTip(i: number, kb: boolean) {
     state.trajHover = i;
@@ -79734,9 +79776,9 @@ export interface MissionControlProps {
 }
 
 export function MissionControl({
-  accent = "#f0561d",
+  accent = "#ff6a2b",
   density = "comfortable",
-  theme = "light",
+  theme = "dark",
   company = "Halcyon Orbital",
   animate = true,
   className,
@@ -79758,7 +79800,7 @@ export function MissionControl({
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Mission control (sample data)</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #e4e2dd; }
+  html, body { margin: 0; height: 100%; background: #06080d; }
   #app { position: relative; height: 100%; min-height: 720px; }
 </style>
 </head>
@@ -79767,13 +79809,13 @@ export function MissionControl({
 <script>
 const STYLES = `.mc-host { position: relative; height: 100%; container-type: inline-size; overflow: hidden; }
 .mc {
-  --bg: #030806; --panel: rgba(10, 24, 18, .72); --line: rgba(120, 255, 190, .11); --ink: #d9ffeb; --muted: rgba(190, 255, 222, .56);
-  --faint: rgba(190, 255, 222, .3); --good: #43e38c; --watch: #ffb547; --fault: #ff5a6e; --off: #6f8a7e;
+  --bg: #06080d; --panel: linear-gradient(180deg, rgba(20, 26, 38, .82), rgba(12, 16, 24, .82)); --line: rgba(170, 195, 255, .085); --ink: #e9eef8; --muted: rgba(205, 216, 238, .58);
+  --faint: rgba(205, 216, 238, .28); --good: #3ddc97; --watch: #ffb547; --fault: #ff5a6e; --off: #6c7689;
   --acc-ink: var(--acc); --glow: color-mix(in srgb, var(--acc) 55%, transparent);
   --pad: 16px; --gap: 12px; --r: 10px; --kpi-h: 96px; --row-a: 304px; --row-b: 248px; --fs: 13px;
   position: relative; height: 100%; display: grid; grid-template-columns: 64px 1fr; color: var(--ink); font-size: var(--fs);
   font-family: var(--font-sans, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
-  background: radial-gradient(120% 80% at 70% -10%, color-mix(in srgb, var(--acc) 9%, transparent), transparent 60%), radial-gradient(90% 70% at 0% 110%, rgba(40, 120, 255, .06), transparent 60%), var(--bg);
+  background: radial-gradient(120% 80% at 70% -10%, color-mix(in srgb, var(--acc) 7%, transparent), transparent 60%), radial-gradient(90% 70% at 0% 110%, rgba(60, 130, 255, .08), transparent 60%), var(--bg);
 }
 .mc[data-density="compact"] { --pad: 11px; --gap: 8px; --kpi-h: 80px; --row-a: 270px; --row-b: 220px; --fs: 12px; }
 .mc[data-theme="light"] {
@@ -79783,7 +79825,7 @@ const STYLES = `.mc-host { position: relative; height: 100%; container-type: inl
   background: radial-gradient(110% 80% at 80% -20%, #f2f0eb, transparent 60%), linear-gradient(180deg, #e8e6e1, #dedbd5);
 }
 .mc::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
-  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .16) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 60%, rgba(0, 0, 0, .35)); }
+  background: radial-gradient(130% 100% at 50% 50%, transparent 62%, rgba(0, 0, 0, .4)); }
 .mc[data-theme="light"]::after { display: none; }
 .mc[data-theme="light"] .mc-rail { background: #1d1d20; color: #e9e7e2; border-right: 0; }
 .mc[data-theme="light"] .mc-rail .mc-nav { color: rgba(233, 231, 226, .55); }
@@ -79850,6 +79892,15 @@ const STYLES = `.mc-host { position: relative; height: 100%; container-type: inl
 .mc-plot { position: relative; flex: 1; min-height: 0; border-radius: 6px; }
 .mc-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .mc-plot:focus-visible { outline-offset: 4px; }
+.mc-traj .mc-plot { margin: 0 calc(2px - var(--pad)) calc(2px - var(--pad)); border-radius: 0 0 var(--r) var(--r); overflow: hidden; }
+.mc-star { fill: #fff; }
+.mc-limb { fill: none; stroke: #9fd0ff; stroke-width: 1.2; opacity: .9; }
+.mc-atmo { fill: none; stroke: #4aa0ff; stroke-width: 22; opacity: .16; filter: blur(6px); }
+.mc-contour { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 4; }
+.mc-trail { fill: none; stroke-linecap: round; }
+.mc[data-theme="light"] .mc-star { display: none; }
+.mc[data-theme="light"] .mc-atmo { opacity: .1; }
+.mc[data-theme="light"] .mc-limb { stroke: #5b8fc4; }
 .mc-axis { font-size: 10px; fill: var(--muted); font-family: var(--font-mono, "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace); }
 .mc-gridl { stroke: var(--line); stroke-width: 1; }
 .mc-plan { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 5 5; }
@@ -79883,7 +79934,7 @@ const STYLES = `.mc-host { position: relative; height: 100%; container-type: inl
 .mc-strip-labels b { color: var(--ink); font-weight: 600; }
 
 .mc-bars { position: relative; flex: 1; min-height: 50px; margin-top: 6px; }
-.mc-bar { fill: var(--acc); opacity: .85; }
+.mc-bar { fill: var(--acc); opacity: .78; rx: 1.5; }
 .mc-bar.is-hot { opacity: 1; filter: drop-shadow(0 0 5px var(--glow)); }
 .mc-stations { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 5px; }
 .mc-stations li { display: grid; grid-template-columns: 1fr auto; gap: 3px 8px; font-size: 11.5px; }
@@ -80372,8 +80423,18 @@ function mountMissionControl(root, o) {
     return 44 + (down / 2400) * (traj.w - 60);
   }
   function trajY(alt) {
-    return traj.h - 24 - (alt / 240) * (traj.h - 40);
+    return traj.h - 52 - (alt / 240) * (traj.h - 76);
   }
+  /** Earth curves away from the launch site: every point sinks by the limb''s sag at its x. */
+  function sag(x) {
+    const u = (x - 44) / Math.max(1, traj.w - 60);
+    return traj.h * 0.085 * u * u;
+  }
+  function Y(x, alt) {
+    return trajY(alt) + sag(x);
+  }
+  const starRand = rng(seed ^ 0x51a7);
+  const STARS = Array.from({ length: 70 }, () => [starRand(), starRand() * 0.8, 0.25 + starRand() * 0.9, 0.15 + starRand() * 0.6]);
   function renderTraj() {
     const [w, h] = size(trajEl);
     traj.w = w;
@@ -80381,41 +80442,64 @@ function mountMissionControl(root, o) {
     const plan = [];
     for (let t = 0; t <= T_END; t += 10) {
       const f = flight(t);
-      plan.push([trajX(f.down), trajY(f.alt)]);
+      const x = trajX(f.down);
+      plan.push([x, Y(x, f.alt)]);
     }
     const pts = [];
     for (let t = 0; t <= state.mt; t += 10) {
       const p = flown(t);
-      pts.push([trajX(p[0]), trajY(p[1])]);
+      const x = trajX(p[0]);
+      pts.push([x, Y(x, p[1])]);
     }
     const now = flown(state.mt);
-    pts.push([trajX(now[0]), trajY(now[1])]);
+    const nx = trajX(now[0]);
+    pts.push([nx, Y(nx, now[1])]);
     traj.pts = pts;
-    let s = ''<svg viewBox="0 0 '' + w + " " + h + ''" aria-hidden="true"><defs><linearGradient id="'' + fadeId + ''" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'' + o.accent + ''" stop-opacity="'' + (light ? 0.14 : 0.2) + ''"/><stop offset="1" stop-color="'' + o.accent + ''" stop-opacity="0"/></linearGradient></defs>'';
-    for (let a = 0; a <= 240; a += 60) s += ''<line class="mc-gridl" x1="44" x2="'' + (w - 16) + ''" y1="'' + trajY(a) + ''" y2="'' + trajY(a) + ''"/><text class="mc-axis" x="38" y="'' + (trajY(a) + 3) + ''" text-anchor="end">'' + a + "</text>";
-    for (let d = 0; d <= 2400; d += 600) s += ''<text class="mc-axis" x="'' + trajX(d) + ''" y="'' + (h - 6) + ''" text-anchor="middle">'' + d + (d === 2400 ? " km" : "") + "</text>";
-    s += ''<line class="mc-gridl" x1="'' + trajX(0) + ''" x2="'' + trajX(0) + ''" y1="8" y2="'' + trajY(0) + ''"/>'';
+    const arc = (alt) => {
+      let d = "";
+      for (let x = -20; x <= w + 20; x += 16) d += (d ? "L" : "M") + x.toFixed(1) + " " + Y(x, alt).toFixed(1);
+      return d;
+    };
+    const limb = arc(0);
+    const eg = fadeId + "e";
+    const tg = fadeId + "t";
+    let s = ''<svg viewBox="0 0 '' + w + " " + h + ''" aria-hidden="true"><defs>'' +
+      ''<linearGradient id="'' + fadeId + ''" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'' + o.accent + ''" stop-opacity="'' + (light ? 0.14 : 0.22) + ''"/><stop offset="1" stop-color="'' + o.accent + ''" stop-opacity="0"/></linearGradient>'' +
+      ''<linearGradient id="'' + eg + ''" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'' + (light ? "#c9d9ea" : "#16365e") + ''"/><stop offset=".08" stop-color="'' + (light ? "#b3c7dd" : "#0d2444") + ''"/><stop offset="1" stop-color="'' + (light ? "#9fb3c9" : "#03070f") + ''"/></linearGradient>'' +
+      ''<linearGradient id="'' + tg + ''" gradientUnits="userSpaceOnUse" x1="'' + (pts.length > 6 ? pts[pts.length - 7][0] : pts[0][0]) + ''" y1="0" x2="'' + nx + ''" y2="0"><stop offset="0" stop-color="'' + o.accent + ''" stop-opacity="0"/><stop offset=".7" stop-color="'' + o.accent + ''"/><stop offset="1" stop-color="#fff6e0"/></linearGradient></defs>'';
+    if (!light) for (const st of STARS) s += ''<circle class="mc-star" cx="'' + (st[0] * w).toFixed(1) + ''" cy="'' + (st[1] * h).toFixed(1) + ''" r="'' + (st[2] * 0.8).toFixed(2) + ''" opacity="'' + st[3].toFixed(2) + ''"/>'';
+    s += ''<path class="mc-atmo" d="'' + limb + ''"/>'';
+    s += ''<path fill="url(#'' + eg + '')" d="'' + limb + "L" + (w + 20) + " " + (h + 20) + "L-20 " + (h + 20) + ''Z"/>'';
+    s += ''<path class="mc-limb" d="'' + limb + ''"/>'';
+    for (let a = 60; a <= 240; a += 60) s += ''<path class="mc-contour" d="'' + arc(a) + ''"/><text class="mc-axis" x="12" y="'' + (Y(12, a) - 4).toFixed(1) + ''">'' + a + (a === 240 ? " km" : "") + "</text>";
+    for (let d = 600; d <= 2400; d += 600) {
+      const x = trajX(d);
+      s += ''<text class="mc-axis" x="'' + x + ''" y="'' + (Y(x, 0) + 16).toFixed(1) + ''" text-anchor="'' + (d === 2400 ? "end" : "middle") + ''" opacity=".8">'' + d + (d === 2400 ? " km" : "") + "</text>";
+    }
     s += ''<path class="mc-plan" d="'' + smooth(plan) + ''"/>'';
     const flownPath = smooth(pts);
-    s += ''<path fill="url(#'' + fadeId + '')" d="'' + flownPath + "L" + pts[pts.length - 1][0].toFixed(1) + " " + trajY(0) + "L" + pts[0][0] + " " + trajY(0) + ''Z"/>'';
+    let back = "";
+    for (let i = pts.length - 1; i >= 0; i--) back += "L" + pts[i][0].toFixed(1) + " " + Y(pts[i][0], 0).toFixed(1);
+    s += ''<path fill="url(#'' + fadeId + '')" d="'' + flownPath + back + ''Z"/>'';
     s += ''<path class="mc-flown" d="'' + flownPath + ''"/>'';
+    if (pts.length > 3) s += ''<path class="mc-trail" stroke="url(#'' + tg + '')" stroke-width="4.5" d="'' + smooth(pts.slice(-7)) + ''"/>'';
     EVENTS.slice(1).forEach((e, i) => {
       const f = flight(e.t);
       const x = trajX(f.down);
-      const y = trajY(f.alt);
+      const y = Y(x, f.alt);
       const done = e.t <= state.mt;
       s += ''<rect class="mc-evt'' + (done ? " is-done" : "") + ''" x="'' + (x - 4) + ''" y="'' + (y - 4) + ''" width="8" height="8" transform="rotate(45 '' + x + " " + y + '')"/>'';
       s += ''<text class="mc-evl" x="'' + x + ''" y="'' + (y + (i % 2 ? 18 : -10)) + ''" text-anchor="middle">'' + e.code + "</text>";
     });
     const v = pts[pts.length - 1];
-    s += ''<circle class="mc-ring" cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="6"/><circle class="mc-veh" cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="4.5"/>'';
+    s += ''<circle class="mc-ring" cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="6"/><circle class="mc-veh" cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="4.5"/><circle cx="'' + v[0] + ''" cy="'' + v[1] + ''" r="1.8" fill="#fff"/>'';
     s += ''<text class="mc-direct" x="'' + (v[0] + 10) + ''" y="'' + (v[1] + 4) + ''">HX-7</text>'';
     if (state.trajHover >= 0 && state.trajHover < pts.length) {
       const p = pts[state.trajHover];
-      s += ''<line class="mc-cursor" x1="'' + p[0] + ''" x2="'' + p[0] + ''" y1="8" y2="'' + trajY(0) + ''"/><circle class="mc-dot" cx="'' + p[0] + ''" cy="'' + p[1] + ''" r="4.5"/>'';
+      s += ''<line class="mc-cursor" x1="'' + p[0] + ''" x2="'' + p[0] + ''" y1="8" y2="'' + Y(p[0], 0) + ''"/><circle class="mc-dot" cx="'' + p[0] + ''" cy="'' + p[1] + ''" r="4.5"/>'';
     }
     trajEl.innerHTML = s + "</svg>";
-    trajEl.setAttribute("aria-label", "Ascent trajectory. Altitude " + flight(state.mt).alt.toFixed(0) + " km at " + now[0].toFixed(0) + " km downrange. Use arrow keys to read each 10 second sample.");
+    trajEl.setAttribute("aria-label", "Ascent trajectory over the curve of the Earth. Altitude " + flight(state.mt).alt.toFixed(0) + " km at " + now[0].toFixed(0) + " km downrange. Use arrow keys to read each 10 second sample.");
   }
   function trajTip(i, kb) {
     state.trajHover = i;
@@ -80707,16 +80791,16 @@ function mountMissionControl(root, o) {
 }
 
 mountMissionControl(document.getElementById("app"), {
-  accent: "#f0561d",
+  accent: "#ff6a2b",
   density: "comfortable",
-  theme: "light",
+  theme: "dark",
   company: "Halcyon Orbital",
   animate: true,
 });
 </script>
 </body>
 </html>
-', '{"accent":"#f0561d","theme":"light","density":"comfortable","company":"Halcyon Orbital","animate":true}'::jsonb
+', '{"accent":"#ff6a2b","theme":"dark","density":"comfortable","company":"Halcyon Orbital","animate":true}'::jsonb
 from public.components c where c.library_key = 'mission-control'
 on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
   html_source = excluded.html_source, generated_with = excluded.generated_with;

@@ -455,8 +455,18 @@ function mountMissionControl(root: HTMLElement, o: DashOptions): () => void {
     return 44 + (down / 2400) * (traj.w - 60);
   }
   function trajY(alt: number) {
-    return traj.h - 24 - (alt / 240) * (traj.h - 40);
+    return traj.h - 52 - (alt / 240) * (traj.h - 76);
   }
+  /** Earth curves away from the launch site: every point sinks by the limb's sag at its x. */
+  function sag(x: number) {
+    const u = (x - 44) / Math.max(1, traj.w - 60);
+    return traj.h * 0.085 * u * u;
+  }
+  function Y(x: number, alt: number) {
+    return trajY(alt) + sag(x);
+  }
+  const starRand = rng(seed ^ 0x51a7);
+  const STARS = Array.from({ length: 70 }, () => [starRand(), starRand() * 0.8, 0.25 + starRand() * 0.9, 0.15 + starRand() * 0.6]);
   function renderTraj() {
     const [w, h] = size(trajEl);
     traj.w = w;
@@ -464,41 +474,64 @@ function mountMissionControl(root: HTMLElement, o: DashOptions): () => void {
     const plan: number[][] = [];
     for (let t = 0; t <= T_END; t += 10) {
       const f = flight(t);
-      plan.push([trajX(f.down), trajY(f.alt)]);
+      const x = trajX(f.down);
+      plan.push([x, Y(x, f.alt)]);
     }
     const pts: number[][] = [];
     for (let t = 0; t <= state.mt; t += 10) {
       const p = flown(t);
-      pts.push([trajX(p[0]), trajY(p[1])]);
+      const x = trajX(p[0]);
+      pts.push([x, Y(x, p[1])]);
     }
     const now = flown(state.mt);
-    pts.push([trajX(now[0]), trajY(now[1])]);
+    const nx = trajX(now[0]);
+    pts.push([nx, Y(nx, now[1])]);
     traj.pts = pts;
-    let s = '<svg viewBox="0 0 ' + w + " " + h + '" aria-hidden="true"><defs><linearGradient id="' + fadeId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + o.accent + '" stop-opacity="' + (light ? 0.14 : 0.2) + '"/><stop offset="1" stop-color="' + o.accent + '" stop-opacity="0"/></linearGradient></defs>';
-    for (let a = 0; a <= 240; a += 60) s += '<line class="mc-gridl" x1="44" x2="' + (w - 16) + '" y1="' + trajY(a) + '" y2="' + trajY(a) + '"/><text class="mc-axis" x="38" y="' + (trajY(a) + 3) + '" text-anchor="end">' + a + "</text>";
-    for (let d = 0; d <= 2400; d += 600) s += '<text class="mc-axis" x="' + trajX(d) + '" y="' + (h - 6) + '" text-anchor="middle">' + d + (d === 2400 ? " km" : "") + "</text>";
-    s += '<line class="mc-gridl" x1="' + trajX(0) + '" x2="' + trajX(0) + '" y1="8" y2="' + trajY(0) + '"/>';
+    const arc = (alt: number) => {
+      let d = "";
+      for (let x = -20; x <= w + 20; x += 16) d += (d ? "L" : "M") + x.toFixed(1) + " " + Y(x, alt).toFixed(1);
+      return d;
+    };
+    const limb = arc(0);
+    const eg = fadeId + "e";
+    const tg = fadeId + "t";
+    let s = '<svg viewBox="0 0 ' + w + " " + h + '" aria-hidden="true"><defs>' +
+      '<linearGradient id="' + fadeId + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + o.accent + '" stop-opacity="' + (light ? 0.14 : 0.22) + '"/><stop offset="1" stop-color="' + o.accent + '" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + eg + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + (light ? "#c9d9ea" : "#16365e") + '"/><stop offset=".08" stop-color="' + (light ? "#b3c7dd" : "#0d2444") + '"/><stop offset="1" stop-color="' + (light ? "#9fb3c9" : "#03070f") + '"/></linearGradient>' +
+      '<linearGradient id="' + tg + '" gradientUnits="userSpaceOnUse" x1="' + (pts.length > 6 ? pts[pts.length - 7][0] : pts[0][0]) + '" y1="0" x2="' + nx + '" y2="0"><stop offset="0" stop-color="' + o.accent + '" stop-opacity="0"/><stop offset=".7" stop-color="' + o.accent + '"/><stop offset="1" stop-color="#fff6e0"/></linearGradient></defs>';
+    if (!light) for (const st of STARS) s += '<circle class="mc-star" cx="' + (st[0] * w).toFixed(1) + '" cy="' + (st[1] * h).toFixed(1) + '" r="' + (st[2] * 0.8).toFixed(2) + '" opacity="' + st[3].toFixed(2) + '"/>';
+    s += '<path class="mc-atmo" d="' + limb + '"/>';
+    s += '<path fill="url(#' + eg + ')" d="' + limb + "L" + (w + 20) + " " + (h + 20) + "L-20 " + (h + 20) + 'Z"/>';
+    s += '<path class="mc-limb" d="' + limb + '"/>';
+    for (let a = 60; a <= 240; a += 60) s += '<path class="mc-contour" d="' + arc(a) + '"/><text class="mc-axis" x="12" y="' + (Y(12, a) - 4).toFixed(1) + '">' + a + (a === 240 ? " km" : "") + "</text>";
+    for (let d = 600; d <= 2400; d += 600) {
+      const x = trajX(d);
+      s += '<text class="mc-axis" x="' + x + '" y="' + (Y(x, 0) + 16).toFixed(1) + '" text-anchor="' + (d === 2400 ? "end" : "middle") + '" opacity=".8">' + d + (d === 2400 ? " km" : "") + "</text>";
+    }
     s += '<path class="mc-plan" d="' + smooth(plan) + '"/>';
     const flownPath = smooth(pts);
-    s += '<path fill="url(#' + fadeId + ')" d="' + flownPath + "L" + pts[pts.length - 1][0].toFixed(1) + " " + trajY(0) + "L" + pts[0][0] + " " + trajY(0) + 'Z"/>';
+    let back = "";
+    for (let i = pts.length - 1; i >= 0; i--) back += "L" + pts[i][0].toFixed(1) + " " + Y(pts[i][0], 0).toFixed(1);
+    s += '<path fill="url(#' + fadeId + ')" d="' + flownPath + back + 'Z"/>';
     s += '<path class="mc-flown" d="' + flownPath + '"/>';
+    if (pts.length > 3) s += '<path class="mc-trail" stroke="url(#' + tg + ')" stroke-width="4.5" d="' + smooth(pts.slice(-7)) + '"/>';
     EVENTS.slice(1).forEach((e, i) => {
       const f = flight(e.t);
       const x = trajX(f.down);
-      const y = trajY(f.alt);
+      const y = Y(x, f.alt);
       const done = e.t <= state.mt;
       s += '<rect class="mc-evt' + (done ? " is-done" : "") + '" x="' + (x - 4) + '" y="' + (y - 4) + '" width="8" height="8" transform="rotate(45 ' + x + " " + y + ')"/>';
       s += '<text class="mc-evl" x="' + x + '" y="' + (y + (i % 2 ? 18 : -10)) + '" text-anchor="middle">' + e.code + "</text>";
     });
     const v = pts[pts.length - 1];
-    s += '<circle class="mc-ring" cx="' + v[0] + '" cy="' + v[1] + '" r="6"/><circle class="mc-veh" cx="' + v[0] + '" cy="' + v[1] + '" r="4.5"/>';
+    s += '<circle class="mc-ring" cx="' + v[0] + '" cy="' + v[1] + '" r="6"/><circle class="mc-veh" cx="' + v[0] + '" cy="' + v[1] + '" r="4.5"/><circle cx="' + v[0] + '" cy="' + v[1] + '" r="1.8" fill="#fff"/>';
     s += '<text class="mc-direct" x="' + (v[0] + 10) + '" y="' + (v[1] + 4) + '">HX-7</text>';
     if (state.trajHover >= 0 && state.trajHover < pts.length) {
       const p = pts[state.trajHover];
-      s += '<line class="mc-cursor" x1="' + p[0] + '" x2="' + p[0] + '" y1="8" y2="' + trajY(0) + '"/><circle class="mc-dot" cx="' + p[0] + '" cy="' + p[1] + '" r="4.5"/>';
+      s += '<line class="mc-cursor" x1="' + p[0] + '" x2="' + p[0] + '" y1="8" y2="' + Y(p[0], 0) + '"/><circle class="mc-dot" cx="' + p[0] + '" cy="' + p[1] + '" r="4.5"/>';
     }
     trajEl.innerHTML = s + "</svg>";
-    trajEl.setAttribute("aria-label", "Ascent trajectory. Altitude " + flight(state.mt).alt.toFixed(0) + " km at " + now[0].toFixed(0) + " km downrange. Use arrow keys to read each 10 second sample.");
+    trajEl.setAttribute("aria-label", "Ascent trajectory over the curve of the Earth. Altitude " + flight(state.mt).alt.toFixed(0) + " km at " + now[0].toFixed(0) + " km downrange. Use arrow keys to read each 10 second sample.");
   }
   function trajTip(i: number, kb: boolean) {
     state.trajHover = i;
