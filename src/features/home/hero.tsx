@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/button";
 import { TierChip } from "@/components/ui/badge";
 import { LivePreview } from "@/library/live-preview";
 import { defaultValues, posterFor } from "@/components/resource/resource-preview";
-import { formatPrice, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import type { Resource } from "@/types/catalog";
 
 type Counts = { total: number; live: number; free: number };
@@ -104,7 +104,7 @@ function WallTile({ resource, index, frame }: { resource: Resource; index: numbe
         <Link href={`/resources/${resource.slug}`} className="truncate rounded-sm text-[0.9375rem] font-medium tracking-[-0.011em] text-ink">
           {resource.title}
         </Link>
-        <TierChip premium={premium} price={premium ? formatPrice(resource.price) : undefined} className="shrink-0" />
+        <TierChip premium={premium} className="shrink-0" />
       </figcaption>
     </figure>
   );

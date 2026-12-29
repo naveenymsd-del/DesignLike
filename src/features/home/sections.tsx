@@ -78,19 +78,19 @@ export function ToolsGrid({ tools }: { tools: ToolMeta[] }) {
 }
 
 /** Pricing: the plain facts in one row. */
-export function PricingIntro({ free, total, from }: { free: number; total: number; from?: string }) {
+export function PricingIntro({ free, total, premium }: { free: number; total: number; premium: number }) {
   return (
     <section aria-labelledby="price-h" className="px-[var(--gutter)] pb-28 pt-24 md:pb-36 md:pt-36">
       <div className="grid gap-10 rounded-[20px] bg-mat-deep px-6 py-12 md:grid-cols-[1.3fr_1fr] md:items-end md:px-12 md:py-16">
         <div>
           <h2 id="price-h" className="text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[0.98] tracking-[-0.045em]">
-            Pay once per piece.
+            Start free.
             <br />
-            <span className="text-graphite">Nothing recurring.</span>
+            <span className="text-graphite">Go Pro for everything.</span>
           </h2>
           <p className="mt-5 max-w-xl text-[1rem] leading-[1.6] text-graphite">
-            {free} of {total} resources are free, commercial work included. Premium pieces are a one-time purchase{from ? ` from ${from}` : ""}, in USD through
-            PayPal. No subscription, no seat counting.
+            {free} of {total} resources are free, commercial work included. Pro unlocks all {premium} premium pieces, with full source, downloads and
+            prompts, for one monthly or yearly price. Cancel any time.
           </p>
         </div>
         <div className="flex flex-wrap gap-2.5 md:justify-end">
@@ -107,12 +107,11 @@ export function PricingIntro({ free, total, from }: { free: number; total: numbe
 }
 
 /**
- * Spotlight: one flagship product with its film, price and what the download holds.
- * Renders nothing unless the resource is published in the live catalogue, and the price
- * comes from the catalogue (so admin price changes apply here too).
+ * Spotlight: one flagship product with its film and what the download holds.
+ * Renders nothing unless the resource is published in the live catalogue.
  */
-export function Spotlight({ resource, price }: { resource: Resource | undefined; price: string | undefined }) {
-  if (!resource || !price) return null;
+export function Spotlight({ resource }: { resource: Resource | undefined }) {
+  if (!resource) return null;
   return (
     <section aria-labelledby="spotlight-h" className="px-3 pt-14 md:pt-20">
       <div className="stage grid gap-8 overflow-hidden rounded-panel border border-stage-rule bg-stage p-4 text-stage-text md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-center md:gap-12 md:p-6">
@@ -143,9 +142,9 @@ export function Spotlight({ resource, price }: { resource: Resource | undefined;
           </ul>
           <div className="mt-7 flex flex-wrap items-center gap-4">
             <Link href={`/resources/${resource.slug}`} className={buttonClass("outline", "lg")}>
-              Get it for {price}
+              See what&apos;s inside
             </Link>
-            <span className="text-sm text-stage-muted">Standard licence, one end product</span>
+            <span className="text-sm text-stage-muted">Premium, included with Pro</span>
           </div>
         </div>
       </div>

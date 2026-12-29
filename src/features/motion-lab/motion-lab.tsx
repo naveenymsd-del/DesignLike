@@ -10,7 +10,7 @@ import { Slider } from "@/tools/_kit/kit";
 import { CopyButton } from "@/components/ui/copy-button";
 import { TierChip } from "@/components/ui/badge";
 import { buttonClass } from "@/components/ui/button";
-import { formatPrice, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { compilePreset, defaultSettings, SETTING_LIMITS, type MotionSettings } from "./compile";
 import { bindScroll, demoInteraction, demoScroll, playPreset, setInteractionState, type PlayHandle } from "./player";
 import { Specimen } from "./specimens";
@@ -170,7 +170,7 @@ function DetailPanel({ preset, reduced }: { preset: MotionPreset; reduced: boole
             {preset.name}
           </h2>
         </div>
-        <TierChip premium={premium} price={premium ? formatPrice(pack.price) : undefined} />
+        <TierChip premium={premium} />
       </header>
       <p className="-mt-2 text-[0.95rem] leading-relaxed text-ink-2">{preset.description}</p>
 
@@ -252,12 +252,12 @@ function DetailPanel({ preset, reduced }: { preset: MotionPreset; reduced: boole
                 <IconLock aria-hidden className="size-4" /> The {pack.name} pack is premium
               </p>
               <p className="text-sm leading-relaxed text-ink-2">
-                The live preview and controls are open to everyone. Buy the pack once to copy the CSS, WAAPI and React code for all six presets at any setting.
-                {!result.signedIn && " Already bought it? Sign in to unlock."}
+                The live preview and controls are open to everyone. Pro unlocks the CSS, WAAPI and React code for all six presets at any setting.
+                {!result.signedIn && " Already a member? Sign in to unlock."}
               </p>
               <div className="flex flex-wrap gap-2">
-                <Link href={`/checkout/${pack.resourceSlug}`} className={buttonClass("primary", "sm")}>
-                  Buy {pack.name} for {formatPrice(pack.price)}
+                <Link href="/pricing" className={buttonClass("primary", "sm")}>
+                  Unlock with Pro
                 </Link>
                 <Link href={`/resources/${pack.resourceSlug}`} className={buttonClass("outline", "sm")}>
                   See what&apos;s in the pack

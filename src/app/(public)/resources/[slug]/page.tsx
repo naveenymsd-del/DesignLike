@@ -12,7 +12,6 @@ import { posterSpecFor } from "@/library/poster-palette";
 import { TierChip } from "@/components/ui/badge";
 import { getRelated, getResource } from "@/features/catalog/queries";
 import { getAccess as getAccessUncached, type Access } from "@/features/entitlements/check";
-import { isSubscriptionConfigured } from "@/lib/env.server";
 import { ResourcePreview, defaultValues } from "@/components/resource/resource-preview";
 import { ResourceGrid } from "@/components/resource/resource-card";
 import { Playground } from "@/features/playground/playground";
@@ -25,7 +24,7 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { CopyButton } from "@/components/ui/copy-button";
 import { buttonClass } from "@/components/ui/button";
 import { licenses } from "@/content/licenses";
-import { formatDate, formatPrice } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import { shareImage, site } from "@/config/site";
 import { recordView } from "@/features/catalog/record-view";
 import { FontSection } from "@/features/fonts/font-section";
@@ -441,8 +440,8 @@ async function ActionBar({ resource, hasCode }: { resource: Resource; hasCode: b
           confirm your email
         </Link>
       ) : free ? null : (
-        <Link href={`/checkout/${resource.slug}`} className={buttonClass("primary")}>
-          buy for <span className="tabular">{formatPrice(resource.price)}</span>
+        <Link href="/pricing" className={buttonClass("primary")}>
+          <IconLock aria-hidden className="size-4" /> unlock with Pro
         </Link>
       )}
     </div>
@@ -548,8 +547,8 @@ async function PurchasePanel({ resource }: { resource: Resource }) {
       <div className="flex flex-col gap-2">
         <TierChip premium={resource.tier === "premium"} className="self-start" />
         <div className="flex items-baseline justify-between gap-3">
-          <p className="tabular font-display text-[2.75rem] font-semibold leading-none tracking-[-0.05em]">{resource.tier === "free" ? "Free" : formatPrice(resource.price)}</p>
-          <p className="text-[0.8125rem] text-graphite">{resource.tier === "premium" ? "USD, one-time" : "commercial use included"}</p>
+          <p className="font-display text-[2.75rem] font-semibold leading-none tracking-[-0.05em]">{resource.tier === "free" ? "Free" : "Premium"}</p>
+          <p className="text-[0.8125rem] text-graphite">{resource.tier === "premium" ? "included with Pro" : "commercial use included"}</p>
         </div>
       </div>
 
@@ -584,21 +583,13 @@ async function PurchasePanel({ resource }: { resource: Resource }) {
         <p className="text-sm text-graphite">This account can&apos;t download resources right now. Contact support if you think that&apos;s a mistake.</p>
       ) : (
         <div className="flex flex-col gap-3">
-          <Link href={`/checkout/${resource.slug}`} className={buttonClass("primary", "lg", "w-full")}>
-            <IconLock aria-hidden className="size-4" /> buy with PayPal
+          <Link href="/pricing" className={buttonClass("primary", "lg", "w-full")}>
+            <IconLock aria-hidden className="size-4" /> unlock with Pro
           </Link>
           <p className="text-xs leading-relaxed text-graphite">
-            Checkout runs on PayPal in USD. Your download unlocks as soon as PayPal confirms the payment.
+            Pro unlocks this and every other premium piece: full source, downloads and prompts, for one monthly or yearly price.
+            {!access.user && " Already a member? Sign in to download."}
           </p>
-          {isSubscriptionConfigured() && (
-            <p className="text-sm text-ink-2">
-              Or unlock every premium piece with{" "}
-              <Link href="/pricing" className="font-medium text-cobalt underline-offset-4 hover:underline">
-                DesignLike Pro
-              </Link>
-              .
-            </p>
-          )}
         </div>
       )}
 

@@ -6,6 +6,7 @@ import { catalog } from "@/content/catalog";
 import { isSupabaseConfigured, publicEnv } from "@/lib/env";
 import { getLibraryEntry } from "@/library";
 import type { Popularity } from "./filters";
+import { RETIRED } from "@/content/showcase";
 
 export const CATALOG_TAG = "catalog";
 
@@ -124,14 +125,14 @@ export async function getCatalog(): Promise<CatalogSnapshot> {
       .returns<ResourceRowJoined[]>();
     if (!error && data && data.length > 0) {
       return {
-        resources: data.map(mapRow),
+        resources: data.map(mapRow).filter((r) => !RETIRED.has(r.slug)),
         popularity: Object.fromEntries(data.map((r) => [r.slug, r.download_count ?? 0])),
         source: "database",
       };
     }
     if (error) console.error("[catalog] database read failed, using repository catalogue:", error.message);
   }
-  return { resources: catalog, popularity: {}, source: "repository" };
+  return { resources: catalog.filter((r) => !RETIRED.has(r.slug)), popularity: {}, source: "repository" };
 }
 
 export async function getResource(slug: string): Promise<Resource | undefined> {

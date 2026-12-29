@@ -1,0 +1,38 @@
+/**
+ * Owner-curated order for the library's default ("featured") sort and the home page:
+ * these pieces come first, best first, in exactly this order. Everything else follows.
+ */
+export const SHOWCASE: readonly string[] = [
+  "hitec-city-live-hero",
+  "aerial-court-hero",
+  "air-traffic",
+  "holo-globe-hero",
+  "photographer-portfolio-website",
+  "jewellery-house-website",
+  "strength-club-website",
+  "swipe-set",
+  "cobalt-monolith-hero",
+  "conveyor-checkout",
+  "wick-lanternwake-hero",
+  "neighbourhood-cafe-website",
+  "lenticular",
+  "liquid-glass-hero",
+  "mascot-builder-studio",
+  "meltdown-loop-hero",
+  "daydream-editorial-hero",
+  "glade-sign-hero",
+  "glass-orb",
+  "glass-perfume",
+  "iso-town-hero",
+  "tilt-card-3d",
+];
+
+/** Pieces taken off the site (owner decision). Filtered out of every catalogue read. */
+export const RETIRED: ReadonlySet<string> = new Set(["creator-intro-hero", "crimson-studio-hero", "ferrofluid-button"]);
+
+const rank = new Map(SHOWCASE.map((slug, i) => [slug, i]));
+
+/** Position in the showcase, or Infinity when the piece isn't in it. */
+export function showcaseRank(slug: string): number {
+  return rank.get(slug) ?? Number.POSITIVE_INFINITY;
+}

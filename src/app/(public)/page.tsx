@@ -4,8 +4,8 @@ import { tools } from "@/tools";
 import { Hero } from "@/features/home/hero";
 import { GallerySection, PricingIntro, Spotlight, ToolsGrid } from "@/features/home/sections";
 import { site } from "@/config/site";
-import { formatPrice } from "@/lib/utils";
 import type { Resource } from "@/types/catalog";
+import { showcaseRank } from "@/content/showcase";
 
 export const metadata: Metadata = {
   title: { absolute: `${site.name} — ${site.tagline}` },
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 const isLive = (r: Resource) => Number(r.preview.kind === "live");
-const featuredFirst = (a: Resource, b: Resource) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || isLive(b) - isLive(a) || a.title.localeCompare(b.title);
+const featuredFirst = (a: Resource, b: Resource) => Math.sign(showcaseRank(a.slug) - showcaseRank(b.slug) || 0) || Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || isLive(b) - isLive(a) || a.title.localeCompare(b.title);
 
 export default async function HomePage() {
   const { resources } = await getCatalog();
@@ -31,9 +31,8 @@ export default async function HomePage() {
   }
   for (const r of featured) if (pieces.length < 4 && !pieces.includes(r) && r.preview.kind === "live" && r.libraryKey) pieces.push(r);
   const onWall = new Set(pieces.map((p) => p.slug));
-  const spotlight = resources.find((r) => r.slug === "hitec-city-live-hero" && r.tier === "premium" && r.price);
-  const premiumPrices = resources.filter((r) => r.tier === "premium" && r.price).map((r) => r.price!.amountMinor);
-  const from = premiumPrices.length ? formatPrice({ amountMinor: Math.min(...premiumPrices), currency: "USD" }) : undefined;
+  const spotlight = resources.find((r) => r.slug === "hitec-city-live-hero");
+  const premiumCount = resources.filter((r) => r.tier === "premium").length;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -47,13 +46,13 @@ export default async function HomePage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Hero counts={{ total: resources.length, live: live.length, free }} pieces={pieces} />
-      <Spotlight resource={spotlight} price={spotlight?.price ? formatPrice(spotlight.price) : undefined} />
+      <Spotlight resource={spotlight} />
       <GallerySection id="featured-h" title="new and notable" intro="Hand-picked from the library: interfaces, components and backgrounds worth starting from." href="/explore" items={featured.filter((r) => !onWall.has(r.slug))} count={12} first />
       <GallerySection id="components-h" title="components" intro="Live, configurable motion pieces with copyable React and CSS." href="/components" items={components} />
       <GallerySection id="backgrounds-h" title="backgrounds" intro="Generative canvases that move with intent and rest under reduced motion." href="/backgrounds" items={backgrounds} />
       <GallerySection id="prompts-h" title="prompts" intro="Structured build briefs for Claude Code, Cursor, ChatGPT and Codex." href="/prompts" items={prompts} count={4} />
       <ToolsGrid tools={tools} />
-      <PricingIntro free={free} total={resources.length} from={from} />
+      <PricingIntro free={free} total={resources.length} premium={premiumCount} />
     </>
   );
 }

@@ -101,7 +101,7 @@ d.cache_frame_end = LAST
 d.cache_directory = os.path.join(OUT, "cache") + os.sep
 sub = dom.modifiers.new("Subsurf", "SUBSURF")
 sub.levels = 0
-sub.render_levels = 2
+sub.render_levels = 0  # the sim mesh is already upsampled 2x and smoothed; subdividing it runs out of memory once the splash spreads
 dom.data.polygons.foreach_set("use_smooth", [True] * len(dom.data.polygons))
 
 # the burst: a block of liquid behind the watch, fired at it (towards the camera), a little from the right

@@ -1,4 +1,5 @@
 import { LIBRARY_GROUP_LABELS, RESOURCE_TYPES, type LibraryGroup, type Resource, type ResourceType } from "@/types/catalog";
+import { showcaseRank } from "@/content/showcase";
 
 export const SORTS = ["featured", "newest", "popular", "price-asc", "price-desc"] as const;
 export type Sort = (typeof SORTS)[number];
@@ -144,8 +145,12 @@ export function filterResources(all: Resource[], query: CatalogQuery, popularity
         return price(a.r) - price(b.r) || a.r.title.localeCompare(b.r.title);
       case "price-desc":
         return price(b.r) - price(a.r) || a.r.title.localeCompare(b.r.title);
-      default:
+      default: {
+        const ra = showcaseRank(a.r.slug);
+        const rb = showcaseRank(b.r.slug);
+        if (ra !== rb) return ra < rb ? -1 : 1;
         return Number(Boolean(b.r.featured)) - Number(Boolean(a.r.featured)) || a.r.title.localeCompare(b.r.title);
+      }
     }
   });
 

@@ -7,7 +7,6 @@ import { licenses } from "@/content/licenses";
 import { getCatalog } from "@/features/catalog/queries";
 import { buttonClass } from "@/components/ui/button";
 import { TierChip } from "@/components/ui/badge";
-import { formatPrice } from "@/lib/utils";
 import { RESOURCE_TYPE_LABELS, type ResourceType } from "@/types/catalog";
 import { isPayPalSubscriptionConfigured, isRazorpaySubscriptionConfigured } from "@/lib/env.server";
 import { ProPlanCard } from "@/features/subscriptions/pro-plan-card";
@@ -39,14 +38,10 @@ async function ProPlanSection({ includes }: { includes: string[] }) {
 export default async function PricingPage() {
   const { resources } = await getCatalog();
   const premium = resources.filter((r) => r.tier === "premium");
-  const priced = premium.filter((r) => r.price);
-  const byType = new Map<ResourceType, number[]>();
-  for (const r of priced) byType.set(r.type, [...(byType.get(r.type) ?? []), r.price!.amountMinor]);
   const typeCounts = new Map<ResourceType, number>();
   for (const r of premium) typeCounts.set(r.type, (typeCounts.get(r.type) ?? 0) + 1);
   const topTypes = [...typeCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
   const free = resources.filter((r) => r.tier === "free").length;
-  const fullPrice = priced.reduce((s, r) => s + r.price!.amountMinor, 0);
 
   // Everything here is counted from the live catalogue; nothing is a marketing number.
   const includes = [
@@ -54,15 +49,14 @@ export default async function PricingPage() {
     ...(topTypes.length ? [`Including ${topTypes.map(([t, n]) => plural(n, RESOURCE_TYPE_LABELS[t])).join(", ")}`] : []),
     "Full source code, downloads and complete prompts for every premium piece",
     "Premium pieces added while you're subscribed are included",
-    ...(fullPrice > 0 ? [`Bought one by one, today's premium catalogue costs ${formatPrice({ amountMinor: fullPrice, currency: "USD" })}`] : []),
     "Cancel any time; access runs to the end of your paid period",
   ];
 
   return (
     <>
       <PageHeader
-        title="Every premium piece, or just the one you need."
-        intro={`${free} of ${resources.length} resources are free. ${PRO_NAME} unlocks all ${premium.length} premium pieces for one monthly or yearly price, or buy a single piece once. Pro is charged in US dollars through PayPal${isRazorpaySubscriptionConfigured() ? ", or in Indian rupees with UPI and cards through Razorpay" : ""}; single pieces in US dollars through PayPal.`}
+        title="Free to start. Pro for every premium piece."
+        intro={`${free} of ${resources.length} resources are free. ${PRO_NAME} unlocks all ${premium.length} premium pieces for one monthly or yearly price. Pro is charged in US dollars through PayPal${isRazorpaySubscriptionConfigured() ? ", or in Indian rupees with UPI and cards through Razorpay" : ""}.`}
       />
       <section className="grid gap-3 px-[var(--gutter)] pb-3 pt-6 lg:grid-cols-3">
         <div className="flex flex-col rounded-[20px] border border-rule bg-mat p-8 md:p-10">
@@ -87,49 +81,6 @@ export default async function PricingPage() {
         </Suspense>
       </section>
 
-      <section className="px-[var(--gutter)] pb-6 pt-0">
-        <div className="grid gap-8 rounded-[20px] border border-rule bg-mat p-8 md:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-          <div className="flex flex-col">
-            <h2 className="text-[1.5rem] font-semibold tracking-[-0.035em]">One piece, once</h2>
-            <p className="mt-2 max-w-prose text-[0.9375rem] leading-[1.55] text-ink-2">
-              Need a single template or component? Buy it once and keep it. No subscription, nothing recurring. Current prices, straight from the catalogue.
-            </p>
-            <ul className="mt-6 flex flex-col gap-3 text-[0.9375rem] text-ink-2">
-              {licenses["dl-standard"].points.map((p) => (
-                <li key={p} className="flex gap-3">
-                  <span aria-hidden className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-[#c9a86a]" />
-                  {p}
-                </li>
-              ))}
-            </ul>
-            <Link href="/premium" className={buttonClass("primary", "lg", "mt-8 self-start")}>
-              browse premium
-            </Link>
-          </div>
-          <table className="w-full self-start text-left text-[0.9375rem]">
-            <caption className="sr-only">Single-purchase price ranges by resource type</caption>
-            <thead>
-              <tr className="border-b border-rule text-graphite">
-                <th scope="col" className="py-2 font-medium">Type</th>
-                <th scope="col" className="py-2 font-medium">Items</th>
-                <th scope="col" className="py-2 text-right font-medium">Price</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...byType.entries()].map(([t, prices]) => (
-                <tr key={t} className="border-b border-rule-soft">
-                  <th scope="row" className="py-2.5 font-medium">{RESOURCE_TYPE_LABELS[t]}</th>
-                  <td className="py-2.5 tabular-nums">{prices.length}</td>
-                  <td className="py-2.5 text-right tabular-nums">
-                    {formatPrice({ amountMinor: Math.min(...prices), currency: "USD" })}
-                    {Math.min(...prices) !== Math.max(...prices) && ` to ${formatPrice({ amountMinor: Math.max(...prices), currency: "USD" })}`}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
 
       <section className="grid gap-3 px-[var(--gutter)] pb-6 pt-3 md:grid-cols-3">
         {[

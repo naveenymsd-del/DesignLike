@@ -31,13 +31,11 @@ export function TierBadge({ tier }: { tier: "free" | "premium" }) {
   return <TierChip premium={tier === "premium"} />;
 }
 
-/** Card and listing tier tag. PRO is a dark chip with warm metallic text; FREE a light grey chip. */
-export function TierChip({ premium, price, className }: { premium: boolean; price?: string; className?: string }) {
+/**
+ * Card and listing tier tag. Premium is a dark chip with warm metallic text; Free a light grey chip.
+ * No prices: premium pieces are unlocked by a Pro subscription.
+ */
+export function TierChip({ premium, className }: { premium: boolean; className?: string }) {
   if (!premium) return <span className={cn("chip-tier chip-free", className)}>Free</span>;
-  return (
-    <span className={cn("chip-tier chip-pro", className)}>
-      <span>PRO</span>
-      {price && <span>{price}</span>}
-    </span>
-  );
+  return <span className={cn("chip-tier chip-pro", className)}>Premium</span>;
 }

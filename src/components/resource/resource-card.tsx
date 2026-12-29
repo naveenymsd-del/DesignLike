@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { RESOURCE_TYPE_LABELS, type Resource } from "@/types/catalog";
-import { formatPrice, cn } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { TierChip } from "@/components/ui/badge";
 import { ResourcePreview } from "./resource-preview";
 import { SaveButton } from "@/features/collections/save-button";
@@ -33,7 +33,7 @@ export function ResourceCard({ resource, priority = false }: { resource: Resourc
           </Link>
           <span className="shrink-0 text-[0.8125rem] font-normal text-graphite">{RESOURCE_TYPE_LABELS[resource.type].toLowerCase()}</span>
         </h3>
-        <TierChip premium={premium} price={premium ? formatPrice(resource.price) : undefined} className="shrink-0" />
+        <TierChip premium={premium} className="shrink-0" />
       </div>
     </article>
   );
