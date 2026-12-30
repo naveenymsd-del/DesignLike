@@ -80,14 +80,14 @@ ${included}`,
   section({
     slug: "ticker-headline-hero",
     title: "Ticker headline hero",
-    summary: "An oversized dark hero where one word in the headline ticks through alternatives like a departures board.",
+    summary: "A dark hero whose first word sits in a split-flap departures board, flipping letter by letter through four alternatives.",
     description: `
-A full-width headline set very large on a dark stage, with one word held in a slot that ticks vertically through four alternatives, each in its own accent colour. The rest of the line stays perfectly still, so the eye lands on the word that changes. Under the headline sit a lead, a single call to action and a thin running strip of metrics that update in step with the word.
+A large serif headline on a warm, dark stage, with its first word set in a six-cell split-flap board, the kind that hangs over a station concourse. Each cell is a working flap: the upper leaf falls from the hinge, the lower leaf lands with a small bounce, and every letter steps through the alphabet to reach the next word, so a change ripples across the board with slightly uneven timing. A thin colour tab on the board changes with each word. Under the headline sit a lead, two actions and a smaller board of three figures that flips in step with the word.
 
-The slot measures its widest word so the line never reflows as it ticks, and it pauses when the hero leaves the viewport or the tab is hidden. With reduced motion the slot is replaced by a static, readable list of the four words. On small screens the headline steps down in size, the buttons go full width and the metrics strip shows two items at a time with scroll snapping instead of running on its own.
+The board has a fixed number of cells, so the line never reflows as it changes. It stops when the hero leaves the viewport or the tab is hidden, and a Pause motion button stops it at any time. Screen readers get the full sentence once rather than every flip. With reduced motion nothing flips: the first word stays on the board and the other three are listed as plain text under the headline. On small screens the headline steps down in size, the actions go full width and the figures wrap two to a row.
 
 ${included}`,
-    tags: ["hero", "kinetic type", "headline", "dark"],
+    tags: ["hero", "kinetic type", "headline", "dark", "split-flap"],
     styles: ["Bold", "Kinetic"],
     industries: ["SaaS", "Marketing", "Fintech"],
     tone: "dark",

@@ -19,10 +19,17 @@ export function hasPoster(key: string) {
   return key in posters;
 }
 
+/**
+ * Posters that carry their own control (a Pause motion button) and their own screen-reader text.
+ * They are wrapped as a labelled group, because the children of role="img" are hidden from
+ * assistive technology and the control would be unreachable.
+ */
+const interactivePosters = new Set(["section-ticker-headline-hero"]);
+
 export function Poster({ posterKey, className, label }: { posterKey: string; className?: string; label: string }) {
   const P = posters[posterKey];
   return (
-    <div role="img" aria-label={label} className={`relative isolate overflow-hidden ${className ?? ""}`}>
+    <div role={interactivePosters.has(posterKey) ? "group" : "img"} aria-label={label} className={`relative isolate overflow-hidden ${className ?? ""}`}>
       {P ? <P className="absolute inset-0 h-full w-full" /> : <div className="mat-grid absolute inset-0" />}
     </div>
   );

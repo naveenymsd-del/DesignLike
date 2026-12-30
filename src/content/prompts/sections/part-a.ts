@@ -78,7 +78,7 @@ export const sectionPromptsA: PromptEntry[] = [
   {
     slug: "ticker-headline-hero",
     title: "Ticker headline hero",
-    summary: "A dark, full-width hero whose headline swaps one word through a ticking slot, backed by a live metrics strip.",
+    summary: "A dark hero whose first word sits in a split-flap departures board that flips letter by letter, with a row of figures flipping in step.",
     category: "sections",
     style: ["Bold", "Dark", "Kinetic type"],
     industry: ["SaaS", "Fintech", "Growth tools"],
@@ -88,34 +88,34 @@ export const sectionPromptsA: PromptEntry[] = [
     tier: "premium",
     price: { amountMinor: 400, currency: "USD" },
     instructions:
-      "Paste the full brief into your coding tool. Edit the word list and metrics before generating so the motion is tuned to your real copy. Ask the tool to show the reduced-motion version alongside the animated one when you review it.",
+      "Paste the full brief into your coding tool. Edit the word list and figures before generating, and keep every word within the board's cell count. Ask the tool to show the reduced-motion version alongside the animated one when you review it.",
     expectedOutput:
-      "A hero section with an accessible vertical word ticker, a metric strip and a static fallback for reduced motion.",
+      "A hero section with an accessible split-flap word board, a smaller board of figures that flips in step, a Pause motion control and a static fallback for reduced motion.",
     sections: brief({
-      Role: "You are a frontend engineer who specialises in kinetic typography that stays accessible and cheap to render.",
+      Role: "You are a frontend engineer who specialises in kinetic typography and small physical mechanisms that stay accessible and cheap to render.",
       Objective:
-        "Build a hero for a fictional release-management platform, Relay. The headline reads 'Ship it on Friday' style copy where one word sits in a slot that ticks through four alternatives: Ship, Test, Price, Launch.",
+        "Build a hero for a fictional release-management platform, Relay. The headline reads 'Ship it on Friday. Everyone reads one board.' The first word sits in a six-cell split-flap (Solari) board that flips through four alternatives: Ship, Test, Price, Launch.",
       Context:
-        "Relay's audience is product engineers. The section sits on a dark stage at the top of the homepage. Motion is the hook, so it must be precise, calm and never block reading.",
+        "Relay's audience is product engineers. The section sits on a dark stage at the top of the homepage. The board is the hook: it must feel like a real departures board, precise and calm, never blocking reading.",
       Layout:
-        "Full-bleed dark section, min-height 88svh, content max width 1360px. Headline spans the full width, left-aligned, 3 lines maximum. Below it a 2-column row: lead paragraph (max 52ch) left, CTA group right-aligned. At the bottom, separated by a 1px rule, a 48px-tall horizontal ticker of four metrics.",
+        "Full-bleed dark section, min-height 88svh, content max width 1360px. Line 1 of the headline: the flap board, then 'it on Friday.' on the same line. Line 2: 'Everyone reads one board.' in italic, muted. Below it a 2-column row: lead paragraph (max 52ch) left, two actions right-aligned. At the bottom, separated by a 1px rule, three figures, each a label above a small five-cell flap board, with the Pause motion button on the right.",
       "Components and states":
-        "Word slot: inline-block with fixed height equal to one line and overflow clip; its width animates to the current word's measured width. Each word has its own colour. Primary button 'Start a release' and ghost button 'Watch a 2-minute tour'. Metric ticker items: label, value with tabular numerals, delta with an arrow icon and the words 'up' or 'down'. Pause control: a small button 'Pause motion' that toggles to 'Play motion'.",
+        "Flap cell: static top and bottom halves, an upper leaf hinged at its bottom edge, a lower leaf hinged at its top edge, a dark hinge gap and two small axle pins. The top half is lit slightly lighter. The word board is a recessed black housing holding six cells (blank cells pad shorter words) with a thin colour tab on its left that changes per word, behind a faint acrylic sheen. Primary action 'Open the board' (ivory pill) and secondary 'See Friday’s release' (1px outline). Figure boards use the same cell at a smaller size, values right-aligned. Pause control: a button 'Pause motion' that toggles to 'Play motion'.",
       Typography:
-        "Headline display sans at clamp(3.2rem, 11vw, 9.5rem), weight 700, line-height 0.92, letter-spacing -0.035em. Lead 1.25rem/1.55. Metric values 1.125rem with font-variant-numeric: tabular-nums. Sentence case.",
+        "Headline display serif (Fraunces via next/font, high optical size) at clamp(3rem, 7.6vw, 8.5rem), weight 400, line-height 1.02, letter-spacing -0.035em; line 2 italic, weight 300. Flap glyphs in the body grotesk (Geist), weight 600, uppercase, about 76% of the cell height, centred. Lead 1.25rem/1.55. Figure labels 0.875rem. Sentence case everywhere except the flap glyphs.",
       Colour:
-        "Stage #0d0f1e, raised surface #171a30, rules #2a2f4d, text #e9ebff, muted #9ca2c4. Slot words: Ship #7d86ff, Test #ff6fae, Price #ffd45c, Launch #59e3b5. Primary button #2433ff on stage; ghost button 1px #2a2f4d border.",
+        "Stage #0e0d0c with a faint warm key light from the top left. Text #efe8dc, muted #a39b8e, quiet labels #7d766b, rules #2a2825. Flap faces #312e2b to #1f1d1b (top half) and #1c1a19 to #141312 (bottom half), glyphs #f3ecdf, housing #050505. Word tabs: Ship #e8a33d, Test #6fb7a8, Price #e07a5f, Launch #8db3e2. Primary action #efe8dc with #16130f text.",
       "Interaction and animation":
-        "Every 2400ms the slot moves up one line: translateY over 520ms with cubic-bezier(0.65, 0, 0.35, 1), width change over the same duration. Loop seamlessly by cloning the first word at the end. The metric strip scrolls horizontally at 40px per second and pauses on hover and focus-within. Use requestAnimationFrame or CSS animations, paused when the section is off-screen (IntersectionObserver) and when document.hidden is true. Under prefers-reduced-motion, show the first word only, followed by a visually quiet list 'also: test, price, launch', and stop the ticker.",
+        "Every 2600ms the board changes word. Each cell steps through the drum ' ABCDEFGHIJKLMNOPQRSTUVWXYZ' in order until it reaches its letter, one flap per step at about 78ms with ±18% random jitter, cells starting about 45ms apart. One flap: set the revealed top half to the next glyph, rotate the upper leaf rotateX(0 to -90deg) with an ease-in over 45% of the step while a shade on it darkens, then rotate the lower leaf rotateX(90 to 0deg) to land it; on a cell's final step the lower leaf bounces (0, 13deg, 0, 3deg, 0). Use the Web Animations API, perspective on the cell, backface-visibility hidden. The figure boards flip the same way with the drum ' +0123456789.,%', starting 160ms after the word; their labels dim while they flip and change when they land. Stop scheduling when the section is off-screen (IntersectionObserver) or document.hidden is true. Under prefers-reduced-motion never flip: show the first word on the board, a plain line 'Also on the board: test, price, launch.' under the headline, and hide the Pause button.",
       "Responsive behaviour":
-        "Below 1024px the lead and CTAs stack. Below 640px the headline clamps to 3.2rem, the slot keeps working, buttons go full width, and the metric strip shows two items at a time with scroll-snap instead of auto-scroll.",
+        "Below 1024px the lead and actions stack. Below 640px the headline clamps to 3rem and the board cells shrink with it (the board keeps six cells, so the line never reflows), the actions go full width and the figures wrap two to a row.",
       Accessibility:
-        "The h1 must read as a complete sentence to screen readers: give the visible animated slot aria-hidden and include a visually hidden full sentence using the first word. The pause button satisfies WCAG 2.2.2 and has aria-pressed. Metric strip is a list with aria-label 'Release metrics'. Deltas are never colour-only.",
-      "Technology and constraints": `${TECH_BASE} The ticker is the only client component.`,
+        "The h1 must read as a complete sentence to screen readers: give the visible board aria-hidden and include a visually hidden sentence using the first word, so flips are never announced. The Pause motion button satisfies WCAG 2.2.2, works by keyboard and has a focus ring that stays clear on the dark stage. Figures are a list with aria-label 'Release figures'. Nothing relies on the colour tab alone.",
+      "Technology and constraints": `${TECH_BASE} The flap board is the only client component.`,
       Deliverables:
-        "`components/sections/ticker-headline-hero.tsx` (server wrapper) and `ticker-word.tsx` (client). Props: before/after text, words with colours, metrics array, actions. Include a short README comment explaining how to change the timing.",
+        "`components/sections/ticker-headline-hero.tsx` (server wrapper) and `split-flap-board.tsx` (client). Props: words with tab colours, the rest of the headline, figures per word, actions. Include a short comment explaining how to change the timing and cell count.",
       "Acceptance criteria":
-        "No layout shift when words change. CPU idle when off-screen. Pause works by keyboard. Reduced-motion users see no movement. Lighthouse accessibility 100.",
+        "No layout shift when words change. No timers running when off-screen or the tab is hidden. Pause works by keyboard. Reduced-motion users see no movement. Lighthouse accessibility 100.",
     }),
     poster: "section-ticker-headline-hero",
     version: 1,
