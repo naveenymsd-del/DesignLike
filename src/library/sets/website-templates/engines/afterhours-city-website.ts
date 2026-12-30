@@ -948,14 +948,14 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
     const strLines = new THREE.LineSegments(strGeo, strMat);
     city.add(strLines);
 
-    // Soft lamp glows: additive points.
+    // Lamp halos: additive points, a soft wide bloom with a hot core.
     const glowGeo = keep(new THREE.BufferGeometry());
     glowGeo.setAttribute("position", new THREE.Float32BufferAttribute(plan.heads.flatMap((h) => [h.x - 50, h.y, h.z - 50]), 3));
     const glowMat = keep(
       new THREE.ShaderMaterial({
         uniforms: { uGlow: U.uGlow, uScale: { value: 400 } },
-        vertexShader: "uniform float uScale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(256.,uScale*projectionMatrix[1][1]*3.2/-mv.z);gl_Position=projectionMatrix*mv;}",
-        fragmentShader: "uniform float uGlow;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.2);gl_FragColor=vec4(vec3(1.,.58,.25)*a*uGlow*.5,1.);}",
+        vertexShader: "uniform float uScale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(256.,uScale*projectionMatrix[1][1]*3.8/-mv.z);gl_Position=projectionMatrix*mv;}",
+        fragmentShader: "uniform float uGlow;void main(){float d=length(gl_PointCoord-.5)*2.;float a=.55*pow(max(0.,1.-d),2.4)+.6*pow(max(0.,1.-d*2.8),2.);gl_FragColor=vec4(vec3(1.,.6,.28)*a*uGlow,1.);}",
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
@@ -963,6 +963,24 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
     );
     const glows = new THREE.Points(glowGeo, glowMat);
     city.add(glows);
+    // Lamp pools: a warm disc of light on the pavement and road under each lamp, additive, night only.
+    const poolGeo = keep(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+    const poolMat = keep(
+      new THREE.ShaderMaterial({
+        uniforms: { uGlow: U.uGlow },
+        vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}",
+        fragmentShader: "uniform float uGlow;varying vec2 vUv;void main(){float d=length(vUv-.5)*2.;float a=1.-smoothstep(0.,1.,d);gl_FragColor=vec4(vec3(1.,.62,.3)*a*a*uGlow*.5,1.);}",
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const pools: Pop[] = plan.heads.map((h) => ({ ...h, y: LOT_Y + 0.04, sx: 5.4, sy: 1, sz: 5.4 }));
+    const poolMesh = new THREE.InstancedMesh(poolGeo, poolMat, Math.max(1, pools.length));
+    poolMesh.count = pools.length;
+    poolMesh.frustumCulled = false;
+    poolMesh.visible = false;
+    city.add(poolMesh);
 
     /* ----- the bridge */
     const bridge = new THREE.Group();
@@ -1197,6 +1215,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       setPops(carMesh, plan.cars, t);
       setPops(postMesh, plan.posts, t);
       setPops(headMesh, plan.heads, t);
+      setPops(poolMesh, pools, t);
       setPops(lanternMesh, plan.lanterns, t);
       strMat.opacity = clamp((t - 2.4) / 0.5, 0, 1) * 0.9;
       // bridge: towers rise, deck extends out over the river, then the cables draw
@@ -1262,6 +1281,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       hemiPage.intensity = 0.9 - 0.4 * night;
       hemiCool.intensity = 0.6 + 1.4 * night;
       U.uGlow.value = night;
+      poolMesh.visible = night > 0.01;
       headMat.color.copy(tmpCol.set("#9a968e").lerp(tmpCol.clone().set("#ffc98a").multiplyScalar(1.6), night));
       // clock
       const label = fmtHour(h);
@@ -1421,7 +1441,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       }
       return top;
     };
-    const droneLocal = (i: number): { pos: T.Vector3; look: T.Vector3 } => {
+    const droneLocal = (i: number): { pos: T.Vector3; look: T.Vector3; fov: number } => {
       const p = PLACES[i];
       const [ax, az] = p.at;
       const tallestNear = (r0: number) => {
@@ -1432,38 +1452,52 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       let pos: [number, number, number];
       let dir: [number, number];
       let pitch = 14;
+      let fov = 40;
       if (i === 0) {
-        pos = [62, 13, 113];
-        dir = [0.5, -0.87];
-        pitch = 6;
+        // Out over the river, so the whole bridge sits in the right third with the skyline beside it.
+        pos = [44, 15, 132];
+        dir = [0.6, -0.8];
+        pitch = 9;
       } else if (i === 1) {
-        pos = [21, 18, 11];
-        dir = [0.69, 0.73];
+        // High over the north-west corner, wide enough that the park, the lake and the tallest spire all fit.
+        pos = [-8, 62, -18];
+        dir = [0.62, 0.785];
         pitch = 20;
+        fov = 54;
       } else if (i === 2) {
         const h = tallestNear(16) + 10;
         pos = [ax - 26 - 4, h, 66];
         dir = [1, 0];
         pitch = 22;
       } else if (i === 3) {
-        pos = [ax + 50, 30, 54];
+        // Above the east end of the street, looking down it: the road, the lamps and the blade signs read.
+        pos = [ax + 35, 28, 54];
         dir = [-1, 0];
-        pitch = 13;
+        pitch = 32;
+        fov = 46;
       } else {
         pos = [ax + 22, Math.max(20, tallestNear(6) + 6), 30];
         dir = [-1, 0];
         pitch = 20;
       }
+      // Narrower than 16:10: keep the landscape's horizontal view (up to 76 degrees tall) and tilt down a
+      // little, so the place stays in frame above the card on a phone.
+      const asp = W / H;
+      if (asp < 1.6) {
+        const wide = Math.min(76, (360 / Math.PI) * Math.atan((Math.tan((fov * Math.PI) / 360) * 1.6) / asp));
+        pitch += (wide - fov) * 0.35;
+        fov = Math.max(fov, wide);
+      }
       const pr = (pitch * Math.PI) / 180;
       const P = new THREE.Vector3(pos[0] - 50, pos[1], pos[2] - 50);
       const L = P.clone().add(new THREE.Vector3(dir[0] * Math.cos(pr), -Math.sin(pr), dir[1] * Math.cos(pr)).multiplyScalar(40));
-      return { pos: P, look: L };
+      return { pos: P, look: L, fov };
     };
     const droneWorld = (i: number, ang: number): Pose => {
       const d = droneLocal(i);
       const rot = new THREE.Matrix4().makeRotationY((ang * Math.PI) / 180);
       const y = city.position.y;
-      return { pos: d.pos.applyMatrix4(rot).setY(d.pos.y + y), look: d.look.applyMatrix4(rot).setY(d.look.y + y), fov: 40 };
+      return { pos: d.pos.applyMatrix4(rot).setY(d.pos.y + y), look: d.look.applyMatrix4(rot).setY(d.look.y + y), fov: d.fov };
     };
     const orbitPose = (): Pose => ({ pos: orbit.pos.clone(), look: orbit.look.clone(), fov: 20.4 });
     const shortestTo = (from: number, hour: number) => {
@@ -1828,7 +1862,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       ro.disconnect();
       io.disconnect();
       disposables.forEach((d) => d.dispose());
-      [boxMesh, tankMesh, coneMesh, boardMesh, crownMesh, trunkMesh, carMesh, postMesh, headMesh, lanternMesh, blocks].forEach((m) => m.dispose());
+      [boxMesh, tankMesh, coneMesh, boardMesh, crownMesh, trunkMesh, carMesh, postMesh, headMesh, poolMesh, lanternMesh, blocks].forEach((m) => m.dispose());
       sun.shadow.map?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

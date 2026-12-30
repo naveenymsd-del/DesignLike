@@ -838,8 +838,20 @@ export function mount(root: HTMLElement, o: Opts, load?: () => Promise<ThreeNS>)
     pool.castShadow = false;
     add(toGeometry(THREE, [sectorBox(27.5, 29.5, 0, 0.8, 0, Math.PI * 2, 160, false)], false), concrete);
 
-    /* arch */
-    add(toGeometry(THREE, archParts(), false), concrete);
+    /* arch: the same concrete, plus warm light bounced up from the sunlit court beneath it */
+    const archMat = keep(concrete.clone());
+    archMat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        "#include <lights_fragment_end>",
+        // Diffuse fill from a broad source on the ground at the arch's centre: lights the underside and
+        // inner legs, never the outer faces, so the stone keeps its form.
+        // It fades with height, so the crown stays deeper than the feet.
+        "{ vec3 bp = (viewMatrix * vec4(0.0, 2.0, 0.0, 1.0)).xyz; vec3 bv = bp + vViewPosition; vec3 bl = normalize(bv);\n" +
+          "  float bh = -dot(bv, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);\n" +
+          "  irradiance += vec3(1.0, 0.89, 0.74) * 0.95 * (1.0 - 0.5 * smoothstep(8.0, 72.0, bh)) * smoothstep(0.0, 0.7, dot(normal, bl)); }\n#include <lights_fragment_end>",
+      );
+    };
+    add(toGeometry(THREE, archParts(), false), archMat);
 
     /* terraces */
     const slabs: Part[] = [];
