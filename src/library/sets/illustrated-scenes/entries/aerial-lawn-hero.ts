@@ -300,12 +300,12 @@ export const piece: Piece = {
       }
     }
     cleanups.push(() => {
+      /* Free GPU objects but keep the context alive: a remount (React StrictMode, HMR)
+         reuses this same canvas, and a lost context would leave the sea blank. */
       if (G) {
         gl.deleteBuffer(G.buf);
         gl.deleteProgram(G.prog);
       }
-      const lose = gl.getExtension("WEBGL_lose_context");
-      if (lose) lose.loseContext();
     });
   }
   const rgb = (c«: string») => hexRgb(c).map((v) => v / 255);

@@ -5,9 +5,10 @@ import { entry as synthRack } from "./entries/synth-rack";
 import { entry as fieldNotebook } from "./entries/field-notebook";
 import { entry as airTraffic } from "./entries/air-traffic";
 import { entry as greenhouse } from "./entries/greenhouse";
+import { entry as weatherStation } from "./entries/weather-station";
 
 /** Entries in this set. Append imports here. */
-export const entries: LibraryEntry[] = [missionControl, synthRack, fieldNotebook, airTraffic, greenhouse];
+export const entries: LibraryEntry[] = [missionControl, synthRack, fieldNotebook, airTraffic, greenhouse, weatherStation];
 
 /** key -> lazy preview loader for this set. Paths are relative to this folder. */
 export const loaders: Record<string, PreviewLoader> = {
@@ -16,4 +17,5 @@ export const loaders: Record<string, PreviewLoader> = {
   "field-notebook": () => import("./previews/field-notebook"),
   "air-traffic": () => import("./previews/air-traffic"),
   greenhouse: () => import("./previews/greenhouse"),
+  "weather-station": () => import("./previews/weather-station"),
 };

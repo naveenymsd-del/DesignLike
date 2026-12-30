@@ -457,6 +457,10 @@ insert into public.tags (slug, name) values
   ('energy', 'energy'),
   ('sensors', 'sensors'),
   ('agriculture', 'agriculture'),
+  ('weather', 'weather'),
+  ('barometer', 'barometer'),
+  ('instruments', 'instruments'),
+  ('brass', 'brass'),
   ('checkout', 'checkout'),
   ('conveyor', 'conveyor'),
   ('parcel', 'parcel'),
@@ -490,6 +494,10 @@ insert into public.tags (slug, name) values
   ('loader', 'loader'),
   ('spinner', 'spinner'),
   ('kit', 'kit'),
+  ('date-picker', 'date-picker'),
+  ('calendar', 'calendar'),
+  ('spinbutton', 'spinbutton'),
+  ('walnut', 'walnut'),
   ('otp', 'otp'),
   ('one-time-code', 'one-time-code'),
   ('input', 'input'),
@@ -509,7 +517,6 @@ insert into public.tags (slug, name) values
   ('dropzone', 'dropzone'),
   ('file-input', 'file-input'),
   ('pneumatic', 'pneumatic'),
-  ('brass', 'brass'),
   ('404', '404'),
   ('error-page', 'error-page'),
   ('not-found', 'not-found'),
@@ -534,6 +541,9 @@ insert into public.tags (slug, name) values
   ('dither', 'dither'),
   ('bayer', 'bayer'),
   ('portrait', 'portrait'),
+  ('signup', 'signup'),
+  ('email', 'email'),
+  ('validation', 'validation'),
   ('tennis', 'tennis'),
   ('aerial', 'aerial'),
   ('shadows', 'shadows'),
@@ -595,6 +605,10 @@ insert into public.tags (slug, name) values
   ('hotel', 'hotel'),
   ('festival', 'festival'),
   ('model', 'model'),
+  ('ceramics', 'ceramics'),
+  ('pottery', 'pottery'),
+  ('shop', 'shop'),
+  ('classes', 'classes'),
   ('jewellery', 'jewellery'),
   ('custom-cursor', 'custom cursor'),
   ('gold', 'gold'),
@@ -4086,6 +4100,30 @@ on conflict (resource_id, file_name) do update set description = excluded.descri
   file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
 delete from public.resource_files where resource_id = (select id from public.resources where slug = 'greenhouse') and file_name <> all(ARRAY['greenhouse.tsx', 'greenhouse.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'greenhouse') and x.is_sample);
 
+-- resource: weather-station
+insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
+values ('weather-station', 'Weather station', 'A chart-room weather station as a dashboard: a brass aneroid barometer with a set hand, a storm glass that grows crystals, a spirit thermometer and a drum barograph that re-inks the week.', 'Weather station lays out a coastal station''s readings the way a chart room would hang them: a walnut board with a brass aneroid barometer, a sealed storm glass, a boxwood thermometer and a drum barograph under glass, with a ruled logbook beside it.
+
+Switching between fair, change and stormy plays one orchestrated change. The blued-steel needle swings across the enamel dial and settles, the red spirit climbs or drops, crystals in the storm glass dissolve or grow into feathery fronds, and then the barograph drum turns back two days so the pen can re-ink the trace while the old line fades. The needle sticks a little behind a moving glass, exactly as a real aneroid does, until you tap the glass. The brass set hand can be dragged round the dial or turned with the arrow keys, and the reading card tells you how far the glass has moved since it was set.
+
+The barograph is scrubbable with pointer or keyboard, every reading has a written equivalent, and all numbers come from a seeded generator, labelled as sample data for a fictional station. Lamplit and daylight boards, two densities and any ink colour are included.', 'section', (select id from public.categories where slug = 'sections'), 'designlike-studio', 'DesignLike Studio', 'live', 'weather-station', 'weather-station', NULL, ARRAY['React', 'TypeScript', 'CSS']::text[], '{}'::text[], '{}'::text[], 'both', ARRAY['dashboard']::text[], 'premium', 5400, 'USD', 'dl-standard', true, 'published', ARRAY['Uses SVG, Canvas 2D, CSS container queries and color-mix() (Chrome 111+, Safari 16.4+, Firefox 113+). Animation pauses when the dashboard is off screen or the tab is hidden.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
+on conflict (slug) do update set title = excluded.title, summary = excluded.summary, description = excluded.description, resource_type = excluded.resource_type, category_id = excluded.category_id, creator_slug = excluded.creator_slug, creator_name = excluded.creator_name, preview_kind = excluded.preview_kind, preview_key = excluded.preview_key, library_key = excluded.library_key, prompt_slug = excluded.prompt_slug, tech = excluded.tech, styles = excluded.styles, industries = excluded.industries, tone = excluded.tone, animation = excluded.animation, tier = excluded.tier, price_minor = excluded.price_minor, currency = excluded.currency, license_type = excluded.license_type, is_featured = excluded.is_featured, status = excluded.status, compatibility = excluded.compatibility, is_sample = excluded.is_sample, published_at = excluded.published_at
+  where public.resources.is_sample;
+delete from public.resource_tags where resource_id = (select id from public.resources where slug = 'weather-station') and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'weather-station') and x.is_sample);
+insert into public.resource_tags (resource_id, tag_id)
+select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['dashboard', 'weather', 'barometer', 'instruments', 'brass', 'svg', 'canvas', 'skeuomorphic']::text[])
+where r.slug = 'weather-station' and r.is_sample
+on conflict do nothing;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'weather-station'), 'weather-station.tsx', 'React component (TypeScript)', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'weather-station') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'weather-station'), 'weather-station.html', 'Framework-free HTML/CSS/JS', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'weather-station') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+delete from public.resource_files where resource_id = (select id from public.resources where slug = 'weather-station') and file_name <> all(ARRAY['weather-station.tsx', 'weather-station.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'weather-station') and x.is_sample);
+
 -- resource: conveyor-checkout
 insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
 values ('conveyor-checkout', 'Conveyor checkout', 'A checkout button that packs the order: a parcel rides a tiny conveyor, gets taped, stamped and shipped, then the button confirms.', 'A small packing machine lives inside this button. Press it and the label lifts away as a kraft parcel rides in on a rubber conveyor belt, leaning back as it accelerates and settling as it stops. A red tape gun swoops down and runs a strip along the lid, a wooden rubber stamp thumps down and leaves a slightly worn ink mark, and the parcel rolls off to the right. The button then resolves to a confirmed state with a drawn-on tick.
@@ -4307,6 +4345,28 @@ select (select id from public.resources where slug = 'loader-kit'), 'loader-kit.
 on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
   file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
 delete from public.resource_files where resource_id = (select id from public.resources where slug = 'loader-kit') and file_name <> all(ARRAY['loader-kit.tsx', 'loader-kit.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'loader-kit') and x.is_sample);
+
+-- resource: perpetual-calendar-picker
+insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
+values ('perpetual-calendar-picker', 'Perpetual calendar date picker', 'A working date picker built as a brass-and-walnut perpetual desk calendar: choose a day and the engraved drums roll to it, one after another.', 'A desk calendar from a fictional instrument maker, Wexley, turned into a real form control. A machined brass frame with slotted screws and chamfered windows sits on a walnut plinth. Behind the windows, four engraved drums carry the weekday, day, month and year. They are lit from above, so each face brightens as it rises into view and darkens as it turns under. An engraved plaque on the base names the field.
+
+Pick a date and the drums roll to it in a short cascade: day, then month, then year, then the weekday follows. Each drum overshoots its detent slightly and settles back. You can drag a drum, click the number above or below it, scroll it, or focus it and use the arrow keys. Month view opens an almanac card with a full keyboard date grid. Every change fires onChange with an ISO date, and a hidden input named date carries the value inside forms. Controls set the plaque text, starting date, earliest and latest dates, metal, drum faces, wood and roll speed.', 'component', (select id from public.categories where slug = 'ui-components'), 'designlike-studio', 'DesignLike Studio', 'live', 'perpetual-calendar-picker', 'perpetual-calendar-picker', NULL, ARRAY['React', 'TypeScript', 'CSS']::text[], '{}'::text[], '{}'::text[], 'dark', ARRAY['interactive']::text[], 'premium', 3900, 'USD', 'dl-standard', true, 'published', ARRAY['DOM, CSS and a small requestAnimationFrame loop that runs only while a drum is moving, and pauses off-screen or in a background tab. Wood, leather and paper textures are inline SVG turbulence filters, so there are no image requests. Engraved type uses Palatino Linotype or Palatino with Georgia as the fallback. Date maths is done in UTC, so a time zone never moves a day.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
+on conflict (slug) do update set title = excluded.title, summary = excluded.summary, description = excluded.description, resource_type = excluded.resource_type, category_id = excluded.category_id, creator_slug = excluded.creator_slug, creator_name = excluded.creator_name, preview_kind = excluded.preview_kind, preview_key = excluded.preview_key, library_key = excluded.library_key, prompt_slug = excluded.prompt_slug, tech = excluded.tech, styles = excluded.styles, industries = excluded.industries, tone = excluded.tone, animation = excluded.animation, tier = excluded.tier, price_minor = excluded.price_minor, currency = excluded.currency, license_type = excluded.license_type, is_featured = excluded.is_featured, status = excluded.status, compatibility = excluded.compatibility, is_sample = excluded.is_sample, published_at = excluded.published_at
+  where public.resources.is_sample;
+delete from public.resource_tags where resource_id = (select id from public.resources where slug = 'perpetual-calendar-picker') and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'perpetual-calendar-picker') and x.is_sample);
+insert into public.resource_tags (resource_id, tag_id)
+select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['date-picker', 'calendar', 'form', 'spinbutton', 'brass', 'walnut', 'skeuomorphic', 'accessible']::text[])
+where r.slug = 'perpetual-calendar-picker' and r.is_sample
+on conflict do nothing;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'perpetual-calendar-picker'), 'perpetual-calendar-picker.tsx', 'React component (TypeScript)', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'perpetual-calendar-picker') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'perpetual-calendar-picker'), 'perpetual-calendar-picker.html', 'Framework-free HTML/CSS/JS', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'perpetual-calendar-picker') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+delete from public.resource_files where resource_id = (select id from public.resources where slug = 'perpetual-calendar-picker') and file_name <> all(ARRAY['perpetual-calendar-picker.tsx', 'perpetual-calendar-picker.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'perpetual-calendar-picker') and x.is_sample);
 
 -- resource: vault-dial-otp
 insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
@@ -4549,6 +4609,30 @@ select (select id from public.resources where slug = 'dither-portrait-hero'), 'd
 on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
   file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
 delete from public.resource_files where resource_id = (select id from public.resources where slug = 'dither-portrait-hero') and file_name <> all(ARRAY['dither-portrait-hero.tsx', 'dither-portrait-hero.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'dither-portrait-hero') and x.is_sample);
+
+-- resource: typewriter-signup
+insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
+values ('typewriter-signup', 'Typewriter newsletter signup', 'A newsletter signup on a portable typewriter: every letter of the email is struck onto the reply card by a real type bar, the carriage steps along, and returning the carriage sends it.', 'A petrol-green portable typewriter sits under a desk lamp with a pre-printed reply card rolled into the platen. Click the card and type: each key dips on its stem, the matching type bar swings up out of the basket and strikes, the ribbon vibrator lifts, and the letter appears in uneven ribbon ink as the carriage steps one pitch to the left. Backspace lifts letters off like correction tape, a paste rattles in as a burst, and the carriage always rests where your caret is.
+
+Press Enter, the button or the return lever and the carriage slides home with a line feed. A bad address is answered on the next line in the red half of the ribbon. A good one is handed to your onSubmit; the card is pulled out of the machine, a fresh sheet feeds in and the typewriter types its own confirmation note back to you.
+
+Under the craft it is a plain, labelled <input type="email"> with autocomplete, so password managers, autofill, mobile keyboards and screen readers all work as usual. Name, tagline, button label, confirmation note, enamel, desk, ribbon and strike speed are controls.', 'component', (select id from public.categories where slug = 'ui-components'), 'designlike-studio', 'DesignLike Studio', 'live', 'typewriter-signup', 'typewriter-signup', NULL, ARRAY['React', 'TypeScript', 'CSS']::text[], '{}'::text[], '{}'::text[], 'dark', ARRAY['interactive']::text[], 'premium', 3400, 'USD', 'dl-standard', true, 'published', ARRAY['Evergreen browsers (Chrome, Edge, Safari 16+, Firefox 110+). No external assets: every illustration is drawn with CSS, SVG or Canvas.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
+on conflict (slug) do update set title = excluded.title, summary = excluded.summary, description = excluded.description, resource_type = excluded.resource_type, category_id = excluded.category_id, creator_slug = excluded.creator_slug, creator_name = excluded.creator_name, preview_kind = excluded.preview_kind, preview_key = excluded.preview_key, library_key = excluded.library_key, prompt_slug = excluded.prompt_slug, tech = excluded.tech, styles = excluded.styles, industries = excluded.industries, tone = excluded.tone, animation = excluded.animation, tier = excluded.tier, price_minor = excluded.price_minor, currency = excluded.currency, license_type = excluded.license_type, is_featured = excluded.is_featured, status = excluded.status, compatibility = excluded.compatibility, is_sample = excluded.is_sample, published_at = excluded.published_at
+  where public.resources.is_sample;
+delete from public.resource_tags where resource_id = (select id from public.resources where slug = 'typewriter-signup') and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'typewriter-signup') and x.is_sample);
+insert into public.resource_tags (resource_id, tag_id)
+select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['newsletter', 'signup', 'email', 'form', 'input', 'typewriter', 'svg', 'validation']::text[])
+where r.slug = 'typewriter-signup' and r.is_sample
+on conflict do nothing;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'typewriter-signup'), 'typewriter-signup.tsx', 'React component (TypeScript)', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'typewriter-signup') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'typewriter-signup'), 'typewriter-signup.html', 'Framework-free HTML/CSS/JS', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'typewriter-signup') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+delete from public.resource_files where resource_id = (select id from public.resources where slug = 'typewriter-signup') and file_name <> all(ARRAY['typewriter-signup.tsx', 'typewriter-signup.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'typewriter-signup') and x.is_sample);
 
 -- resource: aerial-court-hero
 insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
@@ -5155,6 +5239,30 @@ select (select id from public.resources where slug = 'span-house-website'), 'spa
 on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
   file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
 delete from public.resource_files where resource_id = (select id from public.resources where slug = 'span-house-website') and file_name <> all(ARRAY['span-house-website.tsx', 'span-house-website.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'span-house-website') and x.is_sample);
+
+-- resource: pottery-studio-website
+insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
+values ('pottery-studio-website', 'Pottery studio website', 'A stoneware studio whose hero is a thrown pot turning on the wheel: pick a test tile and it is dipped in a new glaze that pools, breaks and runs.', 'A complete one-page site for a ceramics studio, a maker or a craft school, in kiln-smoke charcoal, slip grey and stone, set in Newsreader and Inter Tight. There are no photos: the hero is a thrown stoneware pot on a potter''s wheel, built in code with three.js. The pot has spiral throwing rings, a slightly uneven wall and rim, a trimmed foot and a soft contact shadow on the cast wheel head, lit by a softbox studio so the glaze carries real reflections.
+
+The glaze is worked out per pixel: it pools dark in the grooves, breaks pale or rusty over the rim and the ridges, gathers into runs and stops in a dripping line above the raw, flame-toasted clay. Four test tiles (celadon, tenmoku, shino and wood ash) dip the pot: the bath climbs the wall, drains, and the new glaze stays wet and glossy for a moment while the wheel slows and picks up again.
+
+Below: the making process beside a sample firing curve that draws itself, a shop of six one-off pieces rendered by the same scene (with a working sample bag), three classes whose buttons preselect the booking form, and a visit section with hours and a hold-a-place form. The studio, pots, prices and address are sample content.', 'website', (select id from public.categories where slug = 'websites'), 'designlike-studio', 'DesignLike Studio', 'live', 'pottery-studio-website', 'pottery-studio-website', NULL, ARRAY['React', 'TypeScript', 'three', 'CSS']::text[], '{}'::text[], '{}'::text[], 'dark', ARRAY['website']::text[], 'premium', 6900, 'USD', 'dl-standard', true, 'published', ARRAY['Works in all current browsers with no dependencies. Layout responds to the width of its own box (container queries), so it adapts from phones to wide desktops. Display fonts come from Google Fonts (loaded at runtime); local look-alikes are in each font stack. The custom cursor runs only with a mouse or trackpad and never with reduced motion; touch devices keep their native behaviour. Forms are sample forms: they never submit and say so. Connect them to your own service. Needs WebGL for the 3D pot; without it the page shows shaded silhouettes. The HTML file loads three.js 0.188 from jsDelivr as an ES module; the React file imports it from the three package.']::text[], true, '2026-12-01T00:00:00.000Z'::timestamptz, '2026-12-01T00:00:00.000Z'::timestamptz)
+on conflict (slug) do update set title = excluded.title, summary = excluded.summary, description = excluded.description, resource_type = excluded.resource_type, category_id = excluded.category_id, creator_slug = excluded.creator_slug, creator_name = excluded.creator_name, preview_kind = excluded.preview_kind, preview_key = excluded.preview_key, library_key = excluded.library_key, prompt_slug = excluded.prompt_slug, tech = excluded.tech, styles = excluded.styles, industries = excluded.industries, tone = excluded.tone, animation = excluded.animation, tier = excluded.tier, price_minor = excluded.price_minor, currency = excluded.currency, license_type = excluded.license_type, is_featured = excluded.is_featured, status = excluded.status, compatibility = excluded.compatibility, is_sample = excluded.is_sample, published_at = excluded.published_at
+  where public.resources.is_sample;
+delete from public.resource_tags where resource_id = (select id from public.resources where slug = 'pottery-studio-website') and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'pottery-studio-website') and x.is_sample);
+insert into public.resource_tags (resource_id, tag_id)
+select r.id, t.id from public.resources r join public.tags t on t.slug = any(ARRAY['website', 'template', 'ceramics', 'pottery', 'craft', 'three-js', '3d', 'shop', 'classes', 'interactive']::text[])
+where r.slug = 'pottery-studio-website' and r.is_sample
+on conflict do nothing;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'pottery-studio-website'), 'pottery-studio-website.tsx', 'React component (TypeScript)', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'pottery-studio-website') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+insert into public.resource_files (resource_id, file_name, description, source, file_path, bucket, visibility)
+select (select id from public.resources where slug = 'pottery-studio-website'), 'pottery-studio-website.html', 'Framework-free HTML/CSS/JS', 'library', NULL, NULL, 'entitled' where exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'pottery-studio-website') and x.is_sample)
+on conflict (resource_id, file_name) do update set description = excluded.description, source = excluded.source,
+  file_path = excluded.file_path, bucket = excluded.bucket, visibility = excluded.visibility;
+delete from public.resource_files where resource_id = (select id from public.resources where slug = 'pottery-studio-website') and file_name <> all(ARRAY['pottery-studio-website.tsx', 'pottery-studio-website.html']::text[]) and exists (select 1 from public.resources x where x.id = (select id from public.resources where slug = 'pottery-studio-website') and x.is_sample);
 
 -- resource: jewellery-house-website
 insert into public.resources (slug, title, summary, description, resource_type, category_id, creator_slug, creator_name, preview_kind, preview_key, library_key, prompt_slug, tech, styles, industries, tone, animation, tier, price_minor, currency, license_type, is_featured, status, compatibility, is_sample, published_at, updated_at)
@@ -87473,6 +87581,2506 @@ from public.components c where c.library_key = 'greenhouse'
 on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
   html_source = excluded.html_source, generated_with = excluded.generated_with;
 
+-- component: weather-station
+insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
+select r.id, 'weather-station', 'Weather station', 'dashboard', '{"controls":[{"name":"accent","label":"Accent colour","type":"color","default":"#24477e"},{"name":"theme","label":"Theme","type":"select","options":[{"value":"dark","label":"Lamplit"},{"value":"light","label":"Daylight"}],"default":"dark"},{"name":"density","label":"Density","type":"select","options":[{"value":"comfortable","label":"Comfortable"},{"value":"compact","label":"Compact"}],"default":"comfortable"},{"name":"company","label":"Sample company name","type":"text","default":"Saltgate Head Station","maxLength":32},{"name":"animate","label":"Animation","type":"toggle","default":true}],"defaults":{"accent":"#24477e","theme":"dark","density":"comfortable","company":"Saltgate Head Station","animate":true}}'::jsonb, '[]'::jsonb, ARRAY['Copy weather-station.tsx into your components folder (React 18+, no chart library needed).', 'Render <WeatherStation /> inside a box with a height, e.g. a full-height app route.', 'Replace the seeded sample-data generator with your own data source.']::text[], '<div style={{ height: "100vh" }}>
+  <WeatherStation company="Your company" theme="dark" density="comfortable" />
+</div>', 'Condition buttons use aria-pressed and announce the new reading through a polite live region. The set hand is a focusable slider (arrow keys, Page Up and Down, Home and End) with the value in hPa. The barometer, storm glass and thermometer each have a text equivalent, and the reading card writes out pressure, tendency, temperature and the storm glass state, so nothing depends on colour. The barograph is focusable and arrow keys read every three hours. With reduced motion every instrument is drawn in its final state and changes apply instantly.', 'Uses SVG, Canvas 2D, CSS container queries and color-mix() (Chrome 111+, Safari 16.4+, Firefox 113+). Animation pauses when the dashboard is off screen or the tab is hidden.'
+from public.resources r where r.slug = 'weather-station' and r.is_sample
+on conflict (library_key) do update set name = excluded.name, component_type = excluded.component_type, preview_config = excluded.preview_config, dependencies = excluded.dependencies, installation_steps = excluded.installation_steps, usage_examples = excluded.usage_examples, accessibility_notes = excluded.accessibility_notes, browser_notes = excluded.browser_notes;
+insert into public.component_sources (component_id, react_source, css_source, html_source, generated_with)
+select c.id, '"use client";
+
+/**
+ * Weather station: a complete dashboard screen in one file.
+ * All numbers are SAMPLE data from a seeded generator (see "sample data" below).
+ * Swap the generator for your own API and keep the rendering as it is.
+ */
+import { useEffect, useRef } from "react";
+
+const STYLES = `.ws-host { position: relative; height: 100%; container-type: inline-size; overflow: hidden; }
+.ws {
+  --wall: #140d08; --wall-2: #251810; --ink: #f2e7d0; --muted: #c9b694; --board: #55301b; --board-2: #2e190d; --board-glow: rgba(255, 190, 110, .2);
+  --paper: #f6efdf; --paper-ink: #2a2017; --paper-muted: #66573f; --rule: rgba(70, 48, 22, .16);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --pad: 16px; --gap: 14px; --fs: 12.5px; --baro: 352px; --bgh: 232px;
+  position: relative; height: 100%; overflow: auto; color: var(--ink); font-size: var(--fs); font-family: var(--font-sans, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
+  background: radial-gradient(60% 55% at 26% -6%, rgba(255, 200, 130, .16), transparent 70%), linear-gradient(180deg, var(--wall-2), var(--wall));
+}
+.ws[data-theme="light"] {
+  --wall: #d9d0bf; --wall-2: #ece6da; --ink: #231910; --muted: #5a4b37; --board: #c7ab80; --board-2: #a3845a; --board-glow: rgba(255, 245, 220, .45);
+}
+.ws[data-density="compact"] { --pad: 11px; --gap: 10px; --fs: 12px; --baro: 324px; --bgh: 212px; }
+:where(.ws) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ws :focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; box-shadow: 0 0 0 5px #1a1009; border-radius: 8px; }
+.ws-num { font-variant-numeric: tabular-nums; }
+.ws-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ws-wrap { padding: var(--pad) calc(var(--pad) + 6px); display: grid; gap: var(--gap); }
+
+.ws-top { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.ws-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ws-brand svg { width: 36px; height: 36px; flex: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); }
+.ws-brand h1 { margin: 0; font: 600 22px/1.1 var(--serif); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-brand p { margin: 2px 0 0; color: var(--muted); font-size: 11.5px; }
+.ws-seg { margin-left: auto; display: inline-flex; gap: 2px; padding: 4px; border-radius: 99px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 230, 190, .1); }
+.ws[data-theme="light"] .ws-seg { background: rgba(70, 50, 25, .12); box-shadow: inset 0 1px 3px rgba(60, 40, 15, .25), 0 1px 0 rgba(255, 255, 255, .6); }
+.ws-seg button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px 7px 12px; border-radius: 99px; font-size: 12.5px; color: var(--muted); transition: color .25s; }
+.ws-seg button svg { width: 16px; height: 16px; flex: none; }
+.ws-seg button[aria-pressed="true"] { color: #2a1b08; font-weight: 600; background: linear-gradient(180deg, #f6dd9c, #c99a45 60%, #a8782c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 3px 8px -3px rgba(0, 0, 0, .6); }
+.ws-when { color: var(--muted); font-size: 11.5px; text-align: right; line-height: 1.35; }
+.ws-when b { display: block; color: var(--ink); font: 600 14px var(--serif); }
+
+.ws-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--gap); align-items: start; }
+.ws-board { position: relative; min-width: 0; border-radius: 14px; padding: 18px 20px 18px; display: grid; gap: 16px;
+  background: radial-gradient(70% 60% at 20% 0%, var(--board-glow), transparent 70%), url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''900'' height=''420''%3E%3Cfilter id=''g''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.0035 .11'' numOctaves=''3'' seed=''7''/%3E%3CfeColorMatrix values=''0 0 0 0 .07 0 0 0 0 .035 0 0 0 0 .015 1.5 0 0 0 -.58''/%3E%3C/filter%3E%3Crect width=''900'' height=''420'' filter=''url(%23g)''/%3E%3C/svg%3E") 0 0 / 900px 420px, linear-gradient(180deg, var(--board), var(--board-2));
+  box-shadow: inset 0 1px 0 rgba(255, 232, 196, .22), inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 -40px 70px -40px rgba(0, 0, 0, .5), 0 34px 60px -32px rgba(0, 0, 0, .85), 0 2px 5px rgba(0, 0, 0, .35); }
+.ws[data-theme="light"] .ws-board { background: radial-gradient(70% 60% at 20% 0%, var(--board-glow), transparent 70%), linear-gradient(180deg, rgba(206, 182, 142, .62), rgba(176, 146, 104, .62)), url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''900'' height=''420''%3E%3Cfilter id=''g''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.0035 .11'' numOctaves=''3'' seed=''7''/%3E%3CfeColorMatrix values=''0 0 0 0 .07 0 0 0 0 .035 0 0 0 0 .015 1.5 0 0 0 -.58''/%3E%3C/filter%3E%3Crect width=''900'' height=''420'' filter=''url(%23g)''/%3E%3C/svg%3E") 0 0 / 900px 420px, linear-gradient(180deg, var(--board), var(--board-2)); }
+.ws-row { display: flex; align-items: flex-end; justify-content: space-evenly; gap: 18px; }
+.ws-inst { display: grid; justify-items: center; gap: 10px; }
+.ws-plaque { padding: 3px 12px 4px; border-radius: 3px; font: italic 600 12.5px var(--serif); color: #2b1d0a; background: linear-gradient(180deg, #f4d996, #c4954a 70%, #a77a31); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -1px 0 rgba(80, 50, 10, .4), 0 2px 4px rgba(0, 0, 0, .45); white-space: nowrap; }
+.ws-baro { position: relative; width: var(--baro); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 22px 30px -8px rgba(0, 0, 0, .6), 0 4px 6px rgba(0, 0, 0, .35); }
+.ws-baro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.ws-baro.is-drag svg { cursor: grabbing; }
+.ws-dn { font: 500 12.5px var(--serif); fill: #2a2118; font-variant-numeric: tabular-nums; }
+.ws-di { font: 500 10px var(--serif); fill: #5a4a35; }
+.ws-dw { font: italic 600 16px var(--serif); fill: #2a2118; }
+.ws-maker { font: italic 600 12px var(--serif); fill: #3b2d1c; }
+.ws-unit { font: 500 8.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); fill: #6a5a44; letter-spacing: .02em; }
+.ws-knob { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; cursor: grab; touch-action: none; --rot: 0deg;
+  background: radial-gradient(circle at 38% 30%, #fff5d2 0 10%, #d7ab55 42%, #82591f 80%, #5a3c12 100%); box-shadow: 0 4px 7px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(80, 52, 14, .6); }
+.ws-knob::after { content: ""; position: absolute; inset: 1px; border-radius: 50%; transform: rotate(var(--rot)); background: repeating-conic-gradient(rgba(60, 38, 8, .42) 0 5deg, rgba(255, 240, 200, .18) 5deg 10deg);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%); mask: radial-gradient(circle, transparent 62%, #000 64%); }
+.ws-knob:focus-visible { border-radius: 50%; }
+.ws-sg { position: relative; width: 116px; height: calc(var(--baro) + 4px); }
+.ws-sg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ws-th { position: relative; width: 90px; height: var(--baro); border-radius: 12px; box-shadow: 0 16px 22px -8px rgba(0, 0, 0, .55), 0 3px 4px rgba(0, 0, 0, .3); }
+.ws-th svg { width: 100%; height: 100%; display: block; }
+.ws-tl { font: 500 9.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); fill: #3a2a16; font-variant-numeric: tabular-nums; }
+
+.ws-bcase { position: relative; height: var(--bgh); border-radius: 12px; padding: 9px;
+  background: linear-gradient(180deg, #3d2414 0%, #24130a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, .2), inset 0 0 0 1px rgba(0, 0, 0, .5), 0 18px 26px -16px rgba(0, 0, 0, .75); }
+.ws-bscroll { position: absolute; inset: 9px; border-radius: 6px; overflow: hidden; }
+.ws-bgraph { position: absolute; inset: 0; }
+.ws-bgraph svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ws-bcase::after { content: ""; position: absolute; inset: 9px; border-radius: 6px; pointer-events: none;
+  background: linear-gradient(104deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .05) 22%, rgba(255, 255, 255, 0) 23%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .07) 71%, rgba(255, 255, 255, 0) 80%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 10px 18px -10px rgba(0, 0, 0, .45); }
+.ws-bcase .ws-plaque { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); z-index: 2; }
+.ws-bgraph:focus-visible { outline-offset: -2px; }
+.ws-paper { fill: #f4efe1; }
+.ws-gm { stroke: rgba(64, 104, 140, .16); stroke-width: .8; fill: none; }
+.ws-gM { stroke: rgba(64, 104, 140, .42); stroke-width: 1; fill: none; }
+.ws-gd { font: 600 11px var(--serif); fill: #3d5670; }
+.ws-bax { font: 500 9.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); fill: #3d5670; font-variant-numeric: tabular-nums; }
+.ws-ink { fill: none; stroke: var(--acc); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; opacity: .92; }
+.ws-ghost { fill: none; stroke: var(--acc); stroke-width: 1.4; stroke-linejoin: round; stroke-dasharray: 1 0; }
+.ws-mark { fill: var(--acc); stroke: #f4efe1; stroke-width: 2; transition: opacity .2s; }
+
+.ws-side { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
+.ws-card { position: relative; min-width: 0; border-radius: 10px; padding: 14px 16px 15px; color: var(--paper-ink);
+  background: repeating-linear-gradient(180deg, transparent 0 23px, var(--rule) 23px 24px) 0 44px / 100% calc(100% - 52px) no-repeat, linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 35%), var(--paper);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px rgba(120, 90, 50, .14), 0 18px 30px -20px rgba(0, 0, 0, .75), 0 2px 4px rgba(0, 0, 0, .22); }
+.ws-card h2 { margin: 0 0 6px; font: 600 15px var(--serif); }
+.ws-card h2 span { font: 500 11.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); color: var(--paper-muted); margin-left: 6px; }
+.ws-big { display: flex; align-items: baseline; gap: 7px; }
+.ws-big b { font: 600 48px/1 var(--serif); letter-spacing: -.02em; }
+.ws-big span { color: var(--paper-muted); font-size: 13px; }
+.ws-tend { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; font-weight: 600; }
+.ws-tend svg { width: 18px; height: 18px; flex: none; transition: transform .9s cubic-bezier(.3, 1.5, .5, 1); }
+.ws-set { margin: 4px 0 0; color: var(--paper-muted); line-height: 1.45; }
+.ws-remark { margin: 10px 0 0; font: italic 15px/1.45 var(--serif); color: var(--acc); }
+.ws-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ws-btn { padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #2a2017; color: #f6efdf !important; box-shadow: 0 4px 10px -5px rgba(0, 0, 0, .6); transition: transform .15s; }
+.ws-btn.is-alt { background: transparent; color: var(--paper-ink) !important; box-shadow: inset 0 0 0 1px rgba(42, 32, 23, .38); }
+.ws-btn:active { transform: translateY(1px); }
+.ws-facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0; }
+.ws-facts dt { color: var(--paper-muted); }
+.ws-facts dd { margin: 0; font-weight: 600; }
+.ws-note { margin: 8px 0 0; font-size: 11px; color: var(--paper-muted); }
+.ws-log { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ws-log th { text-align: left; font-weight: 500; color: var(--paper-muted); padding: 3px 5px 4px; font-size: 11px; }
+.ws-log td { padding: 3px 5px; height: 18px; font: italic 13.5px var(--serif); color: var(--acc); white-space: nowrap; }
+.ws-log td:first-child { font: 500 11.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); color: var(--paper-ink); }
+.ws-log .r { text-align: right; }
+.ws-tip { position: absolute; left: 0; top: 0; z-index: 20; pointer-events: none; min-width: 150px; padding: 9px 11px; border-radius: 8px; font-size: 11.5px; line-height: 1.5; color: var(--paper-ink);
+  background: var(--paper); box-shadow: inset 0 0 0 1px rgba(120, 90, 50, .2), 0 14px 30px -12px rgba(0, 0, 0, .6); }
+.ws-tip strong { display: block; font: 600 13px var(--serif); }
+.ws-tip div { display: flex; justify-content: space-between; gap: 14px; }
+.ws-tip span { color: var(--paper-muted); }
+.ws-foot { text-align: right; font-size: 11px; color: var(--muted); margin: -4px 0 0; }
+.ws[data-still] * { animation: none !important; transition: none !important; }
+@container (max-width: 1100px) {
+  .ws-grid { grid-template-columns: minmax(0, 1fr); }
+  .ws-side { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .ws-top { flex-wrap: wrap; }
+}
+@container (max-width: 720px) {
+  .ws { --baro: min(330px, calc(100cqw - 64px)); --bgh: 220px; }
+  .ws-row { flex-wrap: wrap; row-gap: 22px; }
+  .ws-inst.is-baro { flex-basis: 100%; }
+  .ws-seg { margin-left: 0; }
+  .ws-when { display: none; }
+  .ws-board { padding: 16px 12px; }
+  .ws-bscroll { overflow-x: auto; overscroll-behavior-x: contain; }
+  .ws-bgraph { right: auto; width: 640px; }
+}
+`;
+
+export interface DashOptions {
+  /** Accent colour (#rgb or #rrggbb). */
+  accent: string;
+  density: "comfortable" | "compact";
+  theme: "dark" | "light";
+  /** Shown in the header. Everything else on screen is generated sample data. */
+  company: string;
+  /** Turn off to render a calm, still dashboard (prefers-reduced-motion does this too). */
+  animate: boolean;
+  /** Thumbnail mode: runs a slow self-demo of the hover states. */
+  demo?: boolean;
+}
+type Frame = (time: number, dt: number) => void;
+
+/* ---------------------------------------------------------------- shared helpers */
+
+/** Seeded PRNG (mulberry32): the same seed always gives the same sample data. */
+function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** FNV-1a string hash, used to seed data from a name. */
+function hash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function esc(s: string): string {
+  return String(s).replace(/[&<>"'']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+}
+
+/** A per-mount id prefix, so SVG gradient and pattern ids never clash between two dashboards on one page. */
+function uid(prefix: string): string {
+  return prefix + Math.random().toString(36).slice(2, 8);
+}
+
+function q(root: ParentNode, sel: string): HTMLElement {
+  return root.querySelector(sel) as HTMLElement;
+}
+
+function qa(root: ParentNode, sel: string): HTMLElement[] {
+  return Array.from(root.querySelectorAll(sel)) as HTMLElement[];
+}
+
+/** Adds the stylesheet once per page. */
+function injectStyles(id: string, css: string) {
+  if (document.getElementById(id)) return;
+  const el = document.createElement("style");
+  el.id = id;
+  el.textContent = css;
+  document.head.appendChild(el);
+}
+
+/** Layout size of an element in CSS pixels, ignoring any CSS transform on an ancestor. */
+function size(el: HTMLElement): [number, number] {
+  return [Math.max(1, el.clientWidth), Math.max(1, el.clientHeight)];
+}
+
+/** Ratio between on-screen pixels and layout pixels (below 1 inside a scaled thumbnail). */
+function scaleOf(el: HTMLElement): number {
+  return el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1;
+}
+
+/**
+ * Calls frame(time, dt) on requestAnimationFrame while `root` is on screen and the
+ * tab is visible. Draws a single still frame when `run` is false.
+ */
+function startTicker(root: HTMLElement, run: boolean, frame: Frame): () => void {
+  let raf = 0;
+  let last = 0;
+  let time = 0;
+  let onScreen = true;
+  let stopped = false;
+  const tick = (now: number) => {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    time += dt;
+    frame(time, dt);
+    raf = requestAnimationFrame(tick);
+  };
+  const play = () => {
+    if (stopped || !run || raf || !onScreen || document.hidden) return;
+    last = 0;
+    raf = requestAnimationFrame(tick);
+  };
+  const pause = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  const io = new IntersectionObserver((entries) => {
+    onScreen = entries[0].isIntersecting;
+    if (onScreen) play();
+    else pause();
+  });
+  io.observe(root);
+  const onVisibility = () => (document.hidden ? pause() : play());
+  document.addEventListener("visibilitychange", onVisibility);
+  frame(0, 0);
+  play();
+  return () => {
+    stopped = true;
+    pause();
+    io.disconnect();
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
+}
+
+/** Sizes a canvas backing store to its CSS box and returns its 2D context. */
+function fitCanvas(canvas: HTMLCanvasElement, maxDpr: number): CanvasRenderingContext2D | null {
+  const [w, h] = size(canvas);
+  const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+/**
+ * Shows the shared tooltip `tip` (absolutely positioned in `host`) next to a point
+ * given in layout pixels relative to `anchor`. Works inside scaled thumbnails.
+ */
+function showTip(host: HTMLElement, tip: HTMLElement, anchor: HTMLElement, x: number, y: number, html: string) {
+  const s = scaleOf(host);
+  const hr = host.getBoundingClientRect();
+  const ar = anchor.getBoundingClientRect();
+  const px = (ar.left - hr.left) / s + x;
+  const py = (ar.top - hr.top) / s + y;
+  tip.innerHTML = html;
+  tip.hidden = false;
+  const tw = tip.offsetWidth;
+  const th = tip.offsetHeight;
+  const left = Math.max(8, Math.min(host.clientWidth - tw - 8, px + 14));
+  const top = py - th - 14 < 8 ? py + 18 : py - th - 14;
+  tip.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+}
+
+function hideTip(tip: HTMLElement) {
+  tip.hidden = true;
+}
+
+/**
+ * Makes a chart scrubbable: pointer position or arrow keys pick index 0..count()-1.
+ * `pick` maps a 0..1 horizontal fraction of the element to an index.
+ * `at(i, fromKeyboard)` shows the readout; `off()` hides it.
+ */
+function scrub(
+  el: HTMLElement,
+  count: () => number,
+  pick: (fx: number, fy: number) => number,
+  at: (i: number, fromKeyboard: boolean) => void,
+  off: () => void,
+) {
+  let cur = -1;
+  el.tabIndex = 0;
+  el.addEventListener("pointermove", (e) => {
+    const r = el.getBoundingClientRect();
+    const i = Math.max(0, Math.min(count() - 1, pick((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)));
+    if (i !== cur) {
+      cur = i;
+      at(i, false);
+    }
+  });
+  el.addEventListener("pointerleave", () => {
+    if (document.activeElement !== el) {
+      cur = -1;
+      off();
+    }
+  });
+  el.addEventListener("focus", () => {
+    if (cur < 0 || cur > count() - 1) cur = count() - 1;
+    at(cur, true);
+  });
+  el.addEventListener("blur", () => {
+    cur = -1;
+    off();
+  });
+  el.addEventListener("keydown", (e) => {
+    const step = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : 0;
+    if (step || e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      const n = count();
+      cur = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : Math.max(0, Math.min(n - 1, cur + step));
+      at(cur, true);
+    } else if (e.key === "Escape") {
+      off();
+    }
+  });
+}
+
+/** Polite screen-reader announcement through the dashboard''s live region. */
+function announce(root: HTMLElement, text: string) {
+  const live = root.querySelector("[data-live]");
+  if (live) live.textContent = text;
+}
+
+/** Calls `fn` (at most once per frame) whenever `el` changes size. */
+function onResize(el: HTMLElement, fn: () => void): () => void {
+  let raf = 0;
+  let first = true;
+  const ro = new ResizeObserver(() => {
+    if (first) {
+      first = false;
+      return;
+    }
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(fn);
+  });
+  ro.observe(el);
+  return () => {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+  };
+}
+
+/* ---------------------------------------------------------------- dashboard */
+
+interface WsSpring { x: number; v: number; to: number }
+/** Weather station: barometer, storm glass, thermometer and barograph on one wall. Every reading is sample data. */
+function mountWeatherStation(root: HTMLElement, o: DashOptions): () => void {
+  injectStyles("dl-weather-station", STYLES);
+  const still = !o.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seed = hash(o.company || "Sample");
+  const gid = uid("ws-");
+
+  /* ------------------------------------------------ sample data */
+  const CONDS = [
+    { label: "Fair", p: 1031, t: 19.5, note: "Glass high and rising. Settled weather and light airs: a good day to air the sails.", glass: "Clear liquid, crystals settled at the foot", wind: ["N 3", "N 3", "N 3", "NE 3", "NE 2", "NE 2", "NE 2"], lv: [1, 0.06, 0, 0] },
+    { label: "Change", p: 1004, t: 14.5, note: "Glass falling slowly. Cloud thickening from the west; rain likely by evening.", glass: "Cloudy, with small stars adrift", wind: ["S 2", "S 2", "S 3", "SW 3", "SW 3", "SW 4", "SW 4"], lv: [0.6, 1, 0.3, 0.5] },
+    { label: "Stormy", p: 978, t: 10.5, note: "Glass falling fast. A gale is likely within twelve hours; secure loose gear.", glass: "Long feathery fronds climbing the tube", wind: ["S 3", "S 3", "SW 4", "SW 5", "SW 6", "SW 6", "SW 7"], lv: [0.35, 0.55, 1, 0.85] },
+  ];
+  const DAYS = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
+  const HOURS = 168;
+  const LO = 950;
+  const HI = 1060;
+  const PLO = 960;
+  const PHI = 1045;
+
+  /** Five shared days of pressure, then two days that differ per condition. */
+  function makeBase(): number[] {
+    const r = rng(seed);
+    const out: number[] = [];
+    let v = 1008 + r() * 12;
+    let vel = 0;
+    for (let i = 0; i <= 120; i++) {
+      vel = vel * 0.94 + (r() - 0.5) * 0.42 + (1014 - v) * 0.0025;
+      v = Math.max(996, Math.min(1030, v + vel));
+      if (i > 96) v += (1014 - v) * 0.08;
+      out.push(v);
+    }
+    return out;
+  }
+  const base = makeBase();
+  function series(ci: number): number[] {
+    const r = rng(seed + 31 * (ci + 1));
+    const start = base[120];
+    const out = base.slice();
+    for (let i = 121; i <= HOURS; i++) {
+      const u = (i - 120) / 48;
+      const e = ci === 2 ? u * u * (1.6 - 0.6 * u) : ci === 0 ? u * (1.4 - 0.4 * u) : u;
+      out.push(start + (CONDS[ci].p - start) * e + Math.sin(i * 0.9 + r() * 0.6) * 0.35 * (1 - u));
+    }
+    return out;
+  }
+  const SERIES = CONDS.map((_, i) => series(i));
+  function when(i: number): string {
+    return DAYS[Math.floor((i + 18) / 24)] + " " + String((i + 18) % 24).padStart(2, "0") + ":00";
+  }
+  function tendency(ci: number, at: number): number {
+    return SERIES[ci][at] - SERIES[ci][at - 3];
+  }
+  function tendWord(d: number): string {
+    return d <= -2 ? "Falling fast" : d <= -0.3 ? "Falling slowly" : d < 0.3 ? "Steady" : d < 1.6 ? "Rising slowly" : "Rising fast";
+  }
+  function temp(ci: number, at: number): number {
+    const hh = (at + 18) % 24;
+    return CONDS[ci].t + (rng(seed + ci * 13)() - 0.5) * 1.4 + 2.6 * Math.sin(((hh - 9) / 24) * Math.PI * 2) - 2.6 * Math.sin((9 / 24) * Math.PI * 2);
+  }
+  function deg(c: number): string {
+    return c.toFixed(1) + " \u00b0C, " + (c * 1.8 + 32).toFixed(0) + " \u00b0F";
+  }
+
+  const state = { cond: o.demo ? 0 : 2, hover: -1, drag: false };
+  /** The needle sticks a little behind a moving glass until you tap it. */
+  function stick(ci: number): number {
+    const d = tendency(ci, HOURS);
+    return d < -0.3 ? 1.4 : d > 0.3 ? -1.1 : 0.3;
+  }
+  const needle: WsSpring = { x: 1013, v: 0, to: CONDS[state.cond].p };
+  const lag: WsSpring = { x: 0, v: 0, to: stick(state.cond) };
+  const setH: WsSpring = { x: 0, v: 0, to: Math.round(SERIES[state.cond][HOURS - 24]) };
+  setH.x = setH.to;
+  const merc: WsSpring = { x: 12, v: 0, to: temp(state.cond, HOURS) };
+  const lv = [0, 0, 0, 0];
+  const pen = { head: 120, phase: 2, ghost: state.cond, ghostA: 0 };
+  let changeT = 0;
+  let tapT = 0;
+
+  /* ------------------------------------------------ dial geometry */
+  function ang(p: number): number {
+    return -140 + ((p - LO) / (HI - LO)) * 280;
+  }
+  function polar(r: number, a: number): number[] {
+    const t = ((a - 90) * Math.PI) / 180;
+    return [200 + r * Math.cos(t), 200 + r * Math.sin(t)];
+  }
+  function arcPath(r: number): string {
+    const a = polar(r, -140);
+    const b = polar(r, 140);
+    return "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "A" + r + " " + r + " 0 1 1 " + b[0].toFixed(1) + " " + b[1].toFixed(1);
+  }
+  function tick(r1: number, r2: number, a: number): string {
+    const p = polar(r1, a);
+    const q2 = polar(r2, a);
+    return "M" + p[0].toFixed(1) + " " + p[1].toFixed(1) + "L" + q2[0].toFixed(1) + " " + q2[1].toFixed(1);
+  }
+  function screw(x: number, y: number, r: number): string {
+    return ''<circle cx="'' + x + ''" cy="'' + y + ''" r="'' + r + ''" fill="url(#'' + gid + ''boss)" stroke="#5b3f15" stroke-width=".6"/><path d="M'' + (x - r * 0.7) + " " + (y + r * 0.35) + "L" + (x + r * 0.7) + " " + (y - r * 0.35) + ''" stroke="#4a3210" stroke-width="1"/>'';
+  }
+
+  function barometerSvg(): string {
+    let s = ''<svg viewBox="0 0 400 400" aria-hidden="true"><defs>'' +
+      ''<linearGradient id="'' + gid + ''brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeab8"/><stop offset=".25" stop-color="#d6a954"/><stop offset=".52" stop-color="#7f5a21"/><stop offset=".78" stop-color="#e4c37c"/><stop offset="1" stop-color="#5e4116"/></linearGradient>'' +
+      ''<linearGradient id="'' + gid + ''brass2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f2d690"/><stop offset=".45" stop-color="#a77b33"/><stop offset="1" stop-color="#4f3610"/></linearGradient>'' +
+      ''<radialGradient id="'' + gid + ''dial" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#fffbf1"/><stop offset=".68" stop-color="#f2e9d4"/><stop offset="1" stop-color="#d8c8a4"/></radialGradient>'' +
+      ''<linearGradient id="'' + gid + ''steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1730"/><stop offset=".5" stop-color="#46699f"/><stop offset="1" stop-color="#091328"/></linearGradient>'' +
+      ''<radialGradient id="'' + gid + ''boss" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#c39543"/><stop offset="1" stop-color="#5e4216"/></radialGradient>'' +
+      ''<linearGradient id="'' + gid + ''glass" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".46"/><stop offset=".33" stop-color="#fff" stop-opacity=".07"/><stop offset=".34" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>'' +
+      ''<radialGradient id="'' + gid + ''rim"><stop offset=".9" stop-color="#2e1f08" stop-opacity="0"/><stop offset=".975" stop-color="#2e1f08" stop-opacity=".22"/><stop offset="1" stop-color="#2e1f08" stop-opacity=".5"/></radialGradient>'' +
+      ''<filter id="'' + gid + ''blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>'' +
+      "</defs>";
+    s += ''<circle cx="200" cy="200" r="199" fill="url(#'' + gid + ''brass)"/>'';
+    s += ''<circle cx="200" cy="200" r="192.5" fill="none" stroke="#fff4c8" stroke-opacity=".55" stroke-width="2.4" stroke-dasharray="1.4 3.2"/>'';
+    s += ''<circle cx="200" cy="200" r="187" fill="url(#'' + gid + ''brass2)"/><circle cx="200" cy="200" r="187" fill="none" stroke="#3d2a0c" stroke-opacity=".5"/>'';
+    s += ''<circle cx="200" cy="200" r="178" fill="url(#'' + gid + ''dial)"/>'';
+    s += ''<circle cx="200" cy="200" r="178" fill="url(#'' + gid + ''rim)"/>'';
+    // hPa scale
+    let minor = "";
+    let major = "";
+    for (let p = LO; p <= HI; p++) {
+      const a = ang(p);
+      if (p % 10 === 0) major += tick(168, 154, a);
+      else minor += tick(168, p % 5 === 0 ? 159 : 163, a);
+    }
+    s += ''<path d="'' + arcPath(168) + ''" fill="none" stroke="#2a2118" stroke-width="1"/><path d="'' + arcPath(171) + ''" fill="none" stroke="#2a2118" stroke-width=".5"/>'';
+    s += ''<path d="'' + minor + ''" stroke="#2a2118" stroke-width=".8"/><path d="'' + major + ''" stroke="#2a2118" stroke-width="1.6"/>'';
+    for (let p = LO; p <= HI; p += 10) {
+      const a = ang(p);
+      const c = polar(141, a);
+      s += ''<text class="ws-dn" x="'' + c[0].toFixed(1) + ''" y="'' + c[1].toFixed(1) + ''" dy="4" text-anchor="middle" transform="rotate('' + a.toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1) + '')">'' + p + "</text>";
+    }
+    // inches of mercury, inner ring
+    let inch = "";
+    for (let k = 281; k <= 313; k++) {
+      const p = (k / 10) * 33.8639;
+      if (p < LO || p > HI) continue;
+      inch += tick(118, 118 - (k % 10 === 0 ? 9 : k % 5 === 0 ? 6 : 3.5), ang(p));
+      if (k % 10 === 0) {
+        const c = polar(102, ang(p));
+        s += ''<text class="ws-di" x="'' + c[0].toFixed(1) + ''" y="'' + c[1].toFixed(1) + ''" dy="3.5" text-anchor="middle" transform="rotate('' + ang(p).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1) + '')">'' + k / 10 + "</text>";
+      }
+    }
+    s += ''<path d="'' + arcPath(118) + ''" fill="none" stroke="#5a4a35" stroke-width=".7"/><path d="'' + inch + ''" stroke="#5a4a35" stroke-width=".8"/>'';
+    [[965, "Stormy"], [985, "Rain"], [1005, "Change"], [1025, "Fair"], [1045, "Very dry"]].forEach((w) => {
+      const a = ang(Number(w[0]));
+      const c = polar(72, a);
+      s += ''<text class="ws-dw" x="'' + c[0].toFixed(1) + ''" y="'' + c[1].toFixed(1) + ''" dy="5" text-anchor="middle" transform="rotate('' + a.toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1) + '')">'' + w[1] + "</text>";
+    });
+    s += ''<circle cx="200" cy="200" r="46" fill="none" stroke="#5a4a35" stroke-opacity=".3" stroke-width=".7"/>'';
+    s += ''<text class="ws-maker" x="200" y="282" text-anchor="middle">'' + esc(o.company) + ''</text><text class="ws-unit" x="200" y="298" text-anchor="middle">hectopascals and inches</text>'';
+    // Moving parts live in their own layer, so the engraved dial is painted once.
+    s += ''</svg><svg viewBox="0 0 400 400" aria-hidden="true">'';
+    s += ''<g data-set><path d="M198.7 214L199.3 64L200 50L200.7 64L201.3 214Z" fill="url(#'' + gid + ''brass)" stroke="#5e4116" stroke-width=".5"/><path d="M196 64L200 46L204 64Z" fill="url(#'' + gid + ''brass2)" stroke="#5e4116" stroke-width=".5"/></g>'';
+    const NEEDLE = "M200 32L205 54L201.9 54L202.7 196L201.6 232L198.4 232L197.3 196L198.1 54L195 54Z";
+    s += ''<g data-shadow opacity=".38" filter="url(#'' + gid + ''blur)"><g data-rot><path d="'' + NEEDLE + ''" fill="#1a1006"/><circle cx="200" cy="242" r="9" fill="none" stroke="#1a1006" stroke-width="3.4"/></g></g>'';
+    s += ''<g data-needle><path d="'' + NEEDLE + ''" fill="url(#'' + gid + ''steel)"/><circle cx="200" cy="242" r="9" fill="none" stroke="url(#'' + gid + ''steel)" stroke-width="3.4"/></g>'';
+    s += ''<circle cx="200" cy="200" r="11" fill="url(#'' + gid + ''boss)"/>'';
+    s += ''<g data-glassg><circle cx="200" cy="200" r="178" fill="url(#'' + gid + ''glass)"/><path d="M64 150A142 142 0 0 1 166 66" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="7" stroke-linecap="round"/><path d="M68 148A140 140 0 0 1 164 70" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round"/><path d="M318 274A140 140 0 0 1 286 318" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></g>'';
+    return s + "</svg>";
+  }
+
+  function ty(t: number): number {
+    return 330 - ((t + 10) / 50) * 270;
+  }
+  function thermoSvg(): string {
+    let s = ''<svg viewBox="0 0 100 400" aria-hidden="true"><defs>'' +
+      ''<linearGradient id="'' + gid + ''box" x1="0" x2="1"><stop offset="0" stop-color="#dcc595"/><stop offset=".45" stop-color="#f4e7c8"/><stop offset="1" stop-color="#cdb07c"/></linearGradient>'' +
+      ''<linearGradient id="'' + gid + ''spirit" x1="0" x2="1"><stop offset="0" stop-color="#7a110d"/><stop offset=".45" stop-color="#d8382b"/><stop offset="1" stop-color="#7a110d"/></linearGradient>'' +
+      ''<radialGradient id="'' + gid + ''bulb" cx=".36" cy=".34" r=".72"><stop offset="0" stop-color="#ff9a80"/><stop offset=".45" stop-color="#c62a20"/><stop offset="1" stop-color="#560b08"/></radialGradient>'' +
+      "</defs>";
+    s += ''<rect x="5" y="3" width="90" height="394" rx="13" fill="url(#'' + gid + ''box)" stroke="#6a4a1e" stroke-opacity=".55"/>'';
+    s += ''<path d="M12 60C30 120 18 220 34 380M80 20C70 140 88 260 74 390M58 10C62 90 52 170 60 300" fill="none" stroke="#9c7c48" stroke-opacity=".16" stroke-width="1.2"/>'';
+    s += screw(50, 17, 4.2) + screw(50, 384, 4.2);
+    let tk = "";
+    let tkM = "";
+    for (let t = -10; t <= 40; t++) {
+      const y = ty(t).toFixed(1);
+      if (t % 5 === 0) tkM += "M24 " + y + "H41";
+      else tk += "M31 " + y + "H41";
+    }
+    for (let fv = 14; fv <= 104; fv += 2) {
+      const y = ty((fv - 32) / 1.8).toFixed(1);
+      if (fv % 10 === 0) tkM += "M59 " + y + "H75";
+      else tk += "M59 " + y + "H67";
+    }
+    s += ''<path d="'' + tk + ''" stroke="#3a2a16" stroke-width=".7"/><path d="'' + tkM + ''" stroke="#3a2a16" stroke-width="1.2"/>'';
+    for (let t = -10; t <= 40; t += 10) s += ''<text class="ws-tl" x="21" y="'' + (ty(t) + 3.3).toFixed(1) + ''" text-anchor="end">'' + (t < 0 ? "\u2212" + -t : t) + "</text>";
+    for (let fv = 20; fv <= 100; fv += 20) s += ''<text class="ws-tl" x="78" y="'' + (ty((fv - 32) / 1.8) + 3.3).toFixed(1) + ''">'' + fv + "</text>";
+    s += ''<text class="ws-tl" x="29" y="44" text-anchor="middle">\u00b0C</text><text class="ws-tl" x="71" y="44" text-anchor="middle">\u00b0F</text>'';
+    s += ''<rect x="44.5" y="30" width="11" height="320" rx="5.5" fill="#fffaf0" fill-opacity=".55" stroke="#7a5f38" stroke-opacity=".45"/>'';
+    s += ''<rect data-col x="47.6" width="4.8" y="300" height="50" fill="url(#'' + gid + ''spirit)"/>'';
+    s += ''<circle cx="50" cy="356" r="11.5" fill="url(#'' + gid + ''bulb)"/><circle cx="46.5" cy="352" r="3" fill="#fff" fill-opacity=".55"/>'';
+    s += ''<rect x="46" y="34" width="1.8" height="310" rx=".9" fill="#fff" fill-opacity=".7"/>'';
+    return s + "</svg>";
+  }
+
+  /* ------------------------------------------------ shell */
+  const ICONS = [
+    ''<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>'',
+    ''<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4.5 12.5h7.2a2.8 2.8 0 0 0 .3-5.6 4 4 0 0 0-7.7.9 2.4 2.4 0 0 0 .2 4.7z"/></svg>'',
+    ''<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 10h7.2a2.8 2.8 0 0 0 .3-5.6 4 4 0 0 0-7.7.9 2.4 2.4 0 0 0 .2 4.7z"/><path d="M8.6 10.2L7 12.6h2.2l-1.4 2.6"/></svg>'',
+  ];
+  const mark = ''<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="url(#'' + gid + ''brass)"/><circle cx="18" cy="18" r="13.2" fill="url(#'' + gid + ''dial)"/><path d="M18 18L11 9" stroke="#13213d" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="18" r="2" fill="url(#'' + gid + ''boss)"/></svg>'';
+  const LOG = [HOURS - 24, HOURS - 20, HOURS - 16, HOURS - 12, HOURS - 8, HOURS - 4, HOURS];
+  root.innerHTML =
+    ''<div class="ws-host"><div class="ws" data-theme="'' + o.theme + ''" data-density="'' + o.density + ''"'' + (still ? " data-still" : "") + '' style="--acc:'' + o.accent + ''">'' +
+    ''<div class="ws-wrap"><header class="ws-top"><div class="ws-brand">'' + mark + "<div><h1>" + esc(o.company) + ''</h1><p>Weather station on the chart-room wall, with sample readings</p></div></div>'' +
+    ''<div class="ws-seg" role="group" aria-label="Conditions">'' + CONDS.map((c, i) => ''<button type="button" data-cond="'' + i + ''" aria-pressed="'' + (i === state.cond) + ''">'' + ICONS[i] + c.label + "</button>").join("") + "</div>" +
+    ''<div class="ws-when">Last entry<b class="ws-num">'' + when(HOURS) + "</b></div></header>" +
+    ''<div class="ws-grid"><section class="ws-board" aria-label="Instruments">'' +
+    ''<div class="ws-row">'' +
+    ''<div class="ws-inst is-baro"><div class="ws-baro" role="group" aria-label="Aneroid barometer" data-baro>'' + barometerSvg() +
+    ''<div class="ws-knob" role="slider" tabindex="0" aria-label="Set hand" aria-valuemin="'' + LO + ''" aria-valuemax="'' + HI + ''" data-knob></div><p class="ws-sr" data-baro-sr></p></div><span class="ws-plaque">Aneroid barometer</span></div>'' +
+    ''<div class="ws-inst"><div class="ws-sg" role="img" data-sg><canvas></canvas></div><span class="ws-plaque">Storm glass</span></div>'' +
+    ''<div class="ws-inst"><div class="ws-th" role="img" data-th>'' + thermoSvg() + ''</div><span class="ws-plaque">Thermometer</span></div>'' +
+    "</div>" +
+    ''<div class="ws-bcase"><div class="ws-bscroll"><div class="ws-bgraph" data-bg role="img"></div></div><span class="ws-plaque">Drum barograph, last seven days</span></div>'' +
+    "</section>" +
+    ''<aside class="ws-side" aria-label="Readings">'' +
+    ''<section class="ws-card"><h2>Barometer<span>sample reading</span></h2><div class="ws-big"><b class="ws-num" data-p></b><span>hPa</span></div>'' +
+    ''<p class="ws-tend"><svg viewBox="0 0 18 18" aria-hidden="true" data-arrow><path d="M3 9h11M10 5l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-tend></span></p>'' +
+    ''<p class="ws-set" data-settext></p><p class="ws-remark" data-remark></p>'' +
+    ''<div class="ws-actions"><button type="button" class="ws-btn" data-tap>Tap the glass</button><button type="button" class="ws-btn is-alt" data-sethand>Set the hand to the needle</button></div></section>'' +
+    ''<section class="ws-card"><h2>Thermometer and storm glass</h2><dl class="ws-facts"><dt>Air</dt><dd class="ws-num" data-temp></dd><dt>Wind</dt><dd data-wind></dd><dt>Storm glass</dt><dd data-glass></dd></dl>'' +
+    ''<p class="ws-note">Storm glass readings are folklore, kept for their charm.</p></section>'' +
+    ''<section class="ws-card"><h2>Logbook<span>last 24 hours</span></h2><table class="ws-log"><thead><tr><th scope="col">Time</th><th scope="col" class="r">hPa</th><th scope="col" class="r">\u00b0C</th><th scope="col">Wind</th><th scope="col">Tendency</th></tr></thead><tbody data-log></tbody></table></section>'' +
+    "</aside></div>" +
+    ''<p class="ws-foot">Sample readings for a fictional station. Not a forecast.</p></div>'' +
+    ''<div class="ws-tip" role="tooltip" hidden></div><div class="ws-sr" data-live aria-live="polite"></div></div></div>'';
+
+  const host = q(root, ".ws");
+  const tip = q(root, ".ws-tip");
+  const baroEl = q(root, "[data-baro]");
+  const knob = q(root, "[data-knob]");
+  const needleEl = q(root, "[data-needle]");
+  const shadowEl = q(root, "[data-rot]");
+  const setEl = q(root, "[data-set]");
+  const glassG = q(root, "[data-glassg]");
+  const colEl = q(root, "[data-col]");
+  const sgEl = q(root, "[data-sg]");
+  const sgCanvas = q(sgEl, "canvas") as HTMLCanvasElement;
+  const bgEl = q(root, "[data-bg]");
+
+  /* ------------------------------------------------ readings panel */
+  function renderSetText() {
+    const diff = CONDS[state.cond].p - setH.to;
+    q(root, "[data-settext]").textContent = "Set hand at " + Math.round(setH.to) + " hPa. " + (Math.abs(diff) < 0.5 ? "No change since it was set." : "The glass has " + (diff < 0 ? "fallen " : "risen ") + Math.abs(diff).toFixed(0) + " hPa since.");
+    knob.setAttribute("aria-valuenow", String(Math.round(setH.to)));
+    knob.setAttribute("aria-valuetext", Math.round(setH.to) + " hPa");
+  }
+  function renderSide() {
+    const ci = state.cond;
+    const c = CONDS[ci];
+    const d = tendency(ci, HOURS);
+    q(root, "[data-p]").textContent = String(c.p);
+    q(root, "[data-tend]").textContent = tendWord(d) + ", " + (d >= 0 ? "+" : "\u2212") + Math.abs(d).toFixed(1) + " hPa in 3 hours";
+    q(root, "[data-arrow]").style.transform = "rotate(" + Math.max(-60, Math.min(60, -d * 18)).toFixed(0) + "deg)";
+    q(root, "[data-remark]").textContent = c.note;
+    q(root, "[data-temp]").textContent = deg(temp(ci, HOURS));
+    q(root, "[data-wind]").textContent = c.wind[6].replace(" ", ", force ");
+    q(root, "[data-glass]").textContent = c.glass;
+    q(root, "[data-log]").innerHTML = LOG.map((at, k) => "<tr><td>" + when(at) + ''</td><td class="r ws-num">'' + SERIES[ci][at].toFixed(1) + ''</td><td class="r ws-num">'' + temp(ci, at).toFixed(1) + "</td><td>" + c.wind[k] + "</td><td>" + tendWord(tendency(ci, at)) + "</td></tr>").join("");
+    renderSetText();
+    q(root, "[data-baro-sr]").textContent = "Needle at " + c.p + " hPa, on " + c.label.toLowerCase() + ". " + tendWord(d) + ".";
+    sgEl.setAttribute("aria-label", "Storm glass: " + c.glass.toLowerCase() + ".");
+    q(root, "[data-th]").setAttribute("aria-label", "Thermometer: " + deg(temp(ci, HOURS)) + ".");
+  }
+
+  /* ------------------------------------------------ barometer and thermometer */
+  let lastJ = -1;
+  function drawDial() {
+    const a = ang(needle.x + lag.x);
+    const j = tapT > 0 ? Math.sin(tapT * 70) * tapT * 3 : 0;
+    needleEl.setAttribute("transform", "rotate(" + a.toFixed(2) + " 200 200)");
+    shadowEl.setAttribute("transform", "translate(4 6) rotate(" + a.toFixed(2) + " 200 200)");
+    setEl.setAttribute("transform", "rotate(" + ang(setH.x).toFixed(2) + " 200 200)");
+    if (j !== lastJ) glassG.setAttribute("transform", "translate(" + j.toFixed(2) + " " + (j * 0.4).toFixed(2) + ")");
+    lastJ = j;
+    knob.style.setProperty("--rot", (setH.x * 6).toFixed(1) + "deg");
+    const top = ty(Math.max(-10, Math.min(40, merc.x)));
+    colEl.setAttribute("y", top.toFixed(2));
+    colEl.setAttribute("height", (352 - top).toFixed(2));
+  }
+
+  /* ------------------------------------------------ storm glass (canvas) */
+  let sgCtx: CanvasRenderingContext2D | null = null;
+  let geo = { w: 1, h: 1, l: 0, r: 1, t: 0, b: 1, lt: 0, cx: 0, rr: 1 };
+  let segs: number[][] = [];
+  let stars: number[][] = [];
+  let flakes: number[][] = [];
+  let drawn = [-1, -1, -1, -1];
+  function buildGlass() {
+    sgCtx = fitCanvas(sgCanvas, o.demo ? 1.25 : 2);
+    const [w, h] = size(sgCanvas);
+    const cx = w / 2;
+    const tw = Math.min(58, w * 0.5);
+    const t = 34;
+    const b = h - 34;
+    geo = { w, h, l: cx - tw / 2, r: cx + tw / 2, t, b, lt: t + 22, cx, rr: tw / 2 };
+    const R = rng(seed + 77);
+    segs = [];
+    const grow = (x0: number, y0: number, a0: number, len: number, b0: number, span: number) => {
+      let x = x0;
+      let y = y0;
+      let a = a0;
+      const steps = Math.max(3, Math.round(len / 4.5));
+      for (let s = 0; s < steps; s++) {
+        const nx = x + Math.cos(a) * 4.5;
+        const ny = y + Math.sin(a) * 4.5;
+        const birth = b0 + (s / steps) * span;
+        segs.push([x, y, nx, ny, birth, 1]);
+        const tl = (1 - s / steps) * 8.5 + 2.5;
+        if (s > 0 && s % 2 === 0) {
+          for (const side of [-1, 1]) {
+            const ta = a + side * 0.95;
+            const ex = nx + Math.cos(ta) * tl;
+            const ey = ny + Math.sin(ta) * tl;
+            segs.push([nx, ny, ex, ey, birth + 0.03, 0]);
+            if (tl > 7) segs.push([(nx + ex) / 2, (ny + ey) / 2, (nx + ex) / 2 + Math.cos(ta - side * 0.8) * tl * 0.35, (ny + ey) / 2 + Math.sin(ta - side * 0.8) * tl * 0.35, birth + 0.05, 0]);
+          }
+        }
+        x = nx;
+        y = ny;
+        a += (R() - 0.5) * 0.24;
+        if (x < geo.l + 8) a += 0.12;
+        if (x > geo.r - 8) a -= 0.12;
+      }
+    };
+    for (let f = 0; f < 5; f++) grow(geo.l + 8 + R() * (tw - 16), b - geo.rr * 0.5 - R() * 6, -Math.PI / 2 + (R() - 0.5) * 0.5, (b - geo.lt) * (0.36 + R() * 0.46), f * 0.025, 0.8);
+    for (let f = 0; f < 3; f++) grow(geo.l + 10 + R() * (tw - 20), geo.lt + 2, Math.PI / 2 + (R() - 0.5) * 0.4, (b - geo.lt) * (0.16 + R() * 0.16), 0.5 + f * 0.05, 0.45);
+    stars = Array.from({ length: 34 }, () => [geo.l + 5 + R() * (tw - 10), geo.lt + 14 + R() * (b - geo.lt - 60), 1.4 + R() * 2.6, R() * Math.PI, R() * 0.85]);
+    flakes = Array.from({ length: 120 }, () => {
+      const u = R() * 2 - 1;
+      return [geo.cx + u * (tw / 2 - 4), b - 3 - R() * 22 * (1 - u * u), 1.2 + R() * 2.4, R() * Math.PI, R()];
+    });
+    drawn = [-1, -1, -1, -1];
+  }
+  function tube(g: CanvasRenderingContext2D) {
+    g.beginPath();
+    g.moveTo(geo.l, geo.t);
+    g.lineTo(geo.l, geo.b - geo.rr);
+    g.arc(geo.cx, geo.b - geo.rr, geo.rr, Math.PI, 0, true);
+    g.lineTo(geo.r, geo.t);
+    g.closePath();
+  }
+  function rrect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function brass(g: CanvasRenderingContext2D, x0: number, x1: number): CanvasGradient {
+    const gr = g.createLinearGradient(x0, 0, x1, 0);
+    gr.addColorStop(0, "#5e4116");
+    gr.addColorStop(0.3, "#f3d68f");
+    gr.addColorStop(0.55, "#b8893b");
+    gr.addColorStop(1, "#4f3610");
+    return gr;
+  }
+  function drawGlass() {
+    const g = sgCtx;
+    if (!g) return;
+    drawn = lv.slice();
+    const { w, h, l, r, t, b, lt, cx } = geo;
+    const [heap, starL, fern, haze] = lv;
+    g.clearRect(0, 0, w, h);
+    // Mahogany backboard with a soft lamp falloff.
+    const bx = l - 26;
+    const bw = r - l + 52;
+    rrect(g, bx, 2, bw, h - 4, 9);
+    const wood = g.createLinearGradient(bx, 0, bx + bw, 0);
+    wood.addColorStop(0, "#3c1a0c");
+    wood.addColorStop(0.45, "#6a3219");
+    wood.addColorStop(1, "#33160a");
+    g.fillStyle = wood;
+    g.fill();
+    const lamp = g.createRadialGradient(cx - 10, h * 0.18, 4, cx, h * 0.4, h * 0.75);
+    lamp.addColorStop(0, "rgba(255,200,140,.22)");
+    lamp.addColorStop(1, "rgba(0,0,0,.25)");
+    g.fillStyle = lamp;
+    g.fill();
+    g.strokeStyle = "rgba(255,210,160,.16)";
+    g.lineWidth = 1;
+    g.stroke();
+    g.save();
+    g.globalAlpha = 0.18;
+    g.strokeStyle = "#1c0b04";
+    const wr = rng(seed + 9);
+    for (let i = 0; i < 9; i++) {
+      const x = bx + 4 + wr() * (bw - 8);
+      g.beginPath();
+      g.moveTo(x, 4);
+      g.bezierCurveTo(x + (wr() - 0.5) * 10, h * 0.3, x + (wr() - 0.5) * 10, h * 0.7, x + (wr() - 0.5) * 6, h - 4);
+      g.stroke();
+    }
+    g.restore();
+    // Inside the tube: dark, so the white crystals read; a faint straw tint and the milky haze.
+    tube(g);
+    g.save();
+    g.clip();
+    const inside = g.createLinearGradient(l, 0, r, 0);
+    inside.addColorStop(0, "rgba(10,5,2,.55)");
+    inside.addColorStop(0.5, "rgba(30,18,8,.35)");
+    inside.addColorStop(1, "rgba(10,5,2,.6)");
+    g.fillStyle = inside;
+    g.fillRect(l, t, r - l, b - t);
+    const liq = g.createLinearGradient(0, lt, 0, b);
+    liq.addColorStop(0, "rgba(226,204,140,.16)");
+    liq.addColorStop(1, "rgba(190,160,90,.24)");
+    g.fillStyle = liq;
+    g.fillRect(l, lt, r - l, b - lt);
+    if (haze > 0.01) {
+      const hz = g.createLinearGradient(0, lt, 0, b);
+      hz.addColorStop(0, "rgba(235,232,222," + (0.1 * haze).toFixed(3) + ")");
+      hz.addColorStop(0.55, "rgba(235,232,222," + (0.42 * haze).toFixed(3) + ")");
+      hz.addColorStop(1, "rgba(235,232,222," + (0.22 * haze).toFixed(3) + ")");
+      g.fillStyle = hz;
+      g.fillRect(l, lt, r - l, b - lt);
+    }
+    g.strokeStyle = "rgba(252,251,246,.92)";
+    g.lineCap = "round";
+    // The heap of settled crystals at the foot.
+    g.lineWidth = 0.9;
+    g.beginPath();
+    flakes.forEach((fl) => {
+      if (fl[4] > heap) return;
+      const dx = Math.cos(fl[3]) * fl[2];
+      const dy = Math.sin(fl[3]) * fl[2];
+      g.moveTo(fl[0] - dx, fl[1] - dy);
+      g.lineTo(fl[0] + dx, fl[1] + dy);
+      g.moveTo(fl[0] - dy * 0.6, fl[1] + dx * 0.6);
+      g.lineTo(fl[0] + dy * 0.6, fl[1] - dx * 0.6);
+    });
+    g.stroke();
+    // Feathery fronds, grown segment by segment.
+    for (const main of [1, 0]) {
+      g.beginPath();
+      segs.forEach((sg) => {
+        if (sg[5] !== main || fern <= sg[4]) return;
+        const k = Math.min(1, (fern - sg[4]) / 0.05);
+        g.moveTo(sg[0], sg[1]);
+        g.lineTo(sg[0] + (sg[2] - sg[0]) * k, sg[1] + (sg[3] - sg[1]) * k);
+      });
+      // A soft halo first, then the crisp crystal.
+      g.globalAlpha = 0.14;
+      g.lineWidth = main ? 3.2 : 2;
+      g.stroke();
+      g.globalAlpha = 1;
+      g.lineWidth = main ? 1.15 : 0.6;
+      g.stroke();
+    }
+    // Small six-pointed stars adrift.
+    stars.forEach((st) => {
+      const a = Math.max(0, Math.min(1, (starL - st[4]) / 0.15));
+      if (a <= 0) return;
+      g.globalAlpha = a;
+      g.lineWidth = 0.8;
+      g.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const an = st[3] + (k * Math.PI) / 3;
+        g.moveTo(st[0] - Math.cos(an) * st[2], st[1] - Math.sin(an) * st[2]);
+        g.lineTo(st[0] + Math.cos(an) * st[2], st[1] + Math.sin(an) * st[2]);
+      }
+      g.stroke();
+    });
+    g.globalAlpha = 1;
+    // Meniscus and the air gap above the liquid.
+    g.strokeStyle = "rgba(255,240,200,.45)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(l, lt - 2);
+    g.quadraticCurveTo(cx, lt + 3, r, lt - 2);
+    g.stroke();
+    g.restore();
+    // Glass: two vertical highlights and the outline.
+    tube(g);
+    g.save();
+    g.clip();
+    const hl = g.createLinearGradient(l, 0, r, 0);
+    hl.addColorStop(0, "rgba(255,255,255,0)");
+    hl.addColorStop(0.12, "rgba(255,255,255,.5)");
+    hl.addColorStop(0.22, "rgba(255,255,255,.04)");
+    hl.addColorStop(0.8, "rgba(255,255,255,0)");
+    hl.addColorStop(0.88, "rgba(255,255,255,.2)");
+    hl.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = hl;
+    g.fillRect(l, t, r - l, b - t);
+    g.restore();
+    tube(g);
+    g.strokeStyle = "rgba(255,248,230,.4)";
+    g.lineWidth = 1.2;
+    g.stroke();
+    // Brass cap on top and the cup that holds the foot.
+    rrect(g, l - 5, t - 16, r - l + 10, 20, 4);
+    g.fillStyle = brass(g, l - 5, r + 5);
+    g.fill();
+    g.fillStyle = "rgba(60,38,10,.35)";
+    g.fillRect(l - 5, t - 1, r - l + 10, 2);
+    rrect(g, l - 7, b - 18, r - l + 14, 26, 8);
+    g.fillStyle = brass(g, l - 7, r + 7);
+    g.fill();
+    g.strokeStyle = "rgba(60,38,10,.4)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(l - 7, b - 11);
+    g.lineTo(r + 7, b - 11);
+    g.stroke();
+    [10, h - 10].forEach((y) => {
+      const sr = g.createRadialGradient(cx - 1.4, y - 1.4, 0.4, cx, y, 4.2);
+      sr.addColorStop(0, "#fff3c8");
+      sr.addColorStop(0.5, "#c39543");
+      sr.addColorStop(1, "#5e4216");
+      g.fillStyle = sr;
+      g.beginPath();
+      g.arc(cx, y, 4, 0, Math.PI * 2);
+      g.fill();
+    });
+  }
+
+  /* ------------------------------------------------ drum barograph (SVG) */
+  let bg = { w: 1, h: 1, pl: 0, pr: 1, top: 0, bot: 1, cl: 0, cr: 1, yT: 0, yB: 1, yc: 0, R: 1, k: 1 };
+  let paperG: SVGGElement | null = null;
+  let traceEl: SVGPathElement | null = null;
+  let ghostEl: SVGPathElement | null = null;
+  let armEl: SVGLineElement | null = null;
+  let penEl: SVGGElement | null = null;
+  let stackEl: SVGGElement | null = null;
+  let markEl: SVGCircleElement | null = null;
+  function bY(p: number): number {
+    return bg.yB - ((p - PLO) / (PHI - PLO)) * (bg.yB - bg.yT);
+  }
+  /** The pen swings on an arm, so every line of constant time is an arc around the pivot. */
+  function sag(y: number): number {
+    const d = y - bg.yc;
+    return bg.R - Math.sqrt(Math.max(0, bg.R * bg.R - d * d));
+  }
+  function bX(t: number): number {
+    return bg.cl + t * bg.k;
+  }
+  function valAt(s: number[], t: number): number {
+    const i = Math.max(0, Math.min(HOURS - 1, Math.floor(t)));
+    return s[i] + (s[i + 1] - s[i]) * Math.max(0, Math.min(1, t - i));
+  }
+  function inkPath(s: number[], from: number, to: number): string {
+    let d = "";
+    for (let t = from; t <= to + 0.999; t++) {
+      const tt = Math.min(t, to);
+      const y = bY(valAt(s, tt));
+      d += (d ? "L" : "M") + (bX(tt) - sag(y)).toFixed(1) + " " + y.toFixed(1);
+      if (tt === to) break;
+    }
+    return d;
+  }
+  function renderBaro() {
+    const [w, h] = size(bgEl);
+    const top = 9;
+    const bot = h - 9;
+    // The arm must reach the whole paper height, so its length is set by the height first.
+    const rMin = (bot - top) * 0.62;
+    const mech = Math.max(rMin + 6, Math.min(196, w * 0.22));
+    const pl = 6;
+    const pr = w - mech;
+    const yT = top + 30;
+    const yB = bot - 12;
+    bg = { w, h, pl, pr, top, bot, cl: pl + 42, cr: pr - 12, yT, yB, yc: (yT + yB) / 2, R: Math.max(rMin, mech * 0.86 + 12), k: 1 };
+    bg.k = (bg.cr - bg.cl) / HOURS;
+    const arc = (t: number) => {
+      let d = "";
+      for (let k = 0; k <= 8; k++) {
+        const y = top + ((bot - top) * k) / 8;
+        d += (k ? "L" : "M") + (bX(t) - sag(y)).toFixed(1) + " " + y.toFixed(1);
+      }
+      return d;
+    };
+    let gm = "";
+    let gM = "";
+    let labels = "";
+    for (let t = -54; t <= HOURS + 12; t += 2) {
+      const hh = (((t + 18) % 24) + 24) % 24;
+      if (hh === 0) gM += arc(t);
+      else gm += arc(t);
+      if (hh === 12) {
+        const di = Math.floor((t + 18) / 24);
+        if (di >= 0 && di < 7) labels += ''<text class="ws-gd" x="'' + (bX(t) - sag(top + 18)).toFixed(1) + ''" y="'' + (top + 18) + ''" text-anchor="middle">'' + DAYS[di] + "</text>";
+      }
+    }
+    for (let p = PLO; p <= PHI; p += 2.5) {
+      const y = bY(p).toFixed(1);
+      if (p % 10 === 0) gM += "M" + bX(-60) + " " + y + "H" + bX(HOURS + 14);
+      else gm += "M" + bX(-60) + " " + y + "H" + bX(HOURS + 14);
+    }
+    let scale = "";
+    for (let p = 970; p <= 1040; p += 10) scale += ''<text class="ws-bax" x="'' + (pl + 8) + ''" y="'' + (bY(p) + 3.3).toFixed(1) + ''">'' + p + "</text>";
+    const px = bg.cr + bg.R;
+    bgEl.innerHTML =
+      ''<svg viewBox="0 0 '' + w + " " + h + ''" aria-hidden="true"><defs>'' +
+      ''<clipPath id="'' + gid + ''clip"><rect x="'' + pl + ''" y="'' + top + ''" width="'' + (pr - pl) + ''" height="'' + (bot - top) + ''"/></clipPath>'' +
+      ''<linearGradient id="'' + gid + ''drum" x1="0" x2="1"><stop offset="0" stop-color="#2b1606" stop-opacity=".5"/><stop offset=".14" stop-color="#2b1606" stop-opacity="0"/><stop offset=".86" stop-color="#2b1606" stop-opacity="0"/><stop offset="1" stop-color="#2b1606" stop-opacity=".38"/></linearGradient>'' +
+      ''<linearGradient id="'' + gid + ''drumv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#2b1606" stop-opacity="0"/><stop offset="1" stop-color="#2b1606" stop-opacity=".18"/></linearGradient>'' +
+      ''<linearGradient id="'' + gid + ''cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset=".5" stop-color="#b6873a"/><stop offset="1" stop-color="#5e4116"/></linearGradient>'' +
+      "</defs>" +
+      ''<rect x="'' + (pl - 2) + ''" y="'' + (top - 6) + ''" width="'' + (pr - pl + 4) + ''" height="7" rx="2" fill="url(#'' + gid + ''cap)"/>'' +
+      ''<rect x="'' + (pl - 2) + ''" y="'' + (bot - 1) + ''" width="'' + (pr - pl + 4) + ''" height="7" rx="2" fill="url(#'' + gid + ''cap)"/>'' +
+      ''<g clip-path="url(#'' + gid + ''clip)"><rect class="ws-paper" x="'' + pl + ''" y="'' + top + ''" width="'' + (pr - pl) + ''" height="'' + (bot - top) + ''"/>'' +
+      ''<g data-paper><path class="ws-gm" d="'' + gm + ''"/><path class="ws-gM" d="'' + gM + ''"/>'' + labels + ''<path class="ws-ghost" data-ghost/><path class="ws-ink" data-trace/></g>'' +
+      ''<rect x="'' + pl + ''" y="'' + top + ''" width="36" height="'' + (bot - top) + ''" fill="#f4efe1" fill-opacity=".88"/>'' + scale +
+      ''<circle class="ws-mark" r="4" cx="-20" cy="-20" data-mark/>'' +
+      ''<rect x="'' + pl + ''" y="'' + top + ''" width="'' + (pr - pl) + ''" height="'' + (bot - top) + ''" fill="url(#'' + gid + ''drum)"/><rect x="'' + pl + ''" y="'' + top + ''" width="'' + (pr - pl) + ''" height="'' + (bot - top) + ''" fill="url(#'' + gid + ''drumv)"/></g>'' +
+      ''<rect x="'' + (pr + 10) + ''" y="'' + (bot - 8) + ''" width="'' + (w - pr - 16) + ''" height="10" rx="3" fill="url(#'' + gid + ''cap)"/>'' +
+      ''<g data-stack></g>'' +
+      ''<line data-arm x1="'' + px.toFixed(1) + ''" y1="'' + bg.yc.toFixed(1) + ''" stroke="url(#'' + gid + ''cap)" stroke-width="2.4" stroke-linecap="round"/>'' +
+      ''<g data-pen><path d="M0 0L9 -3.2L9 3.2Z" fill="#3a2a12"/><rect x="9" y="-3.5" width="7" height="7" rx="1.5" fill="url(#'' + gid + ''cap)"/></g>'' +
+      screw(Math.round(px), Math.round(bg.yc), 6) +
+      "</svg>";
+    paperG = bgEl.querySelector("[data-paper]");
+    traceEl = bgEl.querySelector("[data-trace]");
+    ghostEl = bgEl.querySelector("[data-ghost]");
+    armEl = bgEl.querySelector("[data-arm]");
+    penEl = bgEl.querySelector("[data-pen]");
+    stackEl = bgEl.querySelector("[data-stack]");
+    markEl = bgEl.querySelector("[data-mark]");
+    // On a narrow screen the chart scrolls sideways: start at today, where the pen is.
+    const sc = bgEl.parentElement;
+    if (sc) sc.scrollLeft = sc.scrollWidth;
+    const s = SERIES[state.cond];
+    const lowest = Math.min(...s);
+    bgEl.setAttribute("aria-label", "Barograph trace for the last seven days, from " + s[0].toFixed(0) + " to " + s[HOURS].toFixed(0) + " hPa, lowest " + lowest.toFixed(0) + ". Arrow keys read every three hours.");
+    updateBaro();
+  }
+  function updateBaro() {
+    if (!paperG || !traceEl || !ghostEl || !armEl || !penEl || !stackEl || !markEl) return;
+    const off = (HOURS - pen.head) * bg.k;
+    paperG.setAttribute("transform", "translate(" + off.toFixed(2) + " 0)");
+    const s = pen.phase === 1 ? SERIES[pen.ghost] : SERIES[state.cond];
+    traceEl.setAttribute("d", inkPath(s, 0, pen.phase === 1 ? HOURS : pen.head));
+    ghostEl.setAttribute("d", pen.ghostA > 0.01 && pen.phase !== 1 ? inkPath(SERIES[pen.ghost], 120, HOURS) : "");
+    ghostEl.style.opacity = String(pen.ghostA);
+    const p = valAt(s, pen.head);
+    const py = bY(p);
+    const tx = bg.cr - sag(py);
+    const pvx = bg.cr + bg.R;
+    armEl.setAttribute("x2", (tx + 14).toFixed(1));
+    armEl.setAttribute("y2", (py + ((bg.yc - py) * 14) / bg.R).toFixed(1));
+    penEl.setAttribute("transform", "translate(" + tx.toFixed(1) + " " + py.toFixed(1) + ") rotate(" + ((Math.atan2(bg.yc - py, pvx - tx) * 180) / Math.PI).toFixed(1) + ")");
+    // Aneroid capsules: lower pressure, taller stack.
+    const sx = bg.cr + bg.R * 0.5;
+    const hc = 7 + ((PHI - p) / (PHI - PLO)) * 4;
+    let st = "";
+    let y = bg.bot - 8;
+    for (let i = 0; i < 6; i++) {
+      st += ''<ellipse cx="'' + sx.toFixed(1) + ''" cy="'' + (y - hc / 2).toFixed(1) + ''" rx="'' + (bg.R * 0.2 + 6).toFixed(1) + ''" ry="'' + (hc / 2).toFixed(1) + ''" fill="url(#'' + gid + ''cap)" stroke="#4f3610" stroke-width=".6"/>'';
+      y -= hc - 1;
+    }
+    const armY = bg.yc + ((py - bg.yc) * (pvx - sx)) / (pvx - tx);
+    st += ''<line x1="'' + sx.toFixed(1) + ''" y1="'' + y.toFixed(1) + ''" x2="'' + sx.toFixed(1) + ''" y2="'' + armY.toFixed(1) + ''" stroke="#8a6226" stroke-width="1.6"/>'';
+    stackEl.innerHTML = st;
+    if (state.hover >= 0) {
+      const t = state.hover * 3;
+      const sy = bY(SERIES[state.cond][t]);
+      markEl.setAttribute("cx", (bX(t) + off - sag(sy)).toFixed(1));
+      markEl.setAttribute("cy", sy.toFixed(1));
+      markEl.style.opacity = "1";
+    } else markEl.style.opacity = "0";
+  }
+  function baroTip(i: number, kb: boolean) {
+    state.hover = i;
+    updateBaro();
+    const t = i * 3;
+    const v = SERIES[state.cond][t];
+    const sy = bY(v);
+    const d = t >= 3 ? tendency(state.cond, t) : 0;
+    showTip(host, tip, bgEl, bX(t) - sag(sy), sy, "<strong>" + when(t) + "</strong><div><span>Pressure</span><b>" + v.toFixed(1) + " hPa</b></div><div><span>3-hour change</span><b>" + (d >= 0 ? "+" : "\u2212") + Math.abs(d).toFixed(1) + "</b></div>");
+    if (kb) announce(host, when(t) + ", " + v.toFixed(1) + " hectopascals, " + tendWord(d).toLowerCase());
+  }
+  scrub(bgEl, () => HOURS / 3 + 1, (fx) => Math.round(((fx * bg.w - bg.cl) / (bg.cr - bg.cl)) * (HOURS / 3)), baroTip, () => {
+    state.hover = -1;
+    hideTip(tip);
+    updateBaro();
+  });
+
+  /* ------------------------------------------------ motion */
+  function spring(sp: WsSpring, k: number, c: number, dt: number) {
+    sp.v += (k * (sp.to - sp.x) - c * sp.v) * dt;
+    sp.x += sp.v * dt;
+  }
+  function snap() {
+    [needle, lag, setH, merc].forEach((sp) => {
+      sp.x = sp.to;
+      sp.v = 0;
+    });
+    CONDS[state.cond].lv.forEach((v, i) => (lv[i] = v));
+    pen.head = HOURS;
+    pen.phase = 0;
+    pen.ghostA = 0;
+    tapT = 0;
+  }
+  function drawAll() {
+    drawDial();
+    drawGlass();
+    updateBaro();
+  }
+  if (still) snap();
+
+  /* ------------------------------------------------ interactions */
+  function setCond(ci: number) {
+    if (ci === state.cond) return;
+    pen.ghost = pen.phase === 0 ? state.cond : pen.ghost;
+    state.cond = ci;
+    needle.to = CONDS[ci].p;
+    lag.to = stick(ci);
+    merc.to = temp(ci, HOURS);
+    pen.phase = 1;
+    pen.ghostA = 0.55;
+    changeT = 0;
+    qa(root, "[data-cond]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.cond) === ci)));
+    renderSide();
+    renderBaro();
+    if (still) {
+      snap();
+      drawAll();
+    }
+    announce(host, CONDS[ci].label + ": " + CONDS[ci].p + " hectopascals, " + tendWord(tendency(ci, HOURS)).toLowerCase() + ". Storm glass: " + CONDS[ci].glass.toLowerCase() + ".");
+  }
+  function tapGlass() {
+    const before = needle.x + lag.x;
+    if (Math.abs(lag.to) < 0.05) lag.v += 7;
+    lag.to = 0;
+    tapT = 0.42;
+    if (still) {
+      snap();
+      drawAll();
+    }
+    announce(host, Math.abs(lag.x - lag.to) > 0.2 || Math.abs(before - CONDS[state.cond].p) > 0.2 ? "Tapped the glass: the needle moved to " + CONDS[state.cond].p + " hPa." : "Tapped the glass: the needle holds at " + CONDS[state.cond].p + " hPa.");
+  }
+  function moveSet(p: number) {
+    setH.to = Math.max(LO, Math.min(HI, Math.round(p)));
+    renderSetText();
+    if (still) {
+      setH.x = setH.to;
+      drawDial();
+    }
+  }
+  function onClick(e: MouseEvent) {
+    const t = e.target as HTMLElement;
+    const c = t.closest("[data-cond]") as HTMLElement | null;
+    if (c) setCond(Number(c.dataset.cond));
+    else if (t.closest("[data-tap]")) tapGlass();
+    else if (t.closest("[data-sethand]")) {
+      moveSet(CONDS[state.cond].p);
+      announce(host, "Set hand moved to " + Math.round(setH.to) + " hPa.");
+    }
+  }
+  function dialP(e: PointerEvent): number {
+    const r = baroEl.getBoundingClientRect();
+    let a = (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI + 90;
+    if (a > 180) a -= 360;
+    a = Math.max(-140, Math.min(140, a));
+    return LO + ((a + 140) / 280) * (HI - LO);
+  }
+  function onDown(e: PointerEvent) {
+    state.drag = true;
+    baroEl.classList.add("is-drag");
+    baroEl.setPointerCapture(e.pointerId);
+    moveSet(dialP(e));
+  }
+  function onMove(e: PointerEvent) {
+    if (state.drag) moveSet(dialP(e));
+  }
+  function onUp() {
+    state.drag = false;
+    baroEl.classList.remove("is-drag");
+  }
+  function onKnobKey(e: KeyboardEvent) {
+    const steps: Record<string, number> = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 };
+    if (e.key in steps) moveSet(setH.to + steps[e.key]);
+    else if (e.key === "Home") moveSet(LO);
+    else if (e.key === "End") moveSet(HI);
+    else return;
+    e.preventDefault();
+  }
+  host.addEventListener("click", onClick);
+  baroEl.addEventListener("pointerdown", onDown);
+  baroEl.addEventListener("pointermove", onMove);
+  baroEl.addEventListener("pointerup", onUp);
+  baroEl.addEventListener("pointercancel", onUp);
+  knob.addEventListener("keydown", onKnobKey);
+
+  renderSide();
+  buildGlass();
+  renderBaro();
+  drawAll();
+  const stopResize = onResize(host, () => {
+    buildGlass();
+    renderBaro();
+    drawGlass();
+  });
+
+  /* ------------------------------------------------ one orchestrated change: needle, spirit, crystals, then the pen */
+  let demoAt = 1.6;
+  let demoStep = 0;
+  const DEMO = [2, 1, 0];
+  const stopTicker = startTicker(host, !still, (time, dt) => {
+    if (!dt) return;
+    changeT += dt;
+    const n = dt > 0.02 ? 3 : 1;
+    for (let i = 0; i < n; i++) {
+      const h = dt / n;
+      spring(needle, 13, 3.3, h);
+      spring(lag, 70, 7.5, h);
+      spring(setH, 34, 8.5, h);
+      if (changeT > 0.25) spring(merc, 9, 4.3, h);
+    }
+    if (tapT > 0) tapT = Math.max(0, tapT - dt);
+    if (changeT > 0.45) {
+      const target = CONDS[state.cond].lv;
+      const k = 1 - Math.exp(-dt * 0.9);
+      for (let i = 0; i < 4; i++) lv[i] += (target[i] - lv[i]) * k;
+    }
+    if (pen.phase === 1) {
+      pen.head -= dt * 100;
+      if (pen.head <= 120) {
+        pen.head = 120;
+        pen.phase = 2;
+      }
+    } else if (pen.phase === 2 && changeT > 0.7) {
+      pen.head = Math.min(HOURS, pen.head + dt * 21);
+      if (pen.head >= HOURS) pen.phase = 0;
+    }
+    if (pen.phase !== 1 && pen.ghostA > 0) pen.ghostA = Math.max(0, pen.ghostA - dt * 0.22);
+    drawDial();
+    if (lv.some((v, i) => Math.abs(v - drawn[i]) > 0.002)) drawGlass();
+    if (pen.phase !== 0 || pen.ghostA > 0) updateBaro();
+    if (o.demo && time > demoAt) {
+      if (demoStep % 2 === 0) {
+        setCond(DEMO[(demoStep / 2) % DEMO.length]);
+        demoAt = time + 3.6;
+      } else {
+        tapGlass();
+        demoAt = time + 2.4;
+      }
+      demoStep++;
+    }
+  });
+
+  return () => {
+    stopTicker();
+    stopResize();
+    host.removeEventListener("click", onClick);
+    baroEl.removeEventListener("pointerdown", onDown);
+    baroEl.removeEventListener("pointermove", onMove);
+    baroEl.removeEventListener("pointerup", onUp);
+    baroEl.removeEventListener("pointercancel", onUp);
+    knob.removeEventListener("keydown", onKnobKey);
+    root.innerHTML = "";
+  };
+}
+
+export interface WeatherStationProps {
+  accent?: string;
+  density?: "comfortable" | "compact";
+  theme?: "dark" | "light";
+  /** Name shown in the header. */
+  company?: string;
+  animate?: boolean;
+  className?: string;
+}
+
+export function WeatherStation({
+  accent = "#24477e",
+  density = "comfortable",
+  theme = "dark",
+  company = "Saltgate Head Station",
+  animate = true,
+  className,
+}: WeatherStationProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return mountWeatherStation(el, { accent, density, theme, company, animate });
+  }, [accent, density, theme, company, animate]);
+
+  return <div ref={ref} className={className} style={{ position: "relative", width: "100%", height: "100%", minHeight: 720 }} />;
+}
+', NULL, '<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Weather station (sample data)</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #140d08; }
+  #app { position: relative; height: 100%; min-height: 720px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const STYLES = `.ws-host { position: relative; height: 100%; container-type: inline-size; overflow: hidden; }
+.ws {
+  --wall: #140d08; --wall-2: #251810; --ink: #f2e7d0; --muted: #c9b694; --board: #55301b; --board-2: #2e190d; --board-glow: rgba(255, 190, 110, .2);
+  --paper: #f6efdf; --paper-ink: #2a2017; --paper-muted: #66573f; --rule: rgba(70, 48, 22, .16);
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --pad: 16px; --gap: 14px; --fs: 12.5px; --baro: 352px; --bgh: 232px;
+  position: relative; height: 100%; overflow: auto; color: var(--ink); font-size: var(--fs); font-family: var(--font-sans, "IBM Plex Sans", "Segoe UI", system-ui, sans-serif);
+  background: radial-gradient(60% 55% at 26% -6%, rgba(255, 200, 130, .16), transparent 70%), linear-gradient(180deg, var(--wall-2), var(--wall));
+}
+.ws[data-theme="light"] {
+  --wall: #d9d0bf; --wall-2: #ece6da; --ink: #231910; --muted: #5a4b37; --board: #c7ab80; --board-2: #a3845a; --board-glow: rgba(255, 245, 220, .45);
+}
+.ws[data-density="compact"] { --pad: 11px; --gap: 10px; --fs: 12px; --baro: 324px; --bgh: 212px; }
+:where(.ws) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ws :focus-visible { outline: 2px solid #f3d27a; outline-offset: 2px; box-shadow: 0 0 0 5px #1a1009; border-radius: 8px; }
+.ws-num { font-variant-numeric: tabular-nums; }
+.ws-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ws-wrap { padding: var(--pad) calc(var(--pad) + 6px); display: grid; gap: var(--gap); }
+
+.ws-top { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.ws-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ws-brand svg { width: 36px; height: 36px; flex: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); }
+.ws-brand h1 { margin: 0; font: 600 22px/1.1 var(--serif); letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-brand p { margin: 2px 0 0; color: var(--muted); font-size: 11.5px; }
+.ws-seg { margin-left: auto; display: inline-flex; gap: 2px; padding: 4px; border-radius: 99px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 230, 190, .1); }
+.ws[data-theme="light"] .ws-seg { background: rgba(70, 50, 25, .12); box-shadow: inset 0 1px 3px rgba(60, 40, 15, .25), 0 1px 0 rgba(255, 255, 255, .6); }
+.ws-seg button { display: inline-flex; align-items: center; gap: 7px; padding: 7px 15px 7px 12px; border-radius: 99px; font-size: 12.5px; color: var(--muted); transition: color .25s; }
+.ws-seg button svg { width: 16px; height: 16px; flex: none; }
+.ws-seg button[aria-pressed="true"] { color: #2a1b08; font-weight: 600; background: linear-gradient(180deg, #f6dd9c, #c99a45 60%, #a8782c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 3px 8px -3px rgba(0, 0, 0, .6); }
+.ws-when { color: var(--muted); font-size: 11.5px; text-align: right; line-height: 1.35; }
+.ws-when b { display: block; color: var(--ink); font: 600 14px var(--serif); }
+
+.ws-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--gap); align-items: start; }
+.ws-board { position: relative; min-width: 0; border-radius: 14px; padding: 18px 20px 18px; display: grid; gap: 16px;
+  background: radial-gradient(70% 60% at 20% 0%, var(--board-glow), transparent 70%), url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''900'' height=''420''%3E%3Cfilter id=''g''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.0035 .11'' numOctaves=''3'' seed=''7''/%3E%3CfeColorMatrix values=''0 0 0 0 .07 0 0 0 0 .035 0 0 0 0 .015 1.5 0 0 0 -.58''/%3E%3C/filter%3E%3Crect width=''900'' height=''420'' filter=''url(%23g)''/%3E%3C/svg%3E") 0 0 / 900px 420px, linear-gradient(180deg, var(--board), var(--board-2));
+  box-shadow: inset 0 1px 0 rgba(255, 232, 196, .22), inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 -40px 70px -40px rgba(0, 0, 0, .5), 0 34px 60px -32px rgba(0, 0, 0, .85), 0 2px 5px rgba(0, 0, 0, .35); }
+.ws[data-theme="light"] .ws-board { background: radial-gradient(70% 60% at 20% 0%, var(--board-glow), transparent 70%), linear-gradient(180deg, rgba(206, 182, 142, .62), rgba(176, 146, 104, .62)), url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''900'' height=''420''%3E%3Cfilter id=''g''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.0035 .11'' numOctaves=''3'' seed=''7''/%3E%3CfeColorMatrix values=''0 0 0 0 .07 0 0 0 0 .035 0 0 0 0 .015 1.5 0 0 0 -.58''/%3E%3C/filter%3E%3Crect width=''900'' height=''420'' filter=''url(%23g)''/%3E%3C/svg%3E") 0 0 / 900px 420px, linear-gradient(180deg, var(--board), var(--board-2)); }
+.ws-row { display: flex; align-items: flex-end; justify-content: space-evenly; gap: 18px; }
+.ws-inst { display: grid; justify-items: center; gap: 10px; }
+.ws-plaque { padding: 3px 12px 4px; border-radius: 3px; font: italic 600 12.5px var(--serif); color: #2b1d0a; background: linear-gradient(180deg, #f4d996, #c4954a 70%, #a77a31); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), inset 0 -1px 0 rgba(80, 50, 10, .4), 0 2px 4px rgba(0, 0, 0, .45); white-space: nowrap; }
+.ws-baro { position: relative; width: var(--baro); aspect-ratio: 1; border-radius: 50%; box-shadow: 0 22px 30px -8px rgba(0, 0, 0, .6), 0 4px 6px rgba(0, 0, 0, .35); }
+.ws-baro svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.ws-baro.is-drag svg { cursor: grabbing; }
+.ws-dn { font: 500 12.5px var(--serif); fill: #2a2118; font-variant-numeric: tabular-nums; }
+.ws-di { font: 500 10px var(--serif); fill: #5a4a35; }
+.ws-dw { font: italic 600 16px var(--serif); fill: #2a2118; }
+.ws-maker { font: italic 600 12px var(--serif); fill: #3b2d1c; }
+.ws-unit { font: 500 8.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); fill: #6a5a44; letter-spacing: .02em; }
+.ws-knob { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; cursor: grab; touch-action: none; --rot: 0deg;
+  background: radial-gradient(circle at 38% 30%, #fff5d2 0 10%, #d7ab55 42%, #82591f 80%, #5a3c12 100%); box-shadow: 0 4px 7px rgba(0, 0, 0, .5), inset 0 0 0 1px rgba(80, 52, 14, .6); }
+.ws-knob::after { content: ""; position: absolute; inset: 1px; border-radius: 50%; transform: rotate(var(--rot)); background: repeating-conic-gradient(rgba(60, 38, 8, .42) 0 5deg, rgba(255, 240, 200, .18) 5deg 10deg);
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 64%); mask: radial-gradient(circle, transparent 62%, #000 64%); }
+.ws-knob:focus-visible { border-radius: 50%; }
+.ws-sg { position: relative; width: 116px; height: calc(var(--baro) + 4px); }
+.ws-sg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ws-th { position: relative; width: 90px; height: var(--baro); border-radius: 12px; box-shadow: 0 16px 22px -8px rgba(0, 0, 0, .55), 0 3px 4px rgba(0, 0, 0, .3); }
+.ws-th svg { width: 100%; height: 100%; display: block; }
+.ws-tl { font: 500 9.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); fill: #3a2a16; font-variant-numeric: tabular-nums; }
+
+.ws-bcase { position: relative; height: var(--bgh); border-radius: 12px; padding: 9px;
+  background: linear-gradient(180deg, #3d2414 0%, #24130a 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, .2), inset 0 0 0 1px rgba(0, 0, 0, .5), 0 18px 26px -16px rgba(0, 0, 0, .75); }
+.ws-bscroll { position: absolute; inset: 9px; border-radius: 6px; overflow: hidden; }
+.ws-bgraph { position: absolute; inset: 0; }
+.ws-bgraph svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ws-bcase::after { content: ""; position: absolute; inset: 9px; border-radius: 6px; pointer-events: none;
+  background: linear-gradient(104deg, rgba(255, 255, 255, .2) 0%, rgba(255, 255, 255, .05) 22%, rgba(255, 255, 255, 0) 23%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, .07) 71%, rgba(255, 255, 255, 0) 80%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 10px 18px -10px rgba(0, 0, 0, .45); }
+.ws-bcase .ws-plaque { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%); z-index: 2; }
+.ws-bgraph:focus-visible { outline-offset: -2px; }
+.ws-paper { fill: #f4efe1; }
+.ws-gm { stroke: rgba(64, 104, 140, .16); stroke-width: .8; fill: none; }
+.ws-gM { stroke: rgba(64, 104, 140, .42); stroke-width: 1; fill: none; }
+.ws-gd { font: 600 11px var(--serif); fill: #3d5670; }
+.ws-bax { font: 500 9.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); fill: #3d5670; font-variant-numeric: tabular-nums; }
+.ws-ink { fill: none; stroke: var(--acc); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; opacity: .92; }
+.ws-ghost { fill: none; stroke: var(--acc); stroke-width: 1.4; stroke-linejoin: round; stroke-dasharray: 1 0; }
+.ws-mark { fill: var(--acc); stroke: #f4efe1; stroke-width: 2; transition: opacity .2s; }
+
+.ws-side { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
+.ws-card { position: relative; min-width: 0; border-radius: 10px; padding: 14px 16px 15px; color: var(--paper-ink);
+  background: repeating-linear-gradient(180deg, transparent 0 23px, var(--rule) 23px 24px) 0 44px / 100% calc(100% - 52px) no-repeat, linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 35%), var(--paper);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px rgba(120, 90, 50, .14), 0 18px 30px -20px rgba(0, 0, 0, .75), 0 2px 4px rgba(0, 0, 0, .22); }
+.ws-card h2 { margin: 0 0 6px; font: 600 15px var(--serif); }
+.ws-card h2 span { font: 500 11.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); color: var(--paper-muted); margin-left: 6px; }
+.ws-big { display: flex; align-items: baseline; gap: 7px; }
+.ws-big b { font: 600 48px/1 var(--serif); letter-spacing: -.02em; }
+.ws-big span { color: var(--paper-muted); font-size: 13px; }
+.ws-tend { display: flex; align-items: center; gap: 7px; margin: 8px 0 0; font-weight: 600; }
+.ws-tend svg { width: 18px; height: 18px; flex: none; transition: transform .9s cubic-bezier(.3, 1.5, .5, 1); }
+.ws-set { margin: 4px 0 0; color: var(--paper-muted); line-height: 1.45; }
+.ws-remark { margin: 10px 0 0; font: italic 15px/1.45 var(--serif); color: var(--acc); }
+.ws-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ws-btn { padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #2a2017; color: #f6efdf !important; box-shadow: 0 4px 10px -5px rgba(0, 0, 0, .6); transition: transform .15s; }
+.ws-btn.is-alt { background: transparent; color: var(--paper-ink) !important; box-shadow: inset 0 0 0 1px rgba(42, 32, 23, .38); }
+.ws-btn:active { transform: translateY(1px); }
+.ws-facts { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0; }
+.ws-facts dt { color: var(--paper-muted); }
+.ws-facts dd { margin: 0; font-weight: 600; }
+.ws-note { margin: 8px 0 0; font-size: 11px; color: var(--paper-muted); }
+.ws-log { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ws-log th { text-align: left; font-weight: 500; color: var(--paper-muted); padding: 3px 5px 4px; font-size: 11px; }
+.ws-log td { padding: 3px 5px; height: 18px; font: italic 13.5px var(--serif); color: var(--acc); white-space: nowrap; }
+.ws-log td:first-child { font: 500 11.5px var(--font-sans, "IBM Plex Sans", system-ui, sans-serif); color: var(--paper-ink); }
+.ws-log .r { text-align: right; }
+.ws-tip { position: absolute; left: 0; top: 0; z-index: 20; pointer-events: none; min-width: 150px; padding: 9px 11px; border-radius: 8px; font-size: 11.5px; line-height: 1.5; color: var(--paper-ink);
+  background: var(--paper); box-shadow: inset 0 0 0 1px rgba(120, 90, 50, .2), 0 14px 30px -12px rgba(0, 0, 0, .6); }
+.ws-tip strong { display: block; font: 600 13px var(--serif); }
+.ws-tip div { display: flex; justify-content: space-between; gap: 14px; }
+.ws-tip span { color: var(--paper-muted); }
+.ws-foot { text-align: right; font-size: 11px; color: var(--muted); margin: -4px 0 0; }
+.ws[data-still] * { animation: none !important; transition: none !important; }
+@container (max-width: 1100px) {
+  .ws-grid { grid-template-columns: minmax(0, 1fr); }
+  .ws-side { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .ws-top { flex-wrap: wrap; }
+}
+@container (max-width: 720px) {
+  .ws { --baro: min(330px, calc(100cqw - 64px)); --bgh: 220px; }
+  .ws-row { flex-wrap: wrap; row-gap: 22px; }
+  .ws-inst.is-baro { flex-basis: 100%; }
+  .ws-seg { margin-left: 0; }
+  .ws-when { display: none; }
+  .ws-board { padding: 16px 12px; }
+  .ws-bscroll { overflow-x: auto; overscroll-behavior-x: contain; }
+  .ws-bgraph { right: auto; width: 640px; }
+}
+`;
+
+
+/* ---------------------------------------------------------------- shared helpers */
+
+/** Seeded PRNG (mulberry32): the same seed always gives the same sample data. */
+function rng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** FNV-1a string hash, used to seed data from a name. */
+function hash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"'']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+}
+
+/** A per-mount id prefix, so SVG gradient and pattern ids never clash between two dashboards on one page. */
+function uid(prefix) {
+  return prefix + Math.random().toString(36).slice(2, 8);
+}
+
+function q(root, sel) {
+  return root.querySelector(sel);
+}
+
+function qa(root, sel) {
+  return Array.from(root.querySelectorAll(sel));
+}
+
+/** Adds the stylesheet once per page. */
+function injectStyles(id, css) {
+  if (document.getElementById(id)) return;
+  const el = document.createElement("style");
+  el.id = id;
+  el.textContent = css;
+  document.head.appendChild(el);
+}
+
+/** Layout size of an element in CSS pixels, ignoring any CSS transform on an ancestor. */
+function size(el) {
+  return [Math.max(1, el.clientWidth), Math.max(1, el.clientHeight)];
+}
+
+/** Ratio between on-screen pixels and layout pixels (below 1 inside a scaled thumbnail). */
+function scaleOf(el) {
+  return el.getBoundingClientRect().width / (el.offsetWidth || 1) || 1;
+}
+
+/**
+ * Calls frame(time, dt) on requestAnimationFrame while `root` is on screen and the
+ * tab is visible. Draws a single still frame when `run` is false.
+ */
+function startTicker(root, run, frame) {
+  let raf = 0;
+  let last = 0;
+  let time = 0;
+  let onScreen = true;
+  let stopped = false;
+  const tick = (now) => {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    time += dt;
+    frame(time, dt);
+    raf = requestAnimationFrame(tick);
+  };
+  const play = () => {
+    if (stopped || !run || raf || !onScreen || document.hidden) return;
+    last = 0;
+    raf = requestAnimationFrame(tick);
+  };
+  const pause = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+  };
+  const io = new IntersectionObserver((entries) => {
+    onScreen = entries[0].isIntersecting;
+    if (onScreen) play();
+    else pause();
+  });
+  io.observe(root);
+  const onVisibility = () => (document.hidden ? pause() : play());
+  document.addEventListener("visibilitychange", onVisibility);
+  frame(0, 0);
+  play();
+  return () => {
+    stopped = true;
+    pause();
+    io.disconnect();
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
+}
+
+/** Sizes a canvas backing store to its CSS box and returns its 2D context. */
+function fitCanvas(canvas, maxDpr) {
+  const [w, h] = size(canvas);
+  const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const ctx = canvas.getContext("2d");
+  if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+/**
+ * Shows the shared tooltip `tip` (absolutely positioned in `host`) next to a point
+ * given in layout pixels relative to `anchor`. Works inside scaled thumbnails.
+ */
+function showTip(host, tip, anchor, x, y, html) {
+  const s = scaleOf(host);
+  const hr = host.getBoundingClientRect();
+  const ar = anchor.getBoundingClientRect();
+  const px = (ar.left - hr.left) / s + x;
+  const py = (ar.top - hr.top) / s + y;
+  tip.innerHTML = html;
+  tip.hidden = false;
+  const tw = tip.offsetWidth;
+  const th = tip.offsetHeight;
+  const left = Math.max(8, Math.min(host.clientWidth - tw - 8, px + 14));
+  const top = py - th - 14 < 8 ? py + 18 : py - th - 14;
+  tip.style.transform = "translate(" + Math.round(left) + "px," + Math.round(top) + "px)";
+}
+
+function hideTip(tip) {
+  tip.hidden = true;
+}
+
+/**
+ * Makes a chart scrubbable: pointer position or arrow keys pick index 0..count()-1.
+ * `pick` maps a 0..1 horizontal fraction of the element to an index.
+ * `at(i, fromKeyboard)` shows the readout; `off()` hides it.
+ */
+function scrub(
+  el,
+  count,
+  pick,
+  at,
+  off,
+) {
+  let cur = -1;
+  el.tabIndex = 0;
+  el.addEventListener("pointermove", (e) => {
+    const r = el.getBoundingClientRect();
+    const i = Math.max(0, Math.min(count() - 1, pick((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height)));
+    if (i !== cur) {
+      cur = i;
+      at(i, false);
+    }
+  });
+  el.addEventListener("pointerleave", () => {
+    if (document.activeElement !== el) {
+      cur = -1;
+      off();
+    }
+  });
+  el.addEventListener("focus", () => {
+    if (cur < 0 || cur > count() - 1) cur = count() - 1;
+    at(cur, true);
+  });
+  el.addEventListener("blur", () => {
+    cur = -1;
+    off();
+  });
+  el.addEventListener("keydown", (e) => {
+    const step = e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : 0;
+    if (step || e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      const n = count();
+      cur = e.key === "Home" ? 0 : e.key === "End" ? n - 1 : Math.max(0, Math.min(n - 1, cur + step));
+      at(cur, true);
+    } else if (e.key === "Escape") {
+      off();
+    }
+  });
+}
+
+/** Polite screen-reader announcement through the dashboard''s live region. */
+function announce(root, text) {
+  const live = root.querySelector("[data-live]");
+  if (live) live.textContent = text;
+}
+
+/** Calls `fn` (at most once per frame) whenever `el` changes size. */
+function onResize(el, fn) {
+  let raf = 0;
+  let first = true;
+  const ro = new ResizeObserver(() => {
+    if (first) {
+      first = false;
+      return;
+    }
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(fn);
+  });
+  ro.observe(el);
+  return () => {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+  };
+}
+
+/* ---------------------------------------------------------------- dashboard */
+
+/** Weather station: barometer, storm glass, thermometer and barograph on one wall. Every reading is sample data. */
+function mountWeatherStation(root, o) {
+  injectStyles("dl-weather-station", STYLES);
+  const still = !o.animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const seed = hash(o.company || "Sample");
+  const gid = uid("ws-");
+
+  /* ------------------------------------------------ sample data */
+  const CONDS = [
+    { label: "Fair", p: 1031, t: 19.5, note: "Glass high and rising. Settled weather and light airs: a good day to air the sails.", glass: "Clear liquid, crystals settled at the foot", wind: ["N 3", "N 3", "N 3", "NE 3", "NE 2", "NE 2", "NE 2"], lv: [1, 0.06, 0, 0] },
+    { label: "Change", p: 1004, t: 14.5, note: "Glass falling slowly. Cloud thickening from the west; rain likely by evening.", glass: "Cloudy, with small stars adrift", wind: ["S 2", "S 2", "S 3", "SW 3", "SW 3", "SW 4", "SW 4"], lv: [0.6, 1, 0.3, 0.5] },
+    { label: "Stormy", p: 978, t: 10.5, note: "Glass falling fast. A gale is likely within twelve hours; secure loose gear.", glass: "Long feathery fronds climbing the tube", wind: ["S 3", "S 3", "SW 4", "SW 5", "SW 6", "SW 6", "SW 7"], lv: [0.35, 0.55, 1, 0.85] },
+  ];
+  const DAYS = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed", "Thu"];
+  const HOURS = 168;
+  const LO = 950;
+  const HI = 1060;
+  const PLO = 960;
+  const PHI = 1045;
+
+  /** Five shared days of pressure, then two days that differ per condition. */
+  function makeBase() {
+    const r = rng(seed);
+    const out = [];
+    let v = 1008 + r() * 12;
+    let vel = 0;
+    for (let i = 0; i <= 120; i++) {
+      vel = vel * 0.94 + (r() - 0.5) * 0.42 + (1014 - v) * 0.0025;
+      v = Math.max(996, Math.min(1030, v + vel));
+      if (i > 96) v += (1014 - v) * 0.08;
+      out.push(v);
+    }
+    return out;
+  }
+  const base = makeBase();
+  function series(ci) {
+    const r = rng(seed + 31 * (ci + 1));
+    const start = base[120];
+    const out = base.slice();
+    for (let i = 121; i <= HOURS; i++) {
+      const u = (i - 120) / 48;
+      const e = ci === 2 ? u * u * (1.6 - 0.6 * u) : ci === 0 ? u * (1.4 - 0.4 * u) : u;
+      out.push(start + (CONDS[ci].p - start) * e + Math.sin(i * 0.9 + r() * 0.6) * 0.35 * (1 - u));
+    }
+    return out;
+  }
+  const SERIES = CONDS.map((_, i) => series(i));
+  function when(i) {
+    return DAYS[Math.floor((i + 18) / 24)] + " " + String((i + 18) % 24).padStart(2, "0") + ":00";
+  }
+  function tendency(ci, at) {
+    return SERIES[ci][at] - SERIES[ci][at - 3];
+  }
+  function tendWord(d) {
+    return d <= -2 ? "Falling fast" : d <= -0.3 ? "Falling slowly" : d < 0.3 ? "Steady" : d < 1.6 ? "Rising slowly" : "Rising fast";
+  }
+  function temp(ci, at) {
+    const hh = (at + 18) % 24;
+    return CONDS[ci].t + (rng(seed + ci * 13)() - 0.5) * 1.4 + 2.6 * Math.sin(((hh - 9) / 24) * Math.PI * 2) - 2.6 * Math.sin((9 / 24) * Math.PI * 2);
+  }
+  function deg(c) {
+    return c.toFixed(1) + " \u00b0C, " + (c * 1.8 + 32).toFixed(0) + " \u00b0F";
+  }
+
+  const state = { cond: o.demo ? 0 : 2, hover: -1, drag: false };
+  /** The needle sticks a little behind a moving glass until you tap it. */
+  function stick(ci) {
+    const d = tendency(ci, HOURS);
+    return d < -0.3 ? 1.4 : d > 0.3 ? -1.1 : 0.3;
+  }
+  const needle = { x: 1013, v: 0, to: CONDS[state.cond].p };
+  const lag = { x: 0, v: 0, to: stick(state.cond) };
+  const setH = { x: 0, v: 0, to: Math.round(SERIES[state.cond][HOURS - 24]) };
+  setH.x = setH.to;
+  const merc = { x: 12, v: 0, to: temp(state.cond, HOURS) };
+  const lv = [0, 0, 0, 0];
+  const pen = { head: 120, phase: 2, ghost: state.cond, ghostA: 0 };
+  let changeT = 0;
+  let tapT = 0;
+
+  /* ------------------------------------------------ dial geometry */
+  function ang(p) {
+    return -140 + ((p - LO) / (HI - LO)) * 280;
+  }
+  function polar(r, a) {
+    const t = ((a - 90) * Math.PI) / 180;
+    return [200 + r * Math.cos(t), 200 + r * Math.sin(t)];
+  }
+  function arcPath(r) {
+    const a = polar(r, -140);
+    const b = polar(r, 140);
+    return "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "A" + r + " " + r + " 0 1 1 " + b[0].toFixed(1) + " " + b[1].toFixed(1);
+  }
+  function tick(r1, r2, a) {
+    const p = polar(r1, a);
+    const q2 = polar(r2, a);
+    return "M" + p[0].toFixed(1) + " " + p[1].toFixed(1) + "L" + q2[0].toFixed(1) + " " + q2[1].toFixed(1);
+  }
+  function screw(x, y, r) {
+    return ''<circle cx="'' + x + ''" cy="'' + y + ''" r="'' + r + ''" fill="url(#'' + gid + ''boss)" stroke="#5b3f15" stroke-width=".6"/><path d="M'' + (x - r * 0.7) + " " + (y + r * 0.35) + "L" + (x + r * 0.7) + " " + (y - r * 0.35) + ''" stroke="#4a3210" stroke-width="1"/>'';
+  }
+
+  function barometerSvg() {
+    let s = ''<svg viewBox="0 0 400 400" aria-hidden="true"><defs>'' +
+      ''<linearGradient id="'' + gid + ''brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbeab8"/><stop offset=".25" stop-color="#d6a954"/><stop offset=".52" stop-color="#7f5a21"/><stop offset=".78" stop-color="#e4c37c"/><stop offset="1" stop-color="#5e4116"/></linearGradient>'' +
+      ''<linearGradient id="'' + gid + ''brass2" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f2d690"/><stop offset=".45" stop-color="#a77b33"/><stop offset="1" stop-color="#4f3610"/></linearGradient>'' +
+      ''<radialGradient id="'' + gid + ''dial" cx=".42" cy=".36" r=".72"><stop offset="0" stop-color="#fffbf1"/><stop offset=".68" stop-color="#f2e9d4"/><stop offset="1" stop-color="#d8c8a4"/></radialGradient>'' +
+      ''<linearGradient id="'' + gid + ''steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1730"/><stop offset=".5" stop-color="#46699f"/><stop offset="1" stop-color="#091328"/></linearGradient>'' +
+      ''<radialGradient id="'' + gid + ''boss" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#c39543"/><stop offset="1" stop-color="#5e4216"/></radialGradient>'' +
+      ''<linearGradient id="'' + gid + ''glass" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".46"/><stop offset=".33" stop-color="#fff" stop-opacity=".07"/><stop offset=".34" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>'' +
+      ''<radialGradient id="'' + gid + ''rim"><stop offset=".9" stop-color="#2e1f08" stop-opacity="0"/><stop offset=".975" stop-color="#2e1f08" stop-opacity=".22"/><stop offset="1" stop-color="#2e1f08" stop-opacity=".5"/></radialGradient>'' +
+      ''<filter id="'' + gid + ''blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.4"/></filter>'' +
+      "</defs>";
+    s += ''<circle cx="200" cy="200" r="199" fill="url(#'' + gid + ''brass)"/>'';
+    s += ''<circle cx="200" cy="200" r="192.5" fill="none" stroke="#fff4c8" stroke-opacity=".55" stroke-width="2.4" stroke-dasharray="1.4 3.2"/>'';
+    s += ''<circle cx="200" cy="200" r="187" fill="url(#'' + gid + ''brass2)"/><circle cx="200" cy="200" r="187" fill="none" stroke="#3d2a0c" stroke-opacity=".5"/>'';
+    s += ''<circle cx="200" cy="200" r="178" fill="url(#'' + gid + ''dial)"/>'';
+    s += ''<circle cx="200" cy="200" r="178" fill="url(#'' + gid + ''rim)"/>'';
+    // hPa scale
+    let minor = "";
+    let major = "";
+    for (let p = LO; p <= HI; p++) {
+      const a = ang(p);
+      if (p % 10 === 0) major += tick(168, 154, a);
+      else minor += tick(168, p % 5 === 0 ? 159 : 163, a);
+    }
+    s += ''<path d="'' + arcPath(168) + ''" fill="none" stroke="#2a2118" stroke-width="1"/><path d="'' + arcPath(171) + ''" fill="none" stroke="#2a2118" stroke-width=".5"/>'';
+    s += ''<path d="'' + minor + ''" stroke="#2a2118" stroke-width=".8"/><path d="'' + major + ''" stroke="#2a2118" stroke-width="1.6"/>'';
+    for (let p = LO; p <= HI; p += 10) {
+      const a = ang(p);
+      const c = polar(141, a);
+      s += ''<text class="ws-dn" x="'' + c[0].toFixed(1) + ''" y="'' + c[1].toFixed(1) + ''" dy="4" text-anchor="middle" transform="rotate('' + a.toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1) + '')">'' + p + "</text>";
+    }
+    // inches of mercury, inner ring
+    let inch = "";
+    for (let k = 281; k <= 313; k++) {
+      const p = (k / 10) * 33.8639;
+      if (p < LO || p > HI) continue;
+      inch += tick(118, 118 - (k % 10 === 0 ? 9 : k % 5 === 0 ? 6 : 3.5), ang(p));
+      if (k % 10 === 0) {
+        const c = polar(102, ang(p));
+        s += ''<text class="ws-di" x="'' + c[0].toFixed(1) + ''" y="'' + c[1].toFixed(1) + ''" dy="3.5" text-anchor="middle" transform="rotate('' + ang(p).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1) + '')">'' + k / 10 + "</text>";
+      }
+    }
+    s += ''<path d="'' + arcPath(118) + ''" fill="none" stroke="#5a4a35" stroke-width=".7"/><path d="'' + inch + ''" stroke="#5a4a35" stroke-width=".8"/>'';
+    [[965, "Stormy"], [985, "Rain"], [1005, "Change"], [1025, "Fair"], [1045, "Very dry"]].forEach((w) => {
+      const a = ang(Number(w[0]));
+      const c = polar(72, a);
+      s += ''<text class="ws-dw" x="'' + c[0].toFixed(1) + ''" y="'' + c[1].toFixed(1) + ''" dy="5" text-anchor="middle" transform="rotate('' + a.toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1) + '')">'' + w[1] + "</text>";
+    });
+    s += ''<circle cx="200" cy="200" r="46" fill="none" stroke="#5a4a35" stroke-opacity=".3" stroke-width=".7"/>'';
+    s += ''<text class="ws-maker" x="200" y="282" text-anchor="middle">'' + esc(o.company) + ''</text><text class="ws-unit" x="200" y="298" text-anchor="middle">hectopascals and inches</text>'';
+    // Moving parts live in their own layer, so the engraved dial is painted once.
+    s += ''</svg><svg viewBox="0 0 400 400" aria-hidden="true">'';
+    s += ''<g data-set><path d="M198.7 214L199.3 64L200 50L200.7 64L201.3 214Z" fill="url(#'' + gid + ''brass)" stroke="#5e4116" stroke-width=".5"/><path d="M196 64L200 46L204 64Z" fill="url(#'' + gid + ''brass2)" stroke="#5e4116" stroke-width=".5"/></g>'';
+    const NEEDLE = "M200 32L205 54L201.9 54L202.7 196L201.6 232L198.4 232L197.3 196L198.1 54L195 54Z";
+    s += ''<g data-shadow opacity=".38" filter="url(#'' + gid + ''blur)"><g data-rot><path d="'' + NEEDLE + ''" fill="#1a1006"/><circle cx="200" cy="242" r="9" fill="none" stroke="#1a1006" stroke-width="3.4"/></g></g>'';
+    s += ''<g data-needle><path d="'' + NEEDLE + ''" fill="url(#'' + gid + ''steel)"/><circle cx="200" cy="242" r="9" fill="none" stroke="url(#'' + gid + ''steel)" stroke-width="3.4"/></g>'';
+    s += ''<circle cx="200" cy="200" r="11" fill="url(#'' + gid + ''boss)"/>'';
+    s += ''<g data-glassg><circle cx="200" cy="200" r="178" fill="url(#'' + gid + ''glass)"/><path d="M64 150A142 142 0 0 1 166 66" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="7" stroke-linecap="round"/><path d="M68 148A140 140 0 0 1 164 70" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.5" stroke-linecap="round"/><path d="M318 274A140 140 0 0 1 286 318" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></g>'';
+    return s + "</svg>";
+  }
+
+  function ty(t) {
+    return 330 - ((t + 10) / 50) * 270;
+  }
+  function thermoSvg() {
+    let s = ''<svg viewBox="0 0 100 400" aria-hidden="true"><defs>'' +
+      ''<linearGradient id="'' + gid + ''box" x1="0" x2="1"><stop offset="0" stop-color="#dcc595"/><stop offset=".45" stop-color="#f4e7c8"/><stop offset="1" stop-color="#cdb07c"/></linearGradient>'' +
+      ''<linearGradient id="'' + gid + ''spirit" x1="0" x2="1"><stop offset="0" stop-color="#7a110d"/><stop offset=".45" stop-color="#d8382b"/><stop offset="1" stop-color="#7a110d"/></linearGradient>'' +
+      ''<radialGradient id="'' + gid + ''bulb" cx=".36" cy=".34" r=".72"><stop offset="0" stop-color="#ff9a80"/><stop offset=".45" stop-color="#c62a20"/><stop offset="1" stop-color="#560b08"/></radialGradient>'' +
+      "</defs>";
+    s += ''<rect x="5" y="3" width="90" height="394" rx="13" fill="url(#'' + gid + ''box)" stroke="#6a4a1e" stroke-opacity=".55"/>'';
+    s += ''<path d="M12 60C30 120 18 220 34 380M80 20C70 140 88 260 74 390M58 10C62 90 52 170 60 300" fill="none" stroke="#9c7c48" stroke-opacity=".16" stroke-width="1.2"/>'';
+    s += screw(50, 17, 4.2) + screw(50, 384, 4.2);
+    let tk = "";
+    let tkM = "";
+    for (let t = -10; t <= 40; t++) {
+      const y = ty(t).toFixed(1);
+      if (t % 5 === 0) tkM += "M24 " + y + "H41";
+      else tk += "M31 " + y + "H41";
+    }
+    for (let fv = 14; fv <= 104; fv += 2) {
+      const y = ty((fv - 32) / 1.8).toFixed(1);
+      if (fv % 10 === 0) tkM += "M59 " + y + "H75";
+      else tk += "M59 " + y + "H67";
+    }
+    s += ''<path d="'' + tk + ''" stroke="#3a2a16" stroke-width=".7"/><path d="'' + tkM + ''" stroke="#3a2a16" stroke-width="1.2"/>'';
+    for (let t = -10; t <= 40; t += 10) s += ''<text class="ws-tl" x="21" y="'' + (ty(t) + 3.3).toFixed(1) + ''" text-anchor="end">'' + (t < 0 ? "\u2212" + -t : t) + "</text>";
+    for (let fv = 20; fv <= 100; fv += 20) s += ''<text class="ws-tl" x="78" y="'' + (ty((fv - 32) / 1.8) + 3.3).toFixed(1) + ''">'' + fv + "</text>";
+    s += ''<text class="ws-tl" x="29" y="44" text-anchor="middle">\u00b0C</text><text class="ws-tl" x="71" y="44" text-anchor="middle">\u00b0F</text>'';
+    s += ''<rect x="44.5" y="30" width="11" height="320" rx="5.5" fill="#fffaf0" fill-opacity=".55" stroke="#7a5f38" stroke-opacity=".45"/>'';
+    s += ''<rect data-col x="47.6" width="4.8" y="300" height="50" fill="url(#'' + gid + ''spirit)"/>'';
+    s += ''<circle cx="50" cy="356" r="11.5" fill="url(#'' + gid + ''bulb)"/><circle cx="46.5" cy="352" r="3" fill="#fff" fill-opacity=".55"/>'';
+    s += ''<rect x="46" y="34" width="1.8" height="310" rx=".9" fill="#fff" fill-opacity=".7"/>'';
+    return s + "</svg>";
+  }
+
+  /* ------------------------------------------------ shell */
+  const ICONS = [
+    ''<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>'',
+    ''<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4.5 12.5h7.2a2.8 2.8 0 0 0 .3-5.6 4 4 0 0 0-7.7.9 2.4 2.4 0 0 0 .2 4.7z"/></svg>'',
+    ''<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 10h7.2a2.8 2.8 0 0 0 .3-5.6 4 4 0 0 0-7.7.9 2.4 2.4 0 0 0 .2 4.7z"/><path d="M8.6 10.2L7 12.6h2.2l-1.4 2.6"/></svg>'',
+  ];
+  const mark = ''<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="url(#'' + gid + ''brass)"/><circle cx="18" cy="18" r="13.2" fill="url(#'' + gid + ''dial)"/><path d="M18 18L11 9" stroke="#13213d" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="18" r="2" fill="url(#'' + gid + ''boss)"/></svg>'';
+  const LOG = [HOURS - 24, HOURS - 20, HOURS - 16, HOURS - 12, HOURS - 8, HOURS - 4, HOURS];
+  root.innerHTML =
+    ''<div class="ws-host"><div class="ws" data-theme="'' + o.theme + ''" data-density="'' + o.density + ''"'' + (still ? " data-still" : "") + '' style="--acc:'' + o.accent + ''">'' +
+    ''<div class="ws-wrap"><header class="ws-top"><div class="ws-brand">'' + mark + "<div><h1>" + esc(o.company) + ''</h1><p>Weather station on the chart-room wall, with sample readings</p></div></div>'' +
+    ''<div class="ws-seg" role="group" aria-label="Conditions">'' + CONDS.map((c, i) => ''<button type="button" data-cond="'' + i + ''" aria-pressed="'' + (i === state.cond) + ''">'' + ICONS[i] + c.label + "</button>").join("") + "</div>" +
+    ''<div class="ws-when">Last entry<b class="ws-num">'' + when(HOURS) + "</b></div></header>" +
+    ''<div class="ws-grid"><section class="ws-board" aria-label="Instruments">'' +
+    ''<div class="ws-row">'' +
+    ''<div class="ws-inst is-baro"><div class="ws-baro" role="group" aria-label="Aneroid barometer" data-baro>'' + barometerSvg() +
+    ''<div class="ws-knob" role="slider" tabindex="0" aria-label="Set hand" aria-valuemin="'' + LO + ''" aria-valuemax="'' + HI + ''" data-knob></div><p class="ws-sr" data-baro-sr></p></div><span class="ws-plaque">Aneroid barometer</span></div>'' +
+    ''<div class="ws-inst"><div class="ws-sg" role="img" data-sg><canvas></canvas></div><span class="ws-plaque">Storm glass</span></div>'' +
+    ''<div class="ws-inst"><div class="ws-th" role="img" data-th>'' + thermoSvg() + ''</div><span class="ws-plaque">Thermometer</span></div>'' +
+    "</div>" +
+    ''<div class="ws-bcase"><div class="ws-bscroll"><div class="ws-bgraph" data-bg role="img"></div></div><span class="ws-plaque">Drum barograph, last seven days</span></div>'' +
+    "</section>" +
+    ''<aside class="ws-side" aria-label="Readings">'' +
+    ''<section class="ws-card"><h2>Barometer<span>sample reading</span></h2><div class="ws-big"><b class="ws-num" data-p></b><span>hPa</span></div>'' +
+    ''<p class="ws-tend"><svg viewBox="0 0 18 18" aria-hidden="true" data-arrow><path d="M3 9h11M10 5l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-tend></span></p>'' +
+    ''<p class="ws-set" data-settext></p><p class="ws-remark" data-remark></p>'' +
+    ''<div class="ws-actions"><button type="button" class="ws-btn" data-tap>Tap the glass</button><button type="button" class="ws-btn is-alt" data-sethand>Set the hand to the needle</button></div></section>'' +
+    ''<section class="ws-card"><h2>Thermometer and storm glass</h2><dl class="ws-facts"><dt>Air</dt><dd class="ws-num" data-temp></dd><dt>Wind</dt><dd data-wind></dd><dt>Storm glass</dt><dd data-glass></dd></dl>'' +
+    ''<p class="ws-note">Storm glass readings are folklore, kept for their charm.</p></section>'' +
+    ''<section class="ws-card"><h2>Logbook<span>last 24 hours</span></h2><table class="ws-log"><thead><tr><th scope="col">Time</th><th scope="col" class="r">hPa</th><th scope="col" class="r">\u00b0C</th><th scope="col">Wind</th><th scope="col">Tendency</th></tr></thead><tbody data-log></tbody></table></section>'' +
+    "</aside></div>" +
+    ''<p class="ws-foot">Sample readings for a fictional station. Not a forecast.</p></div>'' +
+    ''<div class="ws-tip" role="tooltip" hidden></div><div class="ws-sr" data-live aria-live="polite"></div></div></div>'';
+
+  const host = q(root, ".ws");
+  const tip = q(root, ".ws-tip");
+  const baroEl = q(root, "[data-baro]");
+  const knob = q(root, "[data-knob]");
+  const needleEl = q(root, "[data-needle]");
+  const shadowEl = q(root, "[data-rot]");
+  const setEl = q(root, "[data-set]");
+  const glassG = q(root, "[data-glassg]");
+  const colEl = q(root, "[data-col]");
+  const sgEl = q(root, "[data-sg]");
+  const sgCanvas = q(sgEl, "canvas");
+  const bgEl = q(root, "[data-bg]");
+
+  /* ------------------------------------------------ readings panel */
+  function renderSetText() {
+    const diff = CONDS[state.cond].p - setH.to;
+    q(root, "[data-settext]").textContent = "Set hand at " + Math.round(setH.to) + " hPa. " + (Math.abs(diff) < 0.5 ? "No change since it was set." : "The glass has " + (diff < 0 ? "fallen " : "risen ") + Math.abs(diff).toFixed(0) + " hPa since.");
+    knob.setAttribute("aria-valuenow", String(Math.round(setH.to)));
+    knob.setAttribute("aria-valuetext", Math.round(setH.to) + " hPa");
+  }
+  function renderSide() {
+    const ci = state.cond;
+    const c = CONDS[ci];
+    const d = tendency(ci, HOURS);
+    q(root, "[data-p]").textContent = String(c.p);
+    q(root, "[data-tend]").textContent = tendWord(d) + ", " + (d >= 0 ? "+" : "\u2212") + Math.abs(d).toFixed(1) + " hPa in 3 hours";
+    q(root, "[data-arrow]").style.transform = "rotate(" + Math.max(-60, Math.min(60, -d * 18)).toFixed(0) + "deg)";
+    q(root, "[data-remark]").textContent = c.note;
+    q(root, "[data-temp]").textContent = deg(temp(ci, HOURS));
+    q(root, "[data-wind]").textContent = c.wind[6].replace(" ", ", force ");
+    q(root, "[data-glass]").textContent = c.glass;
+    q(root, "[data-log]").innerHTML = LOG.map((at, k) => "<tr><td>" + when(at) + ''</td><td class="r ws-num">'' + SERIES[ci][at].toFixed(1) + ''</td><td class="r ws-num">'' + temp(ci, at).toFixed(1) + "</td><td>" + c.wind[k] + "</td><td>" + tendWord(tendency(ci, at)) + "</td></tr>").join("");
+    renderSetText();
+    q(root, "[data-baro-sr]").textContent = "Needle at " + c.p + " hPa, on " + c.label.toLowerCase() + ". " + tendWord(d) + ".";
+    sgEl.setAttribute("aria-label", "Storm glass: " + c.glass.toLowerCase() + ".");
+    q(root, "[data-th]").setAttribute("aria-label", "Thermometer: " + deg(temp(ci, HOURS)) + ".");
+  }
+
+  /* ------------------------------------------------ barometer and thermometer */
+  let lastJ = -1;
+  function drawDial() {
+    const a = ang(needle.x + lag.x);
+    const j = tapT > 0 ? Math.sin(tapT * 70) * tapT * 3 : 0;
+    needleEl.setAttribute("transform", "rotate(" + a.toFixed(2) + " 200 200)");
+    shadowEl.setAttribute("transform", "translate(4 6) rotate(" + a.toFixed(2) + " 200 200)");
+    setEl.setAttribute("transform", "rotate(" + ang(setH.x).toFixed(2) + " 200 200)");
+    if (j !== lastJ) glassG.setAttribute("transform", "translate(" + j.toFixed(2) + " " + (j * 0.4).toFixed(2) + ")");
+    lastJ = j;
+    knob.style.setProperty("--rot", (setH.x * 6).toFixed(1) + "deg");
+    const top = ty(Math.max(-10, Math.min(40, merc.x)));
+    colEl.setAttribute("y", top.toFixed(2));
+    colEl.setAttribute("height", (352 - top).toFixed(2));
+  }
+
+  /* ------------------------------------------------ storm glass (canvas) */
+  let sgCtx = null;
+  let geo = { w: 1, h: 1, l: 0, r: 1, t: 0, b: 1, lt: 0, cx: 0, rr: 1 };
+  let segs = [];
+  let stars = [];
+  let flakes = [];
+  let drawn = [-1, -1, -1, -1];
+  function buildGlass() {
+    sgCtx = fitCanvas(sgCanvas, o.demo ? 1.25 : 2);
+    const [w, h] = size(sgCanvas);
+    const cx = w / 2;
+    const tw = Math.min(58, w * 0.5);
+    const t = 34;
+    const b = h - 34;
+    geo = { w, h, l: cx - tw / 2, r: cx + tw / 2, t, b, lt: t + 22, cx, rr: tw / 2 };
+    const R = rng(seed + 77);
+    segs = [];
+    const grow = (x0, y0, a0, len, b0, span) => {
+      let x = x0;
+      let y = y0;
+      let a = a0;
+      const steps = Math.max(3, Math.round(len / 4.5));
+      for (let s = 0; s < steps; s++) {
+        const nx = x + Math.cos(a) * 4.5;
+        const ny = y + Math.sin(a) * 4.5;
+        const birth = b0 + (s / steps) * span;
+        segs.push([x, y, nx, ny, birth, 1]);
+        const tl = (1 - s / steps) * 8.5 + 2.5;
+        if (s > 0 && s % 2 === 0) {
+          for (const side of [-1, 1]) {
+            const ta = a + side * 0.95;
+            const ex = nx + Math.cos(ta) * tl;
+            const ey = ny + Math.sin(ta) * tl;
+            segs.push([nx, ny, ex, ey, birth + 0.03, 0]);
+            if (tl > 7) segs.push([(nx + ex) / 2, (ny + ey) / 2, (nx + ex) / 2 + Math.cos(ta - side * 0.8) * tl * 0.35, (ny + ey) / 2 + Math.sin(ta - side * 0.8) * tl * 0.35, birth + 0.05, 0]);
+          }
+        }
+        x = nx;
+        y = ny;
+        a += (R() - 0.5) * 0.24;
+        if (x < geo.l + 8) a += 0.12;
+        if (x > geo.r - 8) a -= 0.12;
+      }
+    };
+    for (let f = 0; f < 5; f++) grow(geo.l + 8 + R() * (tw - 16), b - geo.rr * 0.5 - R() * 6, -Math.PI / 2 + (R() - 0.5) * 0.5, (b - geo.lt) * (0.36 + R() * 0.46), f * 0.025, 0.8);
+    for (let f = 0; f < 3; f++) grow(geo.l + 10 + R() * (tw - 20), geo.lt + 2, Math.PI / 2 + (R() - 0.5) * 0.4, (b - geo.lt) * (0.16 + R() * 0.16), 0.5 + f * 0.05, 0.45);
+    stars = Array.from({ length: 34 }, () => [geo.l + 5 + R() * (tw - 10), geo.lt + 14 + R() * (b - geo.lt - 60), 1.4 + R() * 2.6, R() * Math.PI, R() * 0.85]);
+    flakes = Array.from({ length: 120 }, () => {
+      const u = R() * 2 - 1;
+      return [geo.cx + u * (tw / 2 - 4), b - 3 - R() * 22 * (1 - u * u), 1.2 + R() * 2.4, R() * Math.PI, R()];
+    });
+    drawn = [-1, -1, -1, -1];
+  }
+  function tube(g) {
+    g.beginPath();
+    g.moveTo(geo.l, geo.t);
+    g.lineTo(geo.l, geo.b - geo.rr);
+    g.arc(geo.cx, geo.b - geo.rr, geo.rr, Math.PI, 0, true);
+    g.lineTo(geo.r, geo.t);
+    g.closePath();
+  }
+  function rrect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+  function brass(g, x0, x1) {
+    const gr = g.createLinearGradient(x0, 0, x1, 0);
+    gr.addColorStop(0, "#5e4116");
+    gr.addColorStop(0.3, "#f3d68f");
+    gr.addColorStop(0.55, "#b8893b");
+    gr.addColorStop(1, "#4f3610");
+    return gr;
+  }
+  function drawGlass() {
+    const g = sgCtx;
+    if (!g) return;
+    drawn = lv.slice();
+    const { w, h, l, r, t, b, lt, cx } = geo;
+    const [heap, starL, fern, haze] = lv;
+    g.clearRect(0, 0, w, h);
+    // Mahogany backboard with a soft lamp falloff.
+    const bx = l - 26;
+    const bw = r - l + 52;
+    rrect(g, bx, 2, bw, h - 4, 9);
+    const wood = g.createLinearGradient(bx, 0, bx + bw, 0);
+    wood.addColorStop(0, "#3c1a0c");
+    wood.addColorStop(0.45, "#6a3219");
+    wood.addColorStop(1, "#33160a");
+    g.fillStyle = wood;
+    g.fill();
+    const lamp = g.createRadialGradient(cx - 10, h * 0.18, 4, cx, h * 0.4, h * 0.75);
+    lamp.addColorStop(0, "rgba(255,200,140,.22)");
+    lamp.addColorStop(1, "rgba(0,0,0,.25)");
+    g.fillStyle = lamp;
+    g.fill();
+    g.strokeStyle = "rgba(255,210,160,.16)";
+    g.lineWidth = 1;
+    g.stroke();
+    g.save();
+    g.globalAlpha = 0.18;
+    g.strokeStyle = "#1c0b04";
+    const wr = rng(seed + 9);
+    for (let i = 0; i < 9; i++) {
+      const x = bx + 4 + wr() * (bw - 8);
+      g.beginPath();
+      g.moveTo(x, 4);
+      g.bezierCurveTo(x + (wr() - 0.5) * 10, h * 0.3, x + (wr() - 0.5) * 10, h * 0.7, x + (wr() - 0.5) * 6, h - 4);
+      g.stroke();
+    }
+    g.restore();
+    // Inside the tube: dark, so the white crystals read; a faint straw tint and the milky haze.
+    tube(g);
+    g.save();
+    g.clip();
+    const inside = g.createLinearGradient(l, 0, r, 0);
+    inside.addColorStop(0, "rgba(10,5,2,.55)");
+    inside.addColorStop(0.5, "rgba(30,18,8,.35)");
+    inside.addColorStop(1, "rgba(10,5,2,.6)");
+    g.fillStyle = inside;
+    g.fillRect(l, t, r - l, b - t);
+    const liq = g.createLinearGradient(0, lt, 0, b);
+    liq.addColorStop(0, "rgba(226,204,140,.16)");
+    liq.addColorStop(1, "rgba(190,160,90,.24)");
+    g.fillStyle = liq;
+    g.fillRect(l, lt, r - l, b - lt);
+    if (haze > 0.01) {
+      const hz = g.createLinearGradient(0, lt, 0, b);
+      hz.addColorStop(0, "rgba(235,232,222," + (0.1 * haze).toFixed(3) + ")");
+      hz.addColorStop(0.55, "rgba(235,232,222," + (0.42 * haze).toFixed(3) + ")");
+      hz.addColorStop(1, "rgba(235,232,222," + (0.22 * haze).toFixed(3) + ")");
+      g.fillStyle = hz;
+      g.fillRect(l, lt, r - l, b - lt);
+    }
+    g.strokeStyle = "rgba(252,251,246,.92)";
+    g.lineCap = "round";
+    // The heap of settled crystals at the foot.
+    g.lineWidth = 0.9;
+    g.beginPath();
+    flakes.forEach((fl) => {
+      if (fl[4] > heap) return;
+      const dx = Math.cos(fl[3]) * fl[2];
+      const dy = Math.sin(fl[3]) * fl[2];
+      g.moveTo(fl[0] - dx, fl[1] - dy);
+      g.lineTo(fl[0] + dx, fl[1] + dy);
+      g.moveTo(fl[0] - dy * 0.6, fl[1] + dx * 0.6);
+      g.lineTo(fl[0] + dy * 0.6, fl[1] - dx * 0.6);
+    });
+    g.stroke();
+    // Feathery fronds, grown segment by segment.
+    for (const main of [1, 0]) {
+      g.beginPath();
+      segs.forEach((sg) => {
+        if (sg[5] !== main || fern <= sg[4]) return;
+        const k = Math.min(1, (fern - sg[4]) / 0.05);
+        g.moveTo(sg[0], sg[1]);
+        g.lineTo(sg[0] + (sg[2] - sg[0]) * k, sg[1] + (sg[3] - sg[1]) * k);
+      });
+      // A soft halo first, then the crisp crystal.
+      g.globalAlpha = 0.14;
+      g.lineWidth = main ? 3.2 : 2;
+      g.stroke();
+      g.globalAlpha = 1;
+      g.lineWidth = main ? 1.15 : 0.6;
+      g.stroke();
+    }
+    // Small six-pointed stars adrift.
+    stars.forEach((st) => {
+      const a = Math.max(0, Math.min(1, (starL - st[4]) / 0.15));
+      if (a <= 0) return;
+      g.globalAlpha = a;
+      g.lineWidth = 0.8;
+      g.beginPath();
+      for (let k = 0; k < 3; k++) {
+        const an = st[3] + (k * Math.PI) / 3;
+        g.moveTo(st[0] - Math.cos(an) * st[2], st[1] - Math.sin(an) * st[2]);
+        g.lineTo(st[0] + Math.cos(an) * st[2], st[1] + Math.sin(an) * st[2]);
+      }
+      g.stroke();
+    });
+    g.globalAlpha = 1;
+    // Meniscus and the air gap above the liquid.
+    g.strokeStyle = "rgba(255,240,200,.45)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(l, lt - 2);
+    g.quadraticCurveTo(cx, lt + 3, r, lt - 2);
+    g.stroke();
+    g.restore();
+    // Glass: two vertical highlights and the outline.
+    tube(g);
+    g.save();
+    g.clip();
+    const hl = g.createLinearGradient(l, 0, r, 0);
+    hl.addColorStop(0, "rgba(255,255,255,0)");
+    hl.addColorStop(0.12, "rgba(255,255,255,.5)");
+    hl.addColorStop(0.22, "rgba(255,255,255,.04)");
+    hl.addColorStop(0.8, "rgba(255,255,255,0)");
+    hl.addColorStop(0.88, "rgba(255,255,255,.2)");
+    hl.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = hl;
+    g.fillRect(l, t, r - l, b - t);
+    g.restore();
+    tube(g);
+    g.strokeStyle = "rgba(255,248,230,.4)";
+    g.lineWidth = 1.2;
+    g.stroke();
+    // Brass cap on top and the cup that holds the foot.
+    rrect(g, l - 5, t - 16, r - l + 10, 20, 4);
+    g.fillStyle = brass(g, l - 5, r + 5);
+    g.fill();
+    g.fillStyle = "rgba(60,38,10,.35)";
+    g.fillRect(l - 5, t - 1, r - l + 10, 2);
+    rrect(g, l - 7, b - 18, r - l + 14, 26, 8);
+    g.fillStyle = brass(g, l - 7, r + 7);
+    g.fill();
+    g.strokeStyle = "rgba(60,38,10,.4)";
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(l - 7, b - 11);
+    g.lineTo(r + 7, b - 11);
+    g.stroke();
+    [10, h - 10].forEach((y) => {
+      const sr = g.createRadialGradient(cx - 1.4, y - 1.4, 0.4, cx, y, 4.2);
+      sr.addColorStop(0, "#fff3c8");
+      sr.addColorStop(0.5, "#c39543");
+      sr.addColorStop(1, "#5e4216");
+      g.fillStyle = sr;
+      g.beginPath();
+      g.arc(cx, y, 4, 0, Math.PI * 2);
+      g.fill();
+    });
+  }
+
+  /* ------------------------------------------------ drum barograph (SVG) */
+  let bg = { w: 1, h: 1, pl: 0, pr: 1, top: 0, bot: 1, cl: 0, cr: 1, yT: 0, yB: 1, yc: 0, R: 1, k: 1 };
+  let paperG = null;
+  let traceEl = null;
+  let ghostEl = null;
+  let armEl = null;
+  let penEl = null;
+  let stackEl = null;
+  let markEl = null;
+  function bY(p) {
+    return bg.yB - ((p - PLO) / (PHI - PLO)) * (bg.yB - bg.yT);
+  }
+  /** The pen swings on an arm, so every line of constant time is an arc around the pivot. */
+  function sag(y) {
+    const d = y - bg.yc;
+    return bg.R - Math.sqrt(Math.max(0, bg.R * bg.R - d * d));
+  }
+  function bX(t) {
+    return bg.cl + t * bg.k;
+  }
+  function valAt(s, t) {
+    const i = Math.max(0, Math.min(HOURS - 1, Math.floor(t)));
+    return s[i] + (s[i + 1] - s[i]) * Math.max(0, Math.min(1, t - i));
+  }
+  function inkPath(s, from, to) {
+    let d = "";
+    for (let t = from; t <= to + 0.999; t++) {
+      const tt = Math.min(t, to);
+      const y = bY(valAt(s, tt));
+      d += (d ? "L" : "M") + (bX(tt) - sag(y)).toFixed(1) + " " + y.toFixed(1);
+      if (tt === to) break;
+    }
+    return d;
+  }
+  function renderBaro() {
+    const [w, h] = size(bgEl);
+    const top = 9;
+    const bot = h - 9;
+    // The arm must reach the whole paper height, so its length is set by the height first.
+    const rMin = (bot - top) * 0.62;
+    const mech = Math.max(rMin + 6, Math.min(196, w * 0.22));
+    const pl = 6;
+    const pr = w - mech;
+    const yT = top + 30;
+    const yB = bot - 12;
+    bg = { w, h, pl, pr, top, bot, cl: pl + 42, cr: pr - 12, yT, yB, yc: (yT + yB) / 2, R: Math.max(rMin, mech * 0.86 + 12), k: 1 };
+    bg.k = (bg.cr - bg.cl) / HOURS;
+    const arc = (t) => {
+      let d = "";
+      for (let k = 0; k <= 8; k++) {
+        const y = top + ((bot - top) * k) / 8;
+        d += (k ? "L" : "M") + (bX(t) - sag(y)).toFixed(1) + " " + y.toFixed(1);
+      }
+      return d;
+    };
+    let gm = "";
+    let gM = "";
+    let labels = "";
+    for (let t = -54; t <= HOURS + 12; t += 2) {
+      const hh = (((t + 18) % 24) + 24) % 24;
+      if (hh === 0) gM += arc(t);
+      else gm += arc(t);
+      if (hh === 12) {
+        const di = Math.floor((t + 18) / 24);
+        if (di >= 0 && di < 7) labels += ''<text class="ws-gd" x="'' + (bX(t) - sag(top + 18)).toFixed(1) + ''" y="'' + (top + 18) + ''" text-anchor="middle">'' + DAYS[di] + "</text>";
+      }
+    }
+    for (let p = PLO; p <= PHI; p += 2.5) {
+      const y = bY(p).toFixed(1);
+      if (p % 10 === 0) gM += "M" + bX(-60) + " " + y + "H" + bX(HOURS + 14);
+      else gm += "M" + bX(-60) + " " + y + "H" + bX(HOURS + 14);
+    }
+    let scale = "";
+    for (let p = 970; p <= 1040; p += 10) scale += ''<text class="ws-bax" x="'' + (pl + 8) + ''" y="'' + (bY(p) + 3.3).toFixed(1) + ''">'' + p + "</text>";
+    const px = bg.cr + bg.R;
+    bgEl.innerHTML =
+      ''<svg viewBox="0 0 '' + w + " " + h + ''" aria-hidden="true"><defs>'' +
+      ''<clipPath id="'' + gid + ''clip"><rect x="'' + pl + ''" y="'' + top + ''" width="'' + (pr - pl) + ''" height="'' + (bot - top) + ''"/></clipPath>'' +
+      ''<linearGradient id="'' + gid + ''drum" x1="0" x2="1"><stop offset="0" stop-color="#2b1606" stop-opacity=".5"/><stop offset=".14" stop-color="#2b1606" stop-opacity="0"/><stop offset=".86" stop-color="#2b1606" stop-opacity="0"/><stop offset="1" stop-color="#2b1606" stop-opacity=".38"/></linearGradient>'' +
+      ''<linearGradient id="'' + gid + ''drumv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".2" stop-color="#fff" stop-opacity="0"/><stop offset=".85" stop-color="#2b1606" stop-opacity="0"/><stop offset="1" stop-color="#2b1606" stop-opacity=".18"/></linearGradient>'' +
+      ''<linearGradient id="'' + gid + ''cap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset=".5" stop-color="#b6873a"/><stop offset="1" stop-color="#5e4116"/></linearGradient>'' +
+      "</defs>" +
+      ''<rect x="'' + (pl - 2) + ''" y="'' + (top - 6) + ''" width="'' + (pr - pl + 4) + ''" height="7" rx="2" fill="url(#'' + gid + ''cap)"/>'' +
+      ''<rect x="'' + (pl - 2) + ''" y="'' + (bot - 1) + ''" width="'' + (pr - pl + 4) + ''" height="7" rx="2" fill="url(#'' + gid + ''cap)"/>'' +
+      ''<g clip-path="url(#'' + gid + ''clip)"><rect class="ws-paper" x="'' + pl + ''" y="'' + top + ''" width="'' + (pr - pl) + ''" height="'' + (bot - top) + ''"/>'' +
+      ''<g data-paper><path class="ws-gm" d="'' + gm + ''"/><path class="ws-gM" d="'' + gM + ''"/>'' + labels + ''<path class="ws-ghost" data-ghost/><path class="ws-ink" data-trace/></g>'' +
+      ''<rect x="'' + pl + ''" y="'' + top + ''" width="36" height="'' + (bot - top) + ''" fill="#f4efe1" fill-opacity=".88"/>'' + scale +
+      ''<circle class="ws-mark" r="4" cx="-20" cy="-20" data-mark/>'' +
+      ''<rect x="'' + pl + ''" y="'' + top + ''" width="'' + (pr - pl) + ''" height="'' + (bot - top) + ''" fill="url(#'' + gid + ''drum)"/><rect x="'' + pl + ''" y="'' + top + ''" width="'' + (pr - pl) + ''" height="'' + (bot - top) + ''" fill="url(#'' + gid + ''drumv)"/></g>'' +
+      ''<rect x="'' + (pr + 10) + ''" y="'' + (bot - 8) + ''" width="'' + (w - pr - 16) + ''" height="10" rx="3" fill="url(#'' + gid + ''cap)"/>'' +
+      ''<g data-stack></g>'' +
+      ''<line data-arm x1="'' + px.toFixed(1) + ''" y1="'' + bg.yc.toFixed(1) + ''" stroke="url(#'' + gid + ''cap)" stroke-width="2.4" stroke-linecap="round"/>'' +
+      ''<g data-pen><path d="M0 0L9 -3.2L9 3.2Z" fill="#3a2a12"/><rect x="9" y="-3.5" width="7" height="7" rx="1.5" fill="url(#'' + gid + ''cap)"/></g>'' +
+      screw(Math.round(px), Math.round(bg.yc), 6) +
+      "</svg>";
+    paperG = bgEl.querySelector("[data-paper]");
+    traceEl = bgEl.querySelector("[data-trace]");
+    ghostEl = bgEl.querySelector("[data-ghost]");
+    armEl = bgEl.querySelector("[data-arm]");
+    penEl = bgEl.querySelector("[data-pen]");
+    stackEl = bgEl.querySelector("[data-stack]");
+    markEl = bgEl.querySelector("[data-mark]");
+    // On a narrow screen the chart scrolls sideways: start at today, where the pen is.
+    const sc = bgEl.parentElement;
+    if (sc) sc.scrollLeft = sc.scrollWidth;
+    const s = SERIES[state.cond];
+    const lowest = Math.min(...s);
+    bgEl.setAttribute("aria-label", "Barograph trace for the last seven days, from " + s[0].toFixed(0) + " to " + s[HOURS].toFixed(0) + " hPa, lowest " + lowest.toFixed(0) + ". Arrow keys read every three hours.");
+    updateBaro();
+  }
+  function updateBaro() {
+    if (!paperG || !traceEl || !ghostEl || !armEl || !penEl || !stackEl || !markEl) return;
+    const off = (HOURS - pen.head) * bg.k;
+    paperG.setAttribute("transform", "translate(" + off.toFixed(2) + " 0)");
+    const s = pen.phase === 1 ? SERIES[pen.ghost] : SERIES[state.cond];
+    traceEl.setAttribute("d", inkPath(s, 0, pen.phase === 1 ? HOURS : pen.head));
+    ghostEl.setAttribute("d", pen.ghostA > 0.01 && pen.phase !== 1 ? inkPath(SERIES[pen.ghost], 120, HOURS) : "");
+    ghostEl.style.opacity = String(pen.ghostA);
+    const p = valAt(s, pen.head);
+    const py = bY(p);
+    const tx = bg.cr - sag(py);
+    const pvx = bg.cr + bg.R;
+    armEl.setAttribute("x2", (tx + 14).toFixed(1));
+    armEl.setAttribute("y2", (py + ((bg.yc - py) * 14) / bg.R).toFixed(1));
+    penEl.setAttribute("transform", "translate(" + tx.toFixed(1) + " " + py.toFixed(1) + ") rotate(" + ((Math.atan2(bg.yc - py, pvx - tx) * 180) / Math.PI).toFixed(1) + ")");
+    // Aneroid capsules: lower pressure, taller stack.
+    const sx = bg.cr + bg.R * 0.5;
+    const hc = 7 + ((PHI - p) / (PHI - PLO)) * 4;
+    let st = "";
+    let y = bg.bot - 8;
+    for (let i = 0; i < 6; i++) {
+      st += ''<ellipse cx="'' + sx.toFixed(1) + ''" cy="'' + (y - hc / 2).toFixed(1) + ''" rx="'' + (bg.R * 0.2 + 6).toFixed(1) + ''" ry="'' + (hc / 2).toFixed(1) + ''" fill="url(#'' + gid + ''cap)" stroke="#4f3610" stroke-width=".6"/>'';
+      y -= hc - 1;
+    }
+    const armY = bg.yc + ((py - bg.yc) * (pvx - sx)) / (pvx - tx);
+    st += ''<line x1="'' + sx.toFixed(1) + ''" y1="'' + y.toFixed(1) + ''" x2="'' + sx.toFixed(1) + ''" y2="'' + armY.toFixed(1) + ''" stroke="#8a6226" stroke-width="1.6"/>'';
+    stackEl.innerHTML = st;
+    if (state.hover >= 0) {
+      const t = state.hover * 3;
+      const sy = bY(SERIES[state.cond][t]);
+      markEl.setAttribute("cx", (bX(t) + off - sag(sy)).toFixed(1));
+      markEl.setAttribute("cy", sy.toFixed(1));
+      markEl.style.opacity = "1";
+    } else markEl.style.opacity = "0";
+  }
+  function baroTip(i, kb) {
+    state.hover = i;
+    updateBaro();
+    const t = i * 3;
+    const v = SERIES[state.cond][t];
+    const sy = bY(v);
+    const d = t >= 3 ? tendency(state.cond, t) : 0;
+    showTip(host, tip, bgEl, bX(t) - sag(sy), sy, "<strong>" + when(t) + "</strong><div><span>Pressure</span><b>" + v.toFixed(1) + " hPa</b></div><div><span>3-hour change</span><b>" + (d >= 0 ? "+" : "\u2212") + Math.abs(d).toFixed(1) + "</b></div>");
+    if (kb) announce(host, when(t) + ", " + v.toFixed(1) + " hectopascals, " + tendWord(d).toLowerCase());
+  }
+  scrub(bgEl, () => HOURS / 3 + 1, (fx) => Math.round(((fx * bg.w - bg.cl) / (bg.cr - bg.cl)) * (HOURS / 3)), baroTip, () => {
+    state.hover = -1;
+    hideTip(tip);
+    updateBaro();
+  });
+
+  /* ------------------------------------------------ motion */
+  function spring(sp, k, c, dt) {
+    sp.v += (k * (sp.to - sp.x) - c * sp.v) * dt;
+    sp.x += sp.v * dt;
+  }
+  function snap() {
+    [needle, lag, setH, merc].forEach((sp) => {
+      sp.x = sp.to;
+      sp.v = 0;
+    });
+    CONDS[state.cond].lv.forEach((v, i) => (lv[i] = v));
+    pen.head = HOURS;
+    pen.phase = 0;
+    pen.ghostA = 0;
+    tapT = 0;
+  }
+  function drawAll() {
+    drawDial();
+    drawGlass();
+    updateBaro();
+  }
+  if (still) snap();
+
+  /* ------------------------------------------------ interactions */
+  function setCond(ci) {
+    if (ci === state.cond) return;
+    pen.ghost = pen.phase === 0 ? state.cond : pen.ghost;
+    state.cond = ci;
+    needle.to = CONDS[ci].p;
+    lag.to = stick(ci);
+    merc.to = temp(ci, HOURS);
+    pen.phase = 1;
+    pen.ghostA = 0.55;
+    changeT = 0;
+    qa(root, "[data-cond]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.cond) === ci)));
+    renderSide();
+    renderBaro();
+    if (still) {
+      snap();
+      drawAll();
+    }
+    announce(host, CONDS[ci].label + ": " + CONDS[ci].p + " hectopascals, " + tendWord(tendency(ci, HOURS)).toLowerCase() + ". Storm glass: " + CONDS[ci].glass.toLowerCase() + ".");
+  }
+  function tapGlass() {
+    const before = needle.x + lag.x;
+    if (Math.abs(lag.to) < 0.05) lag.v += 7;
+    lag.to = 0;
+    tapT = 0.42;
+    if (still) {
+      snap();
+      drawAll();
+    }
+    announce(host, Math.abs(lag.x - lag.to) > 0.2 || Math.abs(before - CONDS[state.cond].p) > 0.2 ? "Tapped the glass: the needle moved to " + CONDS[state.cond].p + " hPa." : "Tapped the glass: the needle holds at " + CONDS[state.cond].p + " hPa.");
+  }
+  function moveSet(p) {
+    setH.to = Math.max(LO, Math.min(HI, Math.round(p)));
+    renderSetText();
+    if (still) {
+      setH.x = setH.to;
+      drawDial();
+    }
+  }
+  function onClick(e) {
+    const t = e.target;
+    const c = t.closest("[data-cond]");
+    if (c) setCond(Number(c.dataset.cond));
+    else if (t.closest("[data-tap]")) tapGlass();
+    else if (t.closest("[data-sethand]")) {
+      moveSet(CONDS[state.cond].p);
+      announce(host, "Set hand moved to " + Math.round(setH.to) + " hPa.");
+    }
+  }
+  function dialP(e) {
+    const r = baroEl.getBoundingClientRect();
+    let a = (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI + 90;
+    if (a > 180) a -= 360;
+    a = Math.max(-140, Math.min(140, a));
+    return LO + ((a + 140) / 280) * (HI - LO);
+  }
+  function onDown(e) {
+    state.drag = true;
+    baroEl.classList.add("is-drag");
+    baroEl.setPointerCapture(e.pointerId);
+    moveSet(dialP(e));
+  }
+  function onMove(e) {
+    if (state.drag) moveSet(dialP(e));
+  }
+  function onUp() {
+    state.drag = false;
+    baroEl.classList.remove("is-drag");
+  }
+  function onKnobKey(e) {
+    const steps = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 };
+    if (e.key in steps) moveSet(setH.to + steps[e.key]);
+    else if (e.key === "Home") moveSet(LO);
+    else if (e.key === "End") moveSet(HI);
+    else return;
+    e.preventDefault();
+  }
+  host.addEventListener("click", onClick);
+  baroEl.addEventListener("pointerdown", onDown);
+  baroEl.addEventListener("pointermove", onMove);
+  baroEl.addEventListener("pointerup", onUp);
+  baroEl.addEventListener("pointercancel", onUp);
+  knob.addEventListener("keydown", onKnobKey);
+
+  renderSide();
+  buildGlass();
+  renderBaro();
+  drawAll();
+  const stopResize = onResize(host, () => {
+    buildGlass();
+    renderBaro();
+    drawGlass();
+  });
+
+  /* ------------------------------------------------ one orchestrated change: needle, spirit, crystals, then the pen */
+  let demoAt = 1.6;
+  let demoStep = 0;
+  const DEMO = [2, 1, 0];
+  const stopTicker = startTicker(host, !still, (time, dt) => {
+    if (!dt) return;
+    changeT += dt;
+    const n = dt > 0.02 ? 3 : 1;
+    for (let i = 0; i < n; i++) {
+      const h = dt / n;
+      spring(needle, 13, 3.3, h);
+      spring(lag, 70, 7.5, h);
+      spring(setH, 34, 8.5, h);
+      if (changeT > 0.25) spring(merc, 9, 4.3, h);
+    }
+    if (tapT > 0) tapT = Math.max(0, tapT - dt);
+    if (changeT > 0.45) {
+      const target = CONDS[state.cond].lv;
+      const k = 1 - Math.exp(-dt * 0.9);
+      for (let i = 0; i < 4; i++) lv[i] += (target[i] - lv[i]) * k;
+    }
+    if (pen.phase === 1) {
+      pen.head -= dt * 100;
+      if (pen.head <= 120) {
+        pen.head = 120;
+        pen.phase = 2;
+      }
+    } else if (pen.phase === 2 && changeT > 0.7) {
+      pen.head = Math.min(HOURS, pen.head + dt * 21);
+      if (pen.head >= HOURS) pen.phase = 0;
+    }
+    if (pen.phase !== 1 && pen.ghostA > 0) pen.ghostA = Math.max(0, pen.ghostA - dt * 0.22);
+    drawDial();
+    if (lv.some((v, i) => Math.abs(v - drawn[i]) > 0.002)) drawGlass();
+    if (pen.phase !== 0 || pen.ghostA > 0) updateBaro();
+    if (o.demo && time > demoAt) {
+      if (demoStep % 2 === 0) {
+        setCond(DEMO[(demoStep / 2) % DEMO.length]);
+        demoAt = time + 3.6;
+      } else {
+        tapGlass();
+        demoAt = time + 2.4;
+      }
+      demoStep++;
+    }
+  });
+
+  return () => {
+    stopTicker();
+    stopResize();
+    host.removeEventListener("click", onClick);
+    baroEl.removeEventListener("pointerdown", onDown);
+    baroEl.removeEventListener("pointermove", onMove);
+    baroEl.removeEventListener("pointerup", onUp);
+    baroEl.removeEventListener("pointercancel", onUp);
+    knob.removeEventListener("keydown", onKnobKey);
+    root.innerHTML = "";
+  };
+}
+
+mountWeatherStation(document.getElementById("app"), {
+  accent: "#24477e",
+  density: "comfortable",
+  theme: "dark",
+  company: "Saltgate Head Station",
+  animate: true,
+});
+</script>
+</body>
+</html>
+', '{"accent":"#24477e","theme":"dark","density":"comfortable","company":"Saltgate Head Station","animate":true}'::jsonb
+from public.components c where c.library_key = 'weather-station'
+on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
+  html_source = excluded.html_source, generated_with = excluded.generated_with;
+
 -- component: conveyor-checkout
 insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
 select r.id, 'conveyor-checkout', 'Conveyor checkout', 'button', '{"controls":[{"name":"label","label":"Label","type":"text","default":"Pack my order","maxLength":22},{"name":"doneLabel","label":"Confirmed label","type":"text","default":"Parcel on its way","maxLength":22},{"name":"stampText","label":"Stamp text","type":"text","default":"PAID","maxLength":6},{"name":"body","label":"Machine colour","type":"color","default":"#1f2b27"},{"name":"parcel","label":"Parcel kraft","type":"color","default":"#c99a62"},{"name":"ink","label":"Stamp ink","type":"color","default":"#cf3f35"},{"name":"speed","label":"Line speed","type":"range","min":0.6,"max":1.8,"step":0.1,"default":1,"unit":"x"},{"name":"resetAfter","label":"Reset after (0 = stay confirmed)","type":"range","min":0,"max":8,"step":0.5,"default":3,"unit":"s"}],"defaults":{"label":"Pack my order","doneLabel":"Parcel on its way","stampText":"PAID","body":"#1f2b27","parcel":"#c99a62","ink":"#cf3f35","speed":1,"resetAfter":3}}'::jsonb, '[]'::jsonb, ARRAY['Copy conveyor-checkout.tsx into your components folder.', 'Render <ConveyorCheckout onConfirm={...} /> where your checkout button goes.']::text[], '<ConveyorCheckoutStage>
@@ -96491,6 +99099,1506 @@ from public.components c where c.library_key = 'loader-kit'
 on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
   html_source = excluded.html_source, generated_with = excluded.generated_with;
 
+-- component: perpetual-calendar-picker
+insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
+select r.id, 'perpetual-calendar-picker', 'Perpetual calendar date picker', 'interactive', '{"controls":[{"name":"label","label":"Plaque engraving","type":"text","default":"Arrival date","maxLength":24},{"name":"value","label":"Starting date (YYYY-MM-DD)","type":"text","default":"2027-03-14","maxLength":10},{"name":"min","label":"Earliest date","type":"text","default":"2026-01-01","maxLength":10},{"name":"max","label":"Latest date","type":"text","default":"2032-12-31","maxLength":10},{"name":"metal","label":"Metal","type":"select","options":[{"value":"brass","label":"Machined brass"},{"value":"nickel","label":"Satin nickel"},{"value":"bronze","label":"Oiled bronze"}],"default":"brass"},{"name":"faces","label":"Drum faces","type":"select","options":[{"value":"engraved","label":"Engraved metal"},{"value":"ivory","label":"Ivory enamel"}],"default":"engraved"},{"name":"wood","label":"Base","type":"select","options":[{"value":"walnut","label":"Walnut"},{"value":"oak","label":"Fumed oak"},{"value":"ebony","label":"Ebonised ash"}],"default":"walnut"},{"name":"speed","label":"Roll speed","type":"range","min":0.6,"max":1.6,"step":0.1,"default":1}],"defaults":{"label":"Arrival date","value":"2027-03-14","min":"2026-01-01","max":"2032-12-31","metal":"brass","faces":"engraved","wood":"walnut","speed":1}}'::jsonb, '[]'::jsonb, ARRAY['Copy perpetual-calendar-picker.tsx into your components folder.', 'Render <PerpetualCalendar label="Arrival date" onChange={({ value }) => setDate(value)} />. The starting date, min, max and roll speed are in OPTIONS at the top of the file.']::text[], '<PerpetualCalendarStage>
+  <PerpetualCalendar label="Arrival date" onChange={({ value }) => setArrival(value)} />
+</PerpetualCalendarStage>', 'The calendar is a role="group" named by the plaque text. Day, month and year are role="spinbutton" drums with aria-valuenow, aria-valuemin, aria-valuemax and aria-valuetext. Arrow Up and Down step a drum, Page Up and Page Down jump (a week, a quarter, a decade), and Home and End go to the first and last value. Month view is a button with aria-haspopup="dialog" and aria-expanded. It opens a labelled dialog with a role="grid" date table: arrows move by day and week, Page Up and Page Down by month (with Shift, by year), Home and End to the start and end of the week, Enter or Space picks, and Escape closes and returns focus to the button. Days outside the earliest and latest dates are aria-disabled and struck through, so they are not shown by colour alone. Today is marked with aria-current. Numerals on the drums contrast with the faces by at least 4.5:1, and every focusable part has a two-tone focus ring. With prefers-reduced-motion the drums jump straight to the chosen date and the card appears without movement.', 'DOM, CSS and a small requestAnimationFrame loop that runs only while a drum is moving, and pauses off-screen or in a background tab. Wood, leather and paper textures are inline SVG turbulence filters, so there are no image requests. Engraved type uses Palatino Linotype or Palatino with Georgia as the fallback. Date maths is done in UTC, so a time zone never moves a day.'
+from public.resources r where r.slug = 'perpetual-calendar-picker' and r.is_sample
+on conflict (library_key) do update set name = excluded.name, component_type = excluded.component_type, preview_config = excluded.preview_config, dependencies = excluded.dependencies, installation_steps = excluded.installation_steps, usage_examples = excluded.usage_examples, accessibility_notes = excluded.accessibility_notes, browser_notes = excluded.browser_notes;
+insert into public.component_sources (component_id, react_source, css_source, html_source, generated_with)
+select c.id, '"use client";
+
+/**
+ * Perpetual calendar date picker. A DesignLike Everyday Controls piece.
+ * One self-contained file: styles, engine and component. No dependencies.
+ */
+import { useEffect, useRef, type HTMLAttributes, type CSSProperties, type ReactNode } from "react";
+
+type PerpetualCalendarOptions = { value: string; min: string; max: string; speed: number; autoplay: boolean; maxDpr: number };
+
+/** Tuned values. Edit freely. */
+const OPTIONS = {
+  value: "2027-03-14",
+  min: "2026-01-01",
+  max: "2032-12-31",
+  speed: 1,
+};
+
+/** Colours and sizes as CSS custom properties. */
+const VARS = {
+  "--pc-m-hi": "#fcecbb",
+  "--pc-m": "#dcb360",
+  "--pc-m-mid": "#a97b32",
+  "--pc-m-lo": "#6f4c17",
+  "--pc-m-deep": "#4a300b",
+  "--pc-drum-hi": "#ecd08e",
+  "--pc-drum": "#c99f54",
+  "--pc-drum-lo": "#93692b",
+  "--pc-ink": "#170f06",
+  "--pc-lip": "rgba(255,238,186,.6)",
+  "--pc-cavity": "#120b05",
+  "--pc-focus": "#13254d",
+  "--pc-focus-in": "#fff3d0",
+  "--pc-w-hi": "#83573a",
+  "--pc-w": "#5e3922",
+  "--pc-w-lo": "#2c190c",
+  "--pc-desk": "#21392d",
+  "--pc-desk-hi": "#335744",
+  "--pc-desk-lo": "#0f1d16",
+} as CSSProperties;
+
+const CSS = `
+.ec-pc { position: relative; display: block; width: 448px; height: 326px; color: var(--pc-ink); font-family: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif; -webkit-tap-highlight-color: transparent; }
+.ec-pc *, .ec-pc *::before, .ec-pc *::after { box-sizing: border-box; }
+.ec-pc__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ec-pc__shadow { position: absolute; left: 6px; right: -26px; bottom: 0; height: 40px; border-radius: 50%; background: radial-gradient(closest-side, rgba(4,10,6,.72), rgba(4,10,6,.35) 55%, rgba(4,10,6,0)); filter: blur(7px); transform: translateX(16px); pointer-events: none; }
+.ec-pc__frame { position: absolute; z-index: 2; left: 24px; top: 0; width: 400px; height: 226px; border-radius: 18px 18px 5px 5px; background: radial-gradient(90% 70% at 18% 0%, rgba(255,252,232,.55), rgba(255,252,232,0) 62%), linear-gradient(104deg, rgba(255,255,255,0) 34%, rgba(255,250,228,.22) 44%, rgba(255,255,255,0) 54%), repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.045) 1px 2px, transparent 2px 3px, rgba(255,255,255,.03) 3px 5px), linear-gradient(180deg, var(--pc-m-hi) 0%, var(--pc-m) 9%, var(--pc-m-mid) 30%, var(--pc-m-lo) 48%, var(--pc-m-mid) 70%, var(--pc-m) 88%, var(--pc-m-lo) 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(0,0,0,.22), inset 2px 0 0 rgba(255,255,255,.28), inset -2px 0 0 rgba(0,0,0,.2), 0 1px 0 rgba(0,0,0,.45), 18px 20px 26px -12px rgba(0,0,0,.6); }
+.ec-pc__frame::after { content: ""; position: absolute; left: 8px; right: 8px; top: 7px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.75) 22%, rgba(255,255,255,.2) 70%, rgba(255,255,255,0)); pointer-events: none; }
+.ec-pc__screw { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--pc-m-hi), var(--pc-m-mid) 55%, var(--pc-m-deep)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.55), 0 -1px 1px rgba(0,0,0,.3); }
+.ec-pc__screw::after { content: ""; position: absolute; left: 1.5px; right: 1.5px; top: 5.5px; height: 2px; border-radius: 1px; background: rgba(30,18,4,.75); box-shadow: 0 1px 0 rgba(255,255,255,.4); transform: rotate(var(--pc-r, 30deg)); }
+.ec-pc__screw--tl { left: 14px; top: 16px; }
+.ec-pc__screw--tr { right: 14px; top: 16px; --pc-r: -55deg; }
+.ec-pc__screw--bl { left: 14px; bottom: 9px; --pc-r: 80deg; }
+.ec-pc__screw--br { right: 14px; bottom: 9px; --pc-r: 10deg; }
+.ec-pc__mark { position: absolute; right: 40px; bottom: 6px; font-size: 11px; font-style: italic; letter-spacing: .02em; color: var(--pc-ink); opacity: .72; text-shadow: 0 1px 0 var(--pc-lip); }
+.ec-pc__bezel { position: absolute; padding: 5px; border-radius: 10px; background: linear-gradient(180deg, var(--pc-m-deep), var(--pc-m-lo) 30%, var(--pc-m) 78%, var(--pc-m-hi)); box-shadow: 0 1.5px 0 rgba(255,250,226,.7), 0 -1px 0 rgba(50,28,4,.4), inset 0 1px 2px rgba(0,0,0,.45); }
+.ec-pc__bezel--wd { left: 54px; top: 26px; width: 292px; height: 64px; }
+.ec-pc__bezel--d { left: 18px; top: 104px; width: 92px; height: 98px; }
+.ec-pc__bezel--m { left: 120px; top: 104px; width: 158px; height: 98px; }
+.ec-pc__bezel--y { left: 288px; top: 104px; width: 94px; height: 98px; }
+.ec-pc__drum { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 6px; background: var(--pc-cavity); cursor: ns-resize; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+.ec-pc__bezel--wd .ec-pc__drum { cursor: default; }
+.ec-pc__drum::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(10,5,0,.82) 0%, rgba(10,5,0,.3) 20%, rgba(255,248,226,.16) 36%, rgba(255,248,226,0) 50%, rgba(10,5,0,0) 62%, rgba(10,5,0,.38) 82%, rgba(10,5,0,.88) 100%), linear-gradient(90deg, rgba(10,5,0,.42), rgba(10,5,0,0) 14%, rgba(10,5,0,0) 86%, rgba(10,5,0,.42)); box-shadow: inset 0 10px 10px -7px rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.6); }
+.ec-pc__drum:focus-visible { outline: 3px solid var(--pc-focus); outline-offset: 7px; box-shadow: 0 0 0 7px var(--pc-focus-in); }
+.ec-pc__face { position: absolute; left: 0; right: 0; top: 50%; display: grid; place-items: center; background: linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,0) 10%, rgba(255,255,255,.06) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.16)), repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, rgba(0,0,0,.05) 1px 2px, transparent 2px 4px), linear-gradient(180deg, var(--pc-drum-hi), var(--pc-drum) 46%, var(--pc-drum-lo)); border-top: 1px solid rgba(20,10,0,.5); border-bottom: 1px solid rgba(255,244,214,.28); will-change: transform; }
+.ec-pc__face::before, .ec-pc__face::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ec-pc__face::before { background: rgba(255,248,226,.85); opacity: var(--hi, 0); }
+.ec-pc__face::after { background: rgb(14,8,2); opacity: var(--sh, 0); }
+.ec-pc__num { position: relative; z-index: 1; font-size: 40px; font-weight: 700; line-height: 1; color: var(--pc-ink); text-shadow: 0 1px 0 var(--pc-lip), 0 -1px 0 rgba(0,0,0,.3); font-variant-numeric: lining-nums; white-space: nowrap; }
+.ec-pc__bezel--m .ec-pc__num { font-size: 30px; font-style: italic; font-weight: 700; }
+.ec-pc__bezel--y .ec-pc__num { font-size: 31px; letter-spacing: -.01em; }
+.ec-pc__bezel--wd .ec-pc__num { font-size: 27px; font-style: italic; font-weight: 400; letter-spacing: .01em; }
+.ec-pc[data-faces="ivory"] .ec-pc__face { background: linear-gradient(90deg, rgba(60,40,10,.16), rgba(0,0,0,0) 12%, rgba(0,0,0,0) 88%, rgba(60,40,10,.14)), linear-gradient(180deg, #fbf6e8, #efe5cd 50%, #d9caa6); border-top-color: rgba(80,60,30,.45); border-bottom-color: rgba(255,255,255,.5); }
+.ec-pc[data-faces="ivory"] .ec-pc__num { color: #1d150c; text-shadow: none; }
+.ec-pc__plinth { position: absolute; z-index: 1; left: 0; top: 214px; width: 448px; height: 98px; border-radius: 9px 9px 12px 12px; background: linear-gradient(180deg, rgba(255,232,196,.16), rgba(255,232,196,0) 30%), radial-gradient(70% 120% at 12% 0%, rgba(255,226,180,.2), rgba(255,226,180,0) 60%), url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''180'' height=''60''><filter id=''p''><feTurbulence type=''fractalNoise'' baseFrequency=''0.015 0.8'' numOctaves=''2'' seed=''3''/><feColorMatrix values=''0 0 0 0 0.04 0 0 0 0 0.015 0 0 0 0 0 2.2 0 0 0 -1.05''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23p)''/></svg>") 0 0 / 180px 60px, url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''460'' height=''96''><filter id=''g''><feTurbulence type=''fractalNoise'' baseFrequency=''0.0035 0.13'' numOctaves=''4'' seed=''11''/><feColorMatrix values=''0 0 0 0 0.07 0 0 0 0 0.03 0 0 0 0 0.01 3.4 0 0 0 -1.35''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23g)''/></svg>") 0 0 / 460px 96px, linear-gradient(180deg, var(--pc-w-hi), var(--pc-w) 45%, var(--pc-w-lo)); box-shadow: inset 0 -3px 4px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,225,185,.35), inset 2px 0 0 rgba(255,225,185,.1), 0 2px 1px rgba(0,0,0,.5), 22px 22px 28px -14px rgba(0,0,0,.65); }
+.ec-pc__top { position: absolute; left: 0; right: 0; top: 0; height: 18px; border-radius: 9px 9px 2px 2px; background: linear-gradient(180deg, rgba(255,226,184,.3), rgba(255,226,184,.06)), url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''460'' height=''96''><filter id=''g''><feTurbulence type=''fractalNoise'' baseFrequency=''0.0035 0.13'' numOctaves=''4'' seed=''11''/><feColorMatrix values=''0 0 0 0 0.07 0 0 0 0 0.03 0 0 0 0 0.01 3.4 0 0 0 -1.35''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23g)''/></svg>") 30px 20px / 460px 96px, var(--pc-w-hi); box-shadow: inset 0 1px 0 rgba(255,236,206,.5), 0 1px 0 rgba(0,0,0,.35); }
+.ec-pc__top::after { content: ""; position: absolute; left: 22px; right: 18px; top: 4px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10,4,0,.6), rgba(10,4,0,0)); filter: blur(2px); }
+.ec-pc__plaque { position: absolute; left: 30px; top: 38px; width: 236px; height: 42px; display: grid; place-items: center; padding: 0 20px; border-radius: 4px; background: radial-gradient(80% 90% at 20% 0%, rgba(255,252,232,.45), rgba(255,252,232,0) 65%), repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.045) 1px 2px, transparent 2px 3px, rgba(255,255,255,.03) 3px 5px), linear-gradient(180deg, var(--pc-m-hi), var(--pc-m) 35%, var(--pc-m-mid) 75%, var(--pc-m-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(0,0,0,.3), 0 1px 1px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.35); }
+.ec-pc__plaque::before, .ec-pc__plaque::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--pc-m-hi), var(--pc-m-lo)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+.ec-pc__plaque::before { left: 8px; }
+.ec-pc__plaque::after { right: 8px; }
+.ec-pc__plaque-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; font-style: italic; color: var(--pc-ink); text-shadow: 0 1px 0 var(--pc-lip), 0 -1px 0 rgba(0,0,0,.25); }
+.ec-pc__open { position: absolute; right: 28px; top: 37px; height: 44px; display: inline-flex; align-items: center; gap: 9px; padding: 0 16px 0 13px; border: 0; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 16px; font-style: italic; font-weight: 700; line-height: 1; color: var(--pc-ink); text-shadow: 0 1px 0 var(--pc-lip); background: radial-gradient(90% 90% at 25% 0%, rgba(255,252,232,.5), rgba(255,252,232,0) 70%), repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.045) 1px 2px, transparent 2px 3px, rgba(255,255,255,.03) 3px 5px), linear-gradient(180deg, var(--pc-m-hi), var(--pc-m) 40%, var(--pc-m-mid) 80%, var(--pc-m-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(0,0,0,.25), 0 1px 0 rgba(0,0,0,.55), 0 4px 0 var(--pc-m-deep), 0 7px 9px rgba(0,0,0,.45); transform: translateY(-3px); transition: transform .12s cubic-bezier(.3,1.6,.5,1), box-shadow .12s ease; }
+.ec-pc__open:hover { filter: brightness(1.05); }
+.ec-pc__open:active, .ec-pc.is-open .ec-pc__open { transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 0 var(--pc-m-deep), 0 2px 3px rgba(0,0,0,.5); }
+.ec-pc__open:focus-visible { outline: 3px solid var(--pc-focus); outline-offset: 4px; box-shadow: 0 0 0 4px var(--pc-focus-in), 0 4px 0 var(--pc-m-deep); }
+.ec-pc__glyph { width: 17px; height: 17px; border-radius: 2px; border: 1.5px solid currentColor; border-top-width: 4px; background: radial-gradient(circle, currentColor 0 1.1px, transparent 1.4px) 1px 1px / 4.6px 4.2px; opacity: .85; }
+.ec-pc__pop { position: absolute; z-index: 5; left: 50%; top: -14px; width: 330px; margin-left: -165px; padding: 14px 16px 12px; border-radius: 5px; color: #251c12; font-family: inherit; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 40%), url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''160'' height=''160''><filter id=''q''><feTurbulence type=''fractalNoise'' baseFrequency=''0.8'' numOctaves=''2'' seed=''9''/><feColorMatrix values=''0 0 0 0 0.35 0 0 0 0 0.26 0 0 0 0 0.12 0 0 0 -0.9 0.5''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23q)''/></svg>") 0 0 / 160px 160px, #f3ebd9; box-shadow: inset 0 0 0 1px rgba(90,64,30,.18), inset 0 0 0 5px rgba(243,235,217,1), inset 0 0 0 6px rgba(120,86,40,.28), 0 2px 3px rgba(0,0,0,.35), 0 26px 40px -12px rgba(0,0,0,.6); opacity: 0; transform: translateY(18px) rotate(-.8deg) scale(.97); transform-origin: 50% 100%; transition: opacity .18s ease, transform .34s cubic-bezier(.2,1.3,.4,1); }
+.ec-pc__pop.is-shown { opacity: 1; transform: none; }
+.ec-pc__pop[hidden] { display: none; }
+.ec-pc__pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 8px; }
+.ec-pc__title { margin: 0; font-size: 21px; font-style: italic; font-weight: 700; color: #241a10; }
+.ec-pc__nav { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; color: #2a1d0e; background: radial-gradient(circle at 35% 30%, var(--pc-m-hi), var(--pc-m) 45%, var(--pc-m-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(0,0,0,.4), 0 2px 4px rgba(0,0,0,.25); }
+.ec-pc__nav--next svg { transform: scaleX(-1); }
+.ec-pc__nav:disabled { cursor: not-allowed; opacity: .4; }
+.ec-pc__grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ec-pc__dow { padding: 4px 0 6px; font-size: 13px; font-weight: 400; font-style: italic; color: #5b4a35; border-bottom: 1px solid rgba(110,80,40,.3); }
+.ec-pc__cell { position: relative; isolation: isolate; height: 38px; padding: 0; text-align: center; font-size: 17px; font-variant-numeric: lining-nums tabular-nums; color: #241a10; cursor: pointer; border-radius: 50%; outline: none; }
+.ec-pc__cell.is-empty { cursor: default; }
+.ec-pc__cell:not(.is-empty):not(.is-off):not(.is-sel):hover { background: rgba(150,110,50,.14); }
+.ec-pc__cell.is-today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 14px; height: 2px; margin-left: -7px; border-radius: 1px; background: currentColor; }
+.ec-pc__cell.is-sel { color: var(--pc-ink); font-weight: 700; text-shadow: 0 1px 0 var(--pc-lip); }
+.ec-pc__cell.is-sel::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--pc-m-hi), var(--pc-m) 45%, var(--pc-m-mid) 75%, var(--pc-m-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 1px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.35); }
+.ec-pc__cell.is-off { color: #7b6c58; text-decoration: line-through; text-decoration-color: rgba(90,70,40,.55); cursor: not-allowed; }
+.ec-pc__cell:focus-visible { outline: 3px solid var(--pc-focus); outline-offset: -3px; }
+.ec-pc__pop-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(110,80,40,.25); }
+.ec-pc__chip { min-height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font: inherit; font-size: 15px; font-style: italic; color: #3b2a16; text-decoration: underline; text-decoration-color: rgba(59,42,22,.35); text-underline-offset: 3px; }
+.ec-pc__chip:hover { background: rgba(150,110,50,.12); }
+.ec-pc__chip:disabled { cursor: not-allowed; color: #7b6c58; }
+.ec-pc__nav:focus-visible, .ec-pc__chip:focus-visible { outline: 3px solid var(--pc-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ec-pc__pop, .ec-pc__open { transition: none; } }
+@media (forced-colors: active) { .ec-pc__drum::after, .ec-pc__face::before, .ec-pc__face::after { display: none; } .ec-pc__cell.is-sel { outline: 2px solid CanvasText; } }
+.ec-pc-stage { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; background: radial-gradient(55% 60% at 24% 10%, rgba(255,214,150,.3), rgba(255,214,150,0) 70%), radial-gradient(80% 60% at 50% 108%, rgba(0,0,0,.45), rgba(0,0,0,0) 70%), url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''220'' height=''220''><filter id=''l''><feTurbulence type=''fractalNoise'' baseFrequency=''0.42'' numOctaves=''3'' seed=''5''/><feColorMatrix values=''0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.2 0.62''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23l)''/></svg>") 0 0 / 220px 220px, linear-gradient(160deg, var(--pc-desk-hi), var(--pc-desk) 50%, var(--pc-desk-lo)); }
+.ec-pc-stage::before { content: ""; position: absolute; inset: 18px; border-radius: 6px; border: 1.5px dashed rgba(220,200,150,.2); box-shadow: 0 0 0 7px rgba(0,0,0,.08); pointer-events: none; }
+`;
+
+function ecReduced(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Tells the host page something happened: listen for "ec-<name>" on the root. */
+function ecEmit(root: HTMLElement, name: string, detail?: unknown): void {
+  root.dispatchEvent(new CustomEvent("ec-" + name, { detail, bubbles: true }));
+}
+
+type EcLoop = { kick: () => void; stop: () => void };
+/** Runs frame(t, dt) on requestAnimationFrame while el is on screen and the tab is visible. Return false to sleep until kick(). */
+function ecLoop(el: Element, frame: (t: number, dt: number) => boolean | void): EcLoop {
+  let raf = 0;
+  let last = 0;
+  let t = 0;
+  let onScreen = true;
+  let awake = true;
+  let dead = false;
+  const tick = (now: number) => {
+    raf = 0;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    t += dt;
+    if (frame(t, dt) === false) {
+      awake = false;
+      last = 0;
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const run = () => {
+    if (dead || raf || !onScreen || !awake || document.hidden) return;
+    last = 0;
+    raf = requestAnimationFrame(tick);
+  };
+  const pause = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    last = 0;
+  };
+  const io = new IntersectionObserver((entries) => {
+    onScreen = entries[0].isIntersecting;
+    if (onScreen) run();
+    else pause();
+  });
+  io.observe(el);
+  const onVisibility = () => (document.hidden ? pause() : run());
+  document.addEventListener("visibilitychange", onVisibility);
+  run();
+  return {
+    kick: () => {
+      awake = true;
+      run();
+    },
+    stop: () => {
+      dead = true;
+      pause();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    },
+  };
+}
+
+function mountPerpetual(root: HTMLElement, o: PerpetualCalendarOptions): () => void {
+  type Ymd = { y: number; m: number; d: number };
+  type Roll = { el: HTMLElement; kind: string; n: number; faces: HTMLElement[]; keys: number[]; p: number; from: number; to: number; t0: number; dur: number; c: number; moving: boolean; R: number; fh: number };
+  
+  const reduced = ecReduced();
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const STEP = (34 * Math.PI) / 180;
+  const K = 8;
+  const uid = "pc" + Math.random().toString(36).slice(2, 8);
+  const speed = Math.max(0.3, o.speed || 1);
+
+  /* -------- dates (UTC maths, so time zones never shift a day) */
+  const mod = (a: number, n: number) => ((a % n) + n) % n;
+  const dim = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const serial = (t: Ymd) => Math.round(Date.UTC(t.y, t.m - 1, t.d) / 864e5);
+  const fromSerial = (s: number): Ymd => {
+    const dt = new Date(s * 864e5);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  };
+  const parse = (s: string): Ymd | null => {
+    const r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!r) return null;
+    const t = { y: +r[1], m: +r[2], d: +r[3] };
+    return t.m < 1 || t.m > 12 || t.d < 1 || t.d > dim(t.y, t.m) ? null : t;
+  };
+  const pad = (n: number) => (n < 10 ? "0" : "") + n;
+  const iso = (t: Ymd) => t.y + "-" + pad(t.m) + "-" + pad(t.d);
+  const wday = (t: Ymd) => (new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay() + 6) % 7;
+  const long = (t: Ymd) => WEEK[wday(t)] + " " + t.d + " " + MONTHS[t.m - 1] + " " + t.y;
+  const addMonths = (t: Ymd, k: number): Ymd => {
+    const total = t.y * 12 + (t.m - 1) + k;
+    const y = Math.floor(total / 12);
+    const m = mod(total, 12) + 1;
+    return { y, m, d: Math.min(t.d, dim(y, m)) };
+  };
+  const nowDate = new Date();
+  const today = { y: nowDate.getFullYear(), m: nowDate.getMonth() + 1, d: nowDate.getDate() };
+  let lo = parse(o.min) || { y: 1900, m: 1, d: 1 };
+  let hi = parse(o.max) || { y: 2100, m: 12, d: 31 };
+  if (serial(lo) > serial(hi)) {
+    const swap = lo;
+    lo = hi;
+    hi = swap;
+  }
+  const inRange = (t: Ymd) => serial(t) >= serial(lo) && serial(t) <= serial(hi);
+  const clamp = (t: Ymd): Ymd => (serial(t) < serial(lo) ? { y: lo.y, m: lo.m, d: lo.d } : serial(t) > serial(hi) ? { y: hi.y, m: hi.m, d: hi.d } : t);
+  let cur = clamp(parse(o.value) || today);
+
+  /* -------- elements */
+  const open = root.querySelector(".ec-pc__open") as HTMLButtonElement;
+  const pop = root.querySelector(".ec-pc__pop") as HTMLElement;
+  const live = root.querySelector(".ec-pc__live");
+  const input = root.querySelector(".ec-pc__value") as HTMLInputElement | null;
+  const plaque = root.querySelector(".ec-pc__plaque-text");
+  const name = ((plaque && plaque.textContent) || "Date").trim() || "Date";
+  root.setAttribute("aria-label", name);
+
+  /* -------- drums: 8 virtual faces each, relabelled as they turn past the back */
+  const label = (r: Roll, k: number) => (r.kind === "d" ? String(mod(k, 31) + 1) : r.kind === "m" ? MONTHS[mod(k, 12)] : r.kind === "wd" ? WEEK[mod(k, 7)] : String(k));
+  const index = (kind: string, t: Ymd) => (kind === "d" ? t.d - 1 : kind === "m" ? t.m - 1 : kind === "wd" ? wday(t) : t.y);
+  const rolls: Roll[] = Array.from(root.querySelectorAll<HTMLElement>(".ec-pc__drum")).map((el) => {
+    const kind = el.getAttribute("data-roll") || "d";
+    const faces: HTMLElement[] = [];
+    for (let i = 0; i < K; i++) {
+      const f = document.createElement("span");
+      f.className = "ec-pc__face";
+      f.setAttribute("aria-hidden", "true");
+      const s = document.createElement("span");
+      s.className = "ec-pc__num";
+      f.appendChild(s);
+      el.appendChild(f);
+      faces.push(f);
+    }
+    const p = index(kind, cur);
+    return { el, kind, n: kind === "d" ? 31 : kind === "m" ? 12 : kind === "wd" ? 7 : 0, faces, keys: faces.map(() => NaN), p, from: p, to: p, t0: 0, dur: 0, c: 0, moving: false, R: 60, fh: 50 };
+  });
+  const rollOf = (el: EventTarget | null) => rolls.find((r) => r.el === el && r.kind !== "wd");
+
+  const measure = () => {
+    for (const r of rolls) {
+      const h = r.el.clientHeight || 80;
+      r.fh = Math.round(h * 0.72);
+      r.R = r.fh / 2 / Math.tan(STEP / 2);
+      for (const f of r.faces) {
+        f.style.height = r.fh + "px";
+        f.style.marginTop = -r.fh / 2 + "px";
+      }
+      r.keys = r.keys.map(() => NaN);
+      paint(r);
+    }
+  };
+
+  function paint(r: Roll) {
+    const base = Math.round(r.p);
+    for (let off = -3; off <= 4; off++) {
+      const k = base + off;
+      const slot = mod(k, K);
+      const f = r.faces[slot];
+      const a = (k - r.p) * STEP;
+      if (Math.abs(a) > 1.52) {
+        f.style.visibility = "hidden";
+        continue;
+      }
+      f.style.visibility = "";
+      if (r.keys[slot] !== k) {
+        r.keys[slot] = k;
+        (f.firstChild as HTMLElement).textContent = label(r, k);
+      }
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      f.style.transform = "translateY(" + (r.R * s).toFixed(2) + "px) scaleY(" + Math.max(0.001, c).toFixed(4) + ")";
+      // Key light from above: faces tilted up catch it, faces turning under fall into shadow.
+      f.style.setProperty("--sh", Math.min(0.92, 0.9 * (1 - c) + (s > 0 ? 0.3 * s : 0)).toFixed(3));
+      f.style.setProperty("--hi", (s < 0 ? -0.5 * s * c : 0).toFixed(3));
+    }
+  }
+
+  /* -------- motion: each drum travels on an ease-out-back whose overshoot is about 1/7 of a face, whatever the distance */
+  let now = 0;
+  const backFor = (frac: number) => {
+    let a = 0;
+    let b = 3;
+    for (let i = 0; i < 24; i++) {
+      const c = (a + b) / 2;
+      if ((4 * c * c * c) / (27 * (c + 1) * (c + 1)) > frac) b = c;
+      else a = c;
+    }
+    return (a + b) / 2;
+  };
+  const roll = (r: Roll, idx: number, delay: number) => {
+    const target = r.n ? idx + r.n * Math.round((r.p - idx) / r.n) : idx;
+    if (Math.abs(target - r.p) < 1e-4) {
+      r.p = r.to = target;
+      r.moving = false;
+      paint(r);
+      return false;
+    }
+    if (reduced) {
+      r.p = r.to = target;
+      r.moving = false;
+      paint(r);
+      return false;
+    }
+    const d = Math.abs(target - r.p);
+    r.from = r.p;
+    r.to = target;
+    r.t0 = now + delay;
+    r.dur = (0.36 + 0.14 * Math.sqrt(d)) / speed;
+    r.c = backFor(Math.min(0.22, 0.14 / d));
+    r.moving = true;
+    return true;
+  };
+  const step = (r: Roll) => {
+    if (!r.moving) return;
+    const u = Math.min(1, Math.max(0, (now - r.t0) / r.dur));
+    const x = u - 1;
+    r.p = r.from + (r.to - r.from) * (1 + (r.c + 1) * x * x * x + r.c * x * x);
+    if (u >= 1) {
+      r.p = r.to;
+      r.moving = false;
+    }
+    paint(r);
+  };
+
+  /* -------- state */
+  const sync = () => {
+    for (const r of rolls) {
+      if (r.kind === "wd") continue;
+      const v = r.kind === "d" ? cur.d : r.kind === "m" ? cur.m : cur.y;
+      r.el.setAttribute("aria-valuenow", String(v));
+      r.el.setAttribute("aria-valuemin", String(r.kind === "y" ? lo.y : 1));
+      r.el.setAttribute("aria-valuemax", String(r.kind === "d" ? dim(cur.y, cur.m) : r.kind === "m" ? 12 : hi.y));
+      r.el.setAttribute("aria-valuetext", r.kind === "d" ? WEEK[wday(cur)] + " " + cur.d : r.kind === "m" ? MONTHS[cur.m - 1] : String(cur.y));
+    }
+    if (input) input.value = iso(cur);
+    root.setAttribute("data-value", iso(cur));
+  };
+  const set = (t: Ymd, emit: boolean, say: boolean, lead: number) => {
+    const next = clamp(t);
+    const changed = serial(next) !== serial(cur);
+    cur = next;
+    sync();
+    let delay = lead;
+    let any = false;
+    for (const kind of ["d", "m", "y", "wd"]) {
+      const r = rolls.find((x) => x.kind === kind);
+      if (r && roll(r, index(kind, cur), delay)) {
+        any = true;
+        delay += 0.11 / speed;
+      }
+    }
+    if (any) loop.kick();
+    if (changed && emit) ecEmit(root, "change", { value: iso(cur) });
+    if (changed && say && live) live.textContent = long(cur);
+  };
+  const withField = (kind: string, v: number): Ymd => {
+    const t = { y: kind === "y" ? v : cur.y, m: kind === "m" ? v : cur.m, d: kind === "d" ? v : cur.d };
+    t.d = Math.min(t.d, dim(t.y, t.m));
+    return t;
+  };
+
+  /* -------- autoplay demo (cards): a few sample dates, never emitted */
+  let touched = false;
+  let dragging = false;
+  let demoAt = 1.4;
+  let demoI = 0;
+  const DEMO = [19, 47, -9, 371, -350, 62, -13, 29];
+  const frame = (t: number): boolean => {
+    now = t;
+    if (reduced) return false;
+    if (o.autoplay && !touched && !dragging && t >= demoAt) {
+      demoAt = t + 3.4;
+      const jump = DEMO[demoI++ % DEMO.length];
+      let s = serial(cur) + jump;
+      if (s > serial(hi) || s < serial(lo)) s = serial(cur) - jump;
+      set(fromSerial(s), false, false, 0);
+    }
+    let busy = false;
+    for (const r of rolls) {
+      step(r);
+      if (r.moving) busy = true;
+    }
+    return busy || dragging || (o.autoplay && !touched);
+  };
+  const loop = ecLoop(root, frame);
+  const ro = new ResizeObserver(measure);
+  ro.observe(root);
+  measure();
+  sync();
+
+  /* -------- drums: keyboard, drag, click a neighbour, wheel */
+  const onKey = (e: KeyboardEvent) => {
+    const r = rollOf(e.currentTarget);
+    if (!r) return;
+    const span = r.kind === "d" ? dim(cur.y, cur.m) : r.kind === "m" ? 12 : 0;
+    const v = r.kind === "d" ? cur.d : r.kind === "m" ? cur.m : cur.y;
+    const big = r.kind === "d" ? 7 : r.kind === "m" ? 3 : 10;
+    let nv = v;
+    if (e.key === "ArrowUp") nv = v + 1;
+    else if (e.key === "ArrowDown") nv = v - 1;
+    else if (e.key === "PageUp") nv = v + big;
+    else if (e.key === "PageDown") nv = v - big;
+    else if (e.key === "Home") nv = span ? 1 : lo.y;
+    else if (e.key === "End") nv = span ? span : hi.y;
+    else return;
+    e.preventDefault();
+    touched = true;
+    nv = span ? mod(nv - 1, span) + 1 : Math.max(lo.y, Math.min(hi.y, nv));
+    set(withField(r.kind, nv), true, false, 0);
+  };
+  let drag: { r: Roll; id: number; y0: number; p0: number; k: number; moved: boolean } | null = null;
+  const onDown = (e: PointerEvent) => {
+    const r = rollOf(e.currentTarget);
+    if (!r || e.button !== 0) return;
+    e.preventDefault();
+    touched = true;
+    dragging = true;
+    r.moving = false;
+    const b = root.getBoundingClientRect();
+    drag = { r, id: e.pointerId, y0: e.clientY, p0: r.p, k: b.height / (root.offsetHeight || 1) || 1, moved: false };
+    r.el.setPointerCapture(e.pointerId);
+    r.el.focus({ preventScroll: true });
+    loop.kick();
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = (e.clientY - drag.y0) / drag.k;
+    if (Math.abs(dy) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    const r = drag.r;
+    let p = drag.p0 - dy / (r.R * STEP);
+    if (!r.n) p = Math.max(lo.y - 0.4, Math.min(hi.y + 0.4, p));
+    r.p = p;
+    paint(r);
+  };
+  const onUp = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    const r = d.r;
+    drag = null;
+    dragging = false;
+    let k = Math.round(r.p);
+    if (!d.moved) {
+      const b = r.el.getBoundingClientRect();
+      const off = (e.clientY - (b.top + b.height / 2)) / d.k;
+      if (Math.abs(off) > r.fh * 0.4) k += off > 0 ? 1 : -1;
+    }
+    const v = r.n ? mod(k, r.n) + 1 : Math.max(lo.y, Math.min(hi.y, k));
+    set(withField(r.kind, v), true, false, 0);
+  };
+  let wheelAcc = 0;
+  const onWheel = (e: WheelEvent) => {
+    const r = rollOf(e.currentTarget);
+    if (!r) return;
+    e.preventDefault();
+    touched = true;
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) < 40) return;
+    const dir = wheelAcc > 0 ? 1 : -1;
+    wheelAcc = 0;
+    const span = r.kind === "d" ? dim(cur.y, cur.m) : r.kind === "m" ? 12 : 0;
+    const v = (r.kind === "d" ? cur.d : r.kind === "m" ? cur.m : cur.y) + dir;
+    set(withField(r.kind, span ? mod(v - 1, span) + 1 : Math.max(lo.y, Math.min(hi.y, v))), true, false, 0);
+  };
+
+  /* -------- month view: an almanac card with an APG-style date grid */
+  const mk = (tag: string, cls: string, text?: string) => {
+    const el = document.createElement(tag);
+    el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const CHEVRON = ''<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'';
+  pop.setAttribute("aria-label", name);
+  const head = mk("div", "ec-pc__pop-head");
+  const prev = mk("button", "ec-pc__nav") as HTMLButtonElement;
+  prev.type = "button";
+  prev.setAttribute("aria-label", "Previous month");
+  prev.innerHTML = CHEVRON;
+  const next = mk("button", "ec-pc__nav ec-pc__nav--next") as HTMLButtonElement;
+  next.type = "button";
+  next.setAttribute("aria-label", "Next month");
+  next.innerHTML = CHEVRON;
+  const title = mk("p", "ec-pc__title");
+  title.id = uid + "-title";
+  title.setAttribute("aria-live", "polite");
+  head.append(prev, title, next);
+  const grid = mk("table", "ec-pc__grid");
+  grid.setAttribute("role", "grid");
+  grid.setAttribute("aria-labelledby", title.id);
+  const thead = mk("thead", "");
+  const hr = mk("tr", "");
+  for (const w of WEEK) {
+    const th = mk("th", "ec-pc__dow", w.slice(0, 2));
+    th.setAttribute("scope", "col");
+    th.setAttribute("abbr", w);
+    hr.appendChild(th);
+  }
+  thead.appendChild(hr);
+  const tbody = mk("tbody", "");
+  const cells: HTMLElement[] = [];
+  for (let row = 0; row < 6; row++) {
+    const tr = mk("tr", "");
+    for (let col = 0; col < 7; col++) {
+      const td = mk("td", "ec-pc__cell");
+      td.setAttribute("role", "gridcell");
+      tr.appendChild(td);
+      cells.push(td);
+    }
+    tbody.appendChild(tr);
+  }
+  grid.append(thead, tbody);
+  const foot = mk("div", "ec-pc__pop-foot");
+  const todayBtn = mk("button", "ec-pc__chip", "Today") as HTMLButtonElement;
+  todayBtn.type = "button";
+  const closeBtn = mk("button", "ec-pc__chip", "Close") as HTMLButtonElement;
+  closeBtn.type = "button";
+  foot.append(todayBtn, closeBtn);
+  pop.append(head, grid, foot);
+
+  let view: Ymd = { y: cur.y, m: cur.m, d: cur.d };
+  let isOpen = false;
+  let hideTimer = 0;
+  let showRaf = 0;
+  const monthKey = (t: Ymd) => t.y * 12 + t.m;
+  const render = () => {
+    const lead = wday({ y: view.y, m: view.m, d: 1 });
+    const n = dim(view.y, view.m);
+    title.textContent = MONTHS[view.m - 1] + " " + view.y;
+    cells.forEach((td, i) => {
+      const d = i - lead + 1;
+      td.className = "ec-pc__cell";
+      for (const a of ["tabindex", "aria-selected", "aria-disabled", "aria-current", "aria-label", "data-day"]) td.removeAttribute(a);
+      if (d < 1 || d > n) {
+        td.textContent = "";
+        td.classList.add("is-empty");
+        return;
+      }
+      const t = { y: view.y, m: view.m, d };
+      td.textContent = String(d);
+      td.setAttribute("data-day", String(d));
+      td.setAttribute("tabindex", d === view.d ? "0" : "-1");
+      td.setAttribute("aria-label", long(t));
+      const sel = serial(t) === serial(cur);
+      td.setAttribute("aria-selected", sel ? "true" : "false");
+      if (sel) td.classList.add("is-sel");
+      if (!inRange(t)) {
+        td.setAttribute("aria-disabled", "true");
+        td.classList.add("is-off");
+      }
+      if (serial(t) === serial(today)) {
+        td.setAttribute("aria-current", "date");
+        td.classList.add("is-today");
+      }
+    });
+    const noPrev = monthKey(view) <= monthKey(lo);
+    const noNext = monthKey(view) >= monthKey(hi);
+    if ((noPrev && document.activeElement === prev) || (noNext && document.activeElement === next)) focusCell();
+    prev.disabled = noPrev;
+    next.disabled = noNext;
+    todayBtn.disabled = !inRange(today);
+  };
+  function focusCell() {
+    const td = cells.find((c) => c.getAttribute("tabindex") === "0");
+    if (td) td.focus({ preventScroll: true });
+  }
+  const moveTo = (t: Ymd) => {
+    view = clamp(t);
+    render();
+    focusCell();
+  };
+  const show = () => {
+    touched = true;
+    window.clearTimeout(hideTimer);
+    view = { y: cur.y, m: cur.m, d: cur.d };
+    isOpen = true;
+    pop.hidden = false;
+    render();
+    open.setAttribute("aria-expanded", "true");
+    root.classList.add("is-open");
+    cancelAnimationFrame(showRaf);
+    showRaf = requestAnimationFrame(() => pop.classList.add("is-shown"));
+    focusCell();
+  };
+  const hide = (refocus: boolean) => {
+    if (!isOpen) return;
+    isOpen = false;
+    cancelAnimationFrame(showRaf);
+    pop.classList.remove("is-shown");
+    open.setAttribute("aria-expanded", "false");
+    root.classList.remove("is-open");
+    if (refocus) open.focus({ preventScroll: true });
+    hideTimer = window.setTimeout(() => {
+      if (!isOpen) pop.hidden = true;
+    }, reduced ? 0 : 220);
+  };
+  const choose = (t: Ymd) => {
+    if (!inRange(t)) return;
+    hide(true);
+    // Let the card drop away first, then the drums roll to the new date.
+    set(t, true, true, 0.16 / speed);
+  };
+  const onGridKey = (e: KeyboardEvent) => {
+    const s = serial(view);
+    let t: Ymd | null = null;
+    if (e.key === "ArrowLeft") t = fromSerial(s - 1);
+    else if (e.key === "ArrowRight") t = fromSerial(s + 1);
+    else if (e.key === "ArrowUp") t = fromSerial(s - 7);
+    else if (e.key === "ArrowDown") t = fromSerial(s + 7);
+    else if (e.key === "Home") t = fromSerial(s - wday(view));
+    else if (e.key === "End") t = fromSerial(s + 6 - wday(view));
+    else if (e.key === "PageUp") t = addMonths(view, e.shiftKey ? -12 : -1);
+    else if (e.key === "PageDown") t = addMonths(view, e.shiftKey ? 12 : 1);
+    else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      choose(view);
+      return;
+    } else return;
+    e.preventDefault();
+    moveTo(t);
+  };
+  const onGridClick = (e: MouseEvent) => {
+    const td = (e.target as HTMLElement).closest("td[data-day]");
+    if (!td) return;
+    const t = { y: view.y, m: view.m, d: +(td.getAttribute("data-day") || 1) };
+    if (!inRange(t)) return;
+    choose(t);
+  };
+  const onPopKey = (e: KeyboardEvent) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    hide(true);
+  };
+  const onPopOut = (e: FocusEvent) => {
+    const to = e.relatedTarget as Node | null;
+    if (isOpen && to && !pop.contains(to) && to !== open) hide(false);
+  };
+  const onDocDown = (e: PointerEvent) => {
+    const t = e.target as Node;
+    if (isOpen && !pop.contains(t) && !open.contains(t)) hide(false);
+  };
+  const onOpen = () => (isOpen ? hide(true) : show());
+  const onPrev = () => {
+    view = addMonths(view, -1);
+    view = clamp(view);
+    render();
+  };
+  const onNext = () => {
+    view = addMonths(view, 1);
+    view = clamp(view);
+    render();
+  };
+  const onToday = () => moveTo(today);
+  const onClose = () => hide(true);
+  const onTouch = () => {
+    touched = true;
+  };
+
+  for (const r of rolls) {
+    if (r.kind === "wd") continue;
+    r.el.addEventListener("keydown", onKey);
+    r.el.addEventListener("pointerdown", onDown);
+    r.el.addEventListener("pointermove", onMove);
+    r.el.addEventListener("pointerup", onUp);
+    r.el.addEventListener("pointercancel", onUp);
+    r.el.addEventListener("wheel", onWheel, { passive: false });
+  }
+  open.addEventListener("click", onOpen);
+  prev.addEventListener("click", onPrev);
+  next.addEventListener("click", onNext);
+  todayBtn.addEventListener("click", onToday);
+  closeBtn.addEventListener("click", onClose);
+  grid.addEventListener("keydown", onGridKey);
+  grid.addEventListener("click", onGridClick);
+  pop.addEventListener("keydown", onPopKey);
+  pop.addEventListener("focusout", onPopOut);
+  root.addEventListener("focusin", onTouch);
+  document.addEventListener("pointerdown", onDocDown);
+
+  return () => {
+    loop.stop();
+    ro.disconnect();
+    window.clearTimeout(hideTimer);
+    cancelAnimationFrame(showRaf);
+    for (const r of rolls) {
+      r.el.removeEventListener("keydown", onKey);
+      r.el.removeEventListener("pointerdown", onDown);
+      r.el.removeEventListener("pointermove", onMove);
+      r.el.removeEventListener("pointerup", onUp);
+      r.el.removeEventListener("pointercancel", onUp);
+      r.el.removeEventListener("wheel", onWheel);
+      for (const f of r.faces) f.remove();
+    }
+    open.removeEventListener("click", onOpen);
+    pop.removeEventListener("keydown", onPopKey);
+    pop.removeEventListener("focusout", onPopOut);
+    root.removeEventListener("focusin", onTouch);
+    document.removeEventListener("pointerdown", onDocDown);
+    pop.replaceChildren();
+    pop.hidden = true;
+    pop.classList.remove("is-shown");
+    root.classList.remove("is-open");
+  };
+}
+
+export interface PerpetualCalendarProps extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
+  label?: string;
+  /** Plays the interaction on a calm loop until someone touches it. For showcases. */
+  autoplay?: boolean;
+  /** Fires when the person picks a date. value is an ISO date, YYYY-MM-DD. */
+  onChange?: (detail: { value: string }) => void;
+}
+
+export function PerpetualCalendar({ label = "Arrival date", autoplay = false, onChange, className, style, ...rest }: PerpetualCalendarProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return mountPerpetual(el, { ...OPTIONS, autoplay, maxDpr: 2 });
+  }, [autoplay, label]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !onChange) return;
+    const handler = (event: Event) => onChange((event as CustomEvent<{ value: string }>).detail);
+    el.addEventListener("ec-change", handler);
+    return () => el.removeEventListener("ec-change", handler);
+  }, [onChange]);
+  return (
+    <>
+      <style>{CSS}</style>
+      <div
+        ref={ref} role="group" data-faces="engraved"
+        {...rest}
+        className={"ec-pc" + (className ? " " + className : "")}
+        style={{ ...VARS, ...style }}
+      >
+        <span className="ec-pc__shadow" aria-hidden="true"></span><div className="ec-pc__frame"><span className="ec-pc__screw ec-pc__screw--tl" aria-hidden="true"></span><span className="ec-pc__screw ec-pc__screw--tr" aria-hidden="true"></span><span className="ec-pc__screw ec-pc__screw--bl" aria-hidden="true"></span><span className="ec-pc__screw ec-pc__screw--br" aria-hidden="true"></span><div className="ec-pc__bezel ec-pc__bezel--wd" aria-hidden="true"><div className="ec-pc__drum" data-roll="wd"></div></div><div className="ec-pc__bezel ec-pc__bezel--d"><div className="ec-pc__drum" data-roll="d" role="spinbutton" tabIndex={0} aria-label="Day" aria-valuenow={14} aria-valuemin={1} aria-valuemax={31} aria-valuetext="Sunday 14"></div></div><div className="ec-pc__bezel ec-pc__bezel--m"><div className="ec-pc__drum" data-roll="m" role="spinbutton" tabIndex={0} aria-label="Month" aria-valuenow={3} aria-valuemin={1} aria-valuemax={12} aria-valuetext="March"></div></div><div className="ec-pc__bezel ec-pc__bezel--y"><div className="ec-pc__drum" data-roll="y" role="spinbutton" tabIndex={0} aria-label="Year" aria-valuenow={2027} aria-valuemin={2026} aria-valuemax={2032} aria-valuetext="2027"></div></div><span className="ec-pc__mark" aria-hidden="true">Wexley No. 7</span></div><div className="ec-pc__plinth"><span className="ec-pc__top" aria-hidden="true"></span><span className="ec-pc__plaque"><span className="ec-pc__plaque-text">{label}</span></span><button type="button" className="ec-pc__open" aria-haspopup="dialog" aria-expanded="false"><span className="ec-pc__glyph" aria-hidden="true"></span>Month view</button></div><div className="ec-pc__pop" role="dialog" hidden></div><span className="ec-pc__live ec-pc__sr" aria-live="polite"></span><input type="hidden" className="ec-pc__value" name="date" />
+      </div>
+    </>
+  );
+}
+
+/** Optional backdrop used in the DesignLike preview. */
+export function PerpetualCalendarStage({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={"ec-pc-stage" + (className ? " " + className : "")} style={{ ...VARS, position: "relative", minHeight: 420 }}>
+      {children}
+    </div>
+  );
+}
+', NULL, '<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Perpetual calendar date picker</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  :root { --pc-m-hi: #fcecbb; --pc-m: #dcb360; --pc-m-mid: #a97b32; --pc-m-lo: #6f4c17; --pc-m-deep: #4a300b; --pc-drum-hi: #ecd08e; --pc-drum: #c99f54; --pc-drum-lo: #93692b; --pc-ink: #170f06; --pc-lip: rgba(255,238,186,.6); --pc-cavity: #120b05; --pc-focus: #13254d; --pc-focus-in: #fff3d0; --pc-w-hi: #83573a; --pc-w: #5e3922; --pc-w-lo: #2c190c; --pc-desk: #21392d; --pc-desk-hi: #335744; --pc-desk-lo: #0f1d16; }
+  .ec-pc-stage { position: relative; min-height: 100%; }
+.ec-pc { position: relative; display: block; width: 448px; height: 326px; color: var(--pc-ink); font-family: "Palatino Linotype", Palatino, "Book Antiqua", "Iowan Old Style", Georgia, serif; -webkit-tap-highlight-color: transparent; }
+.ec-pc *, .ec-pc *::before, .ec-pc *::after { box-sizing: border-box; }
+.ec-pc__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ec-pc__shadow { position: absolute; left: 6px; right: -26px; bottom: 0; height: 40px; border-radius: 50%; background: radial-gradient(closest-side, rgba(4,10,6,.72), rgba(4,10,6,.35) 55%, rgba(4,10,6,0)); filter: blur(7px); transform: translateX(16px); pointer-events: none; }
+.ec-pc__frame { position: absolute; z-index: 2; left: 24px; top: 0; width: 400px; height: 226px; border-radius: 18px 18px 5px 5px; background: radial-gradient(90% 70% at 18% 0%, rgba(255,252,232,.55), rgba(255,252,232,0) 62%), linear-gradient(104deg, rgba(255,255,255,0) 34%, rgba(255,250,228,.22) 44%, rgba(255,255,255,0) 54%), repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.045) 1px 2px, transparent 2px 3px, rgba(255,255,255,.03) 3px 5px), linear-gradient(180deg, var(--pc-m-hi) 0%, var(--pc-m) 9%, var(--pc-m-mid) 30%, var(--pc-m-lo) 48%, var(--pc-m-mid) 70%, var(--pc-m) 88%, var(--pc-m-lo) 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(0,0,0,.22), inset 2px 0 0 rgba(255,255,255,.28), inset -2px 0 0 rgba(0,0,0,.2), 0 1px 0 rgba(0,0,0,.45), 18px 20px 26px -12px rgba(0,0,0,.6); }
+.ec-pc__frame::after { content: ""; position: absolute; left: 8px; right: 8px; top: 7px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.75) 22%, rgba(255,255,255,.2) 70%, rgba(255,255,255,0)); pointer-events: none; }
+.ec-pc__screw { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--pc-m-hi), var(--pc-m-mid) 55%, var(--pc-m-deep)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.55), 0 -1px 1px rgba(0,0,0,.3); }
+.ec-pc__screw::after { content: ""; position: absolute; left: 1.5px; right: 1.5px; top: 5.5px; height: 2px; border-radius: 1px; background: rgba(30,18,4,.75); box-shadow: 0 1px 0 rgba(255,255,255,.4); transform: rotate(var(--pc-r, 30deg)); }
+.ec-pc__screw--tl { left: 14px; top: 16px; }
+.ec-pc__screw--tr { right: 14px; top: 16px; --pc-r: -55deg; }
+.ec-pc__screw--bl { left: 14px; bottom: 9px; --pc-r: 80deg; }
+.ec-pc__screw--br { right: 14px; bottom: 9px; --pc-r: 10deg; }
+.ec-pc__mark { position: absolute; right: 40px; bottom: 6px; font-size: 11px; font-style: italic; letter-spacing: .02em; color: var(--pc-ink); opacity: .72; text-shadow: 0 1px 0 var(--pc-lip); }
+.ec-pc__bezel { position: absolute; padding: 5px; border-radius: 10px; background: linear-gradient(180deg, var(--pc-m-deep), var(--pc-m-lo) 30%, var(--pc-m) 78%, var(--pc-m-hi)); box-shadow: 0 1.5px 0 rgba(255,250,226,.7), 0 -1px 0 rgba(50,28,4,.4), inset 0 1px 2px rgba(0,0,0,.45); }
+.ec-pc__bezel--wd { left: 54px; top: 26px; width: 292px; height: 64px; }
+.ec-pc__bezel--d { left: 18px; top: 104px; width: 92px; height: 98px; }
+.ec-pc__bezel--m { left: 120px; top: 104px; width: 158px; height: 98px; }
+.ec-pc__bezel--y { left: 288px; top: 104px; width: 94px; height: 98px; }
+.ec-pc__drum { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 6px; background: var(--pc-cavity); cursor: ns-resize; touch-action: none; outline: none; user-select: none; -webkit-user-select: none; }
+.ec-pc__bezel--wd .ec-pc__drum { cursor: default; }
+.ec-pc__drum::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; background: linear-gradient(180deg, rgba(10,5,0,.82) 0%, rgba(10,5,0,.3) 20%, rgba(255,248,226,.16) 36%, rgba(255,248,226,0) 50%, rgba(10,5,0,0) 62%, rgba(10,5,0,.38) 82%, rgba(10,5,0,.88) 100%), linear-gradient(90deg, rgba(10,5,0,.42), rgba(10,5,0,0) 14%, rgba(10,5,0,0) 86%, rgba(10,5,0,.42)); box-shadow: inset 0 10px 10px -7px rgba(0,0,0,.75), inset 0 0 0 1px rgba(0,0,0,.6); }
+.ec-pc__drum:focus-visible { outline: 3px solid var(--pc-focus); outline-offset: 7px; box-shadow: 0 0 0 7px var(--pc-focus-in); }
+.ec-pc__face { position: absolute; left: 0; right: 0; top: 50%; display: grid; place-items: center; background: linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,0) 10%, rgba(255,255,255,.06) 30%, rgba(0,0,0,0) 60%, rgba(0,0,0,.16)), repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, rgba(0,0,0,.05) 1px 2px, transparent 2px 4px), linear-gradient(180deg, var(--pc-drum-hi), var(--pc-drum) 46%, var(--pc-drum-lo)); border-top: 1px solid rgba(20,10,0,.5); border-bottom: 1px solid rgba(255,244,214,.28); will-change: transform; }
+.ec-pc__face::before, .ec-pc__face::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.ec-pc__face::before { background: rgba(255,248,226,.85); opacity: var(--hi, 0); }
+.ec-pc__face::after { background: rgb(14,8,2); opacity: var(--sh, 0); }
+.ec-pc__num { position: relative; z-index: 1; font-size: 40px; font-weight: 700; line-height: 1; color: var(--pc-ink); text-shadow: 0 1px 0 var(--pc-lip), 0 -1px 0 rgba(0,0,0,.3); font-variant-numeric: lining-nums; white-space: nowrap; }
+.ec-pc__bezel--m .ec-pc__num { font-size: 30px; font-style: italic; font-weight: 700; }
+.ec-pc__bezel--y .ec-pc__num { font-size: 31px; letter-spacing: -.01em; }
+.ec-pc__bezel--wd .ec-pc__num { font-size: 27px; font-style: italic; font-weight: 400; letter-spacing: .01em; }
+.ec-pc[data-faces="ivory"] .ec-pc__face { background: linear-gradient(90deg, rgba(60,40,10,.16), rgba(0,0,0,0) 12%, rgba(0,0,0,0) 88%, rgba(60,40,10,.14)), linear-gradient(180deg, #fbf6e8, #efe5cd 50%, #d9caa6); border-top-color: rgba(80,60,30,.45); border-bottom-color: rgba(255,255,255,.5); }
+.ec-pc[data-faces="ivory"] .ec-pc__num { color: #1d150c; text-shadow: none; }
+.ec-pc__plinth { position: absolute; z-index: 1; left: 0; top: 214px; width: 448px; height: 98px; border-radius: 9px 9px 12px 12px; background: linear-gradient(180deg, rgba(255,232,196,.16), rgba(255,232,196,0) 30%), radial-gradient(70% 120% at 12% 0%, rgba(255,226,180,.2), rgba(255,226,180,0) 60%), url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''180'' height=''60''><filter id=''p''><feTurbulence type=''fractalNoise'' baseFrequency=''0.015 0.8'' numOctaves=''2'' seed=''3''/><feColorMatrix values=''0 0 0 0 0.04 0 0 0 0 0.015 0 0 0 0 0 2.2 0 0 0 -1.05''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23p)''/></svg>") 0 0 / 180px 60px, url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''460'' height=''96''><filter id=''g''><feTurbulence type=''fractalNoise'' baseFrequency=''0.0035 0.13'' numOctaves=''4'' seed=''11''/><feColorMatrix values=''0 0 0 0 0.07 0 0 0 0 0.03 0 0 0 0 0.01 3.4 0 0 0 -1.35''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23g)''/></svg>") 0 0 / 460px 96px, linear-gradient(180deg, var(--pc-w-hi), var(--pc-w) 45%, var(--pc-w-lo)); box-shadow: inset 0 -3px 4px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,225,185,.35), inset 2px 0 0 rgba(255,225,185,.1), 0 2px 1px rgba(0,0,0,.5), 22px 22px 28px -14px rgba(0,0,0,.65); }
+.ec-pc__top { position: absolute; left: 0; right: 0; top: 0; height: 18px; border-radius: 9px 9px 2px 2px; background: linear-gradient(180deg, rgba(255,226,184,.3), rgba(255,226,184,.06)), url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''460'' height=''96''><filter id=''g''><feTurbulence type=''fractalNoise'' baseFrequency=''0.0035 0.13'' numOctaves=''4'' seed=''11''/><feColorMatrix values=''0 0 0 0 0.07 0 0 0 0 0.03 0 0 0 0 0.01 3.4 0 0 0 -1.35''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23g)''/></svg>") 30px 20px / 460px 96px, var(--pc-w-hi); box-shadow: inset 0 1px 0 rgba(255,236,206,.5), 0 1px 0 rgba(0,0,0,.35); }
+.ec-pc__top::after { content: ""; position: absolute; left: 22px; right: 18px; top: 4px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(10,4,0,.6), rgba(10,4,0,0)); filter: blur(2px); }
+.ec-pc__plaque { position: absolute; left: 30px; top: 38px; width: 236px; height: 42px; display: grid; place-items: center; padding: 0 20px; border-radius: 4px; background: radial-gradient(80% 90% at 20% 0%, rgba(255,252,232,.45), rgba(255,252,232,0) 65%), repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.045) 1px 2px, transparent 2px 3px, rgba(255,255,255,.03) 3px 5px), linear-gradient(180deg, var(--pc-m-hi), var(--pc-m) 35%, var(--pc-m-mid) 75%, var(--pc-m-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(0,0,0,.3), 0 1px 1px rgba(0,0,0,.55), 0 3px 6px rgba(0,0,0,.35); }
+.ec-pc__plaque::before, .ec-pc__plaque::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, var(--pc-m-hi), var(--pc-m-lo)); box-shadow: inset 0 0 0 1px rgba(0,0,0,.35); }
+.ec-pc__plaque::before { left: 8px; }
+.ec-pc__plaque::after { right: 8px; }
+.ec-pc__plaque-text { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 19px; font-style: italic; color: var(--pc-ink); text-shadow: 0 1px 0 var(--pc-lip), 0 -1px 0 rgba(0,0,0,.25); }
+.ec-pc__open { position: absolute; right: 28px; top: 37px; height: 44px; display: inline-flex; align-items: center; gap: 9px; padding: 0 16px 0 13px; border: 0; border-radius: 7px; cursor: pointer; font-family: inherit; font-size: 16px; font-style: italic; font-weight: 700; line-height: 1; color: var(--pc-ink); text-shadow: 0 1px 0 var(--pc-lip); background: radial-gradient(90% 90% at 25% 0%, rgba(255,252,232,.5), rgba(255,252,232,0) 70%), repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.045) 1px 2px, transparent 2px 3px, rgba(255,255,255,.03) 3px 5px), linear-gradient(180deg, var(--pc-m-hi), var(--pc-m) 40%, var(--pc-m-mid) 80%, var(--pc-m-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 0 rgba(0,0,0,.25), 0 1px 0 rgba(0,0,0,.55), 0 4px 0 var(--pc-m-deep), 0 7px 9px rgba(0,0,0,.45); transform: translateY(-3px); transition: transform .12s cubic-bezier(.3,1.6,.5,1), box-shadow .12s ease; }
+.ec-pc__open:hover { filter: brightness(1.05); }
+.ec-pc__open:active, .ec-pc.is-open .ec-pc__open { transform: translateY(0); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 0 var(--pc-m-deep), 0 2px 3px rgba(0,0,0,.5); }
+.ec-pc__open:focus-visible { outline: 3px solid var(--pc-focus); outline-offset: 4px; box-shadow: 0 0 0 4px var(--pc-focus-in), 0 4px 0 var(--pc-m-deep); }
+.ec-pc__glyph { width: 17px; height: 17px; border-radius: 2px; border: 1.5px solid currentColor; border-top-width: 4px; background: radial-gradient(circle, currentColor 0 1.1px, transparent 1.4px) 1px 1px / 4.6px 4.2px; opacity: .85; }
+.ec-pc__pop { position: absolute; z-index: 5; left: 50%; top: -14px; width: 330px; margin-left: -165px; padding: 14px 16px 12px; border-radius: 5px; color: #251c12; font-family: inherit; background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 40%), url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''160'' height=''160''><filter id=''q''><feTurbulence type=''fractalNoise'' baseFrequency=''0.8'' numOctaves=''2'' seed=''9''/><feColorMatrix values=''0 0 0 0 0.35 0 0 0 0 0.26 0 0 0 0 0.12 0 0 0 -0.9 0.5''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23q)''/></svg>") 0 0 / 160px 160px, #f3ebd9; box-shadow: inset 0 0 0 1px rgba(90,64,30,.18), inset 0 0 0 5px rgba(243,235,217,1), inset 0 0 0 6px rgba(120,86,40,.28), 0 2px 3px rgba(0,0,0,.35), 0 26px 40px -12px rgba(0,0,0,.6); opacity: 0; transform: translateY(18px) rotate(-.8deg) scale(.97); transform-origin: 50% 100%; transition: opacity .18s ease, transform .34s cubic-bezier(.2,1.3,.4,1); }
+.ec-pc__pop.is-shown { opacity: 1; transform: none; }
+.ec-pc__pop[hidden] { display: none; }
+.ec-pc__pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 8px; }
+.ec-pc__title { margin: 0; font-size: 21px; font-style: italic; font-weight: 700; color: #241a10; }
+.ec-pc__nav { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; color: #2a1d0e; background: radial-gradient(circle at 35% 30%, var(--pc-m-hi), var(--pc-m) 45%, var(--pc-m-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(0,0,0,.4), 0 2px 4px rgba(0,0,0,.25); }
+.ec-pc__nav--next svg { transform: scaleX(-1); }
+.ec-pc__nav:disabled { cursor: not-allowed; opacity: .4; }
+.ec-pc__grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ec-pc__dow { padding: 4px 0 6px; font-size: 13px; font-weight: 400; font-style: italic; color: #5b4a35; border-bottom: 1px solid rgba(110,80,40,.3); }
+.ec-pc__cell { position: relative; isolation: isolate; height: 38px; padding: 0; text-align: center; font-size: 17px; font-variant-numeric: lining-nums tabular-nums; color: #241a10; cursor: pointer; border-radius: 50%; outline: none; }
+.ec-pc__cell.is-empty { cursor: default; }
+.ec-pc__cell:not(.is-empty):not(.is-off):not(.is-sel):hover { background: rgba(150,110,50,.14); }
+.ec-pc__cell.is-today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 14px; height: 2px; margin-left: -7px; border-radius: 1px; background: currentColor; }
+.ec-pc__cell.is-sel { color: var(--pc-ink); font-weight: 700; text-shadow: 0 1px 0 var(--pc-lip); }
+.ec-pc__cell.is-sel::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, var(--pc-m-hi), var(--pc-m) 45%, var(--pc-m-mid) 75%, var(--pc-m-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 1px rgba(0,0,0,.3), 0 1px 2px rgba(0,0,0,.35); }
+.ec-pc__cell.is-off { color: #7b6c58; text-decoration: line-through; text-decoration-color: rgba(90,70,40,.55); cursor: not-allowed; }
+.ec-pc__cell:focus-visible { outline: 3px solid var(--pc-focus); outline-offset: -3px; }
+.ec-pc__pop-foot { display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(110,80,40,.25); }
+.ec-pc__chip { min-height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font: inherit; font-size: 15px; font-style: italic; color: #3b2a16; text-decoration: underline; text-decoration-color: rgba(59,42,22,.35); text-underline-offset: 3px; }
+.ec-pc__chip:hover { background: rgba(150,110,50,.12); }
+.ec-pc__chip:disabled { cursor: not-allowed; color: #7b6c58; }
+.ec-pc__nav:focus-visible, .ec-pc__chip:focus-visible { outline: 3px solid var(--pc-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ec-pc__pop, .ec-pc__open { transition: none; } }
+@media (forced-colors: active) { .ec-pc__drum::after, .ec-pc__face::before, .ec-pc__face::after { display: none; } .ec-pc__cell.is-sel { outline: 2px solid CanvasText; } }
+.ec-pc-stage { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; background: radial-gradient(55% 60% at 24% 10%, rgba(255,214,150,.3), rgba(255,214,150,0) 70%), radial-gradient(80% 60% at 50% 108%, rgba(0,0,0,.45), rgba(0,0,0,0) 70%), url("data:image/svg+xml;utf8,<svg xmlns=''http://www.w3.org/2000/svg'' width=''220'' height=''220''><filter id=''l''><feTurbulence type=''fractalNoise'' baseFrequency=''0.42'' numOctaves=''3'' seed=''5''/><feColorMatrix values=''0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.2 0.62''/></filter><rect width=''100%'' height=''100%'' filter=''url(%23l)''/></svg>") 0 0 / 220px 220px, linear-gradient(160deg, var(--pc-desk-hi), var(--pc-desk) 50%, var(--pc-desk-lo)); }
+.ec-pc-stage::before { content: ""; position: absolute; inset: 18px; border-radius: 6px; border: 1.5px dashed rgba(220,200,150,.2); box-shadow: 0 0 0 7px rgba(0,0,0,.08); pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="ec-pc-stage">
+  <div class="ec-pc" role="group" data-faces="engraved"><span class="ec-pc__shadow" aria-hidden="true"></span><div class="ec-pc__frame"><span class="ec-pc__screw ec-pc__screw--tl" aria-hidden="true"></span><span class="ec-pc__screw ec-pc__screw--tr" aria-hidden="true"></span><span class="ec-pc__screw ec-pc__screw--bl" aria-hidden="true"></span><span class="ec-pc__screw ec-pc__screw--br" aria-hidden="true"></span><div class="ec-pc__bezel ec-pc__bezel--wd" aria-hidden="true"><div class="ec-pc__drum" data-roll="wd"></div></div><div class="ec-pc__bezel ec-pc__bezel--d"><div class="ec-pc__drum" data-roll="d" role="spinbutton" tabindex="0" aria-label="Day" aria-valuenow="14" aria-valuemin="1" aria-valuemax="31" aria-valuetext="Sunday 14"></div></div><div class="ec-pc__bezel ec-pc__bezel--m"><div class="ec-pc__drum" data-roll="m" role="spinbutton" tabindex="0" aria-label="Month" aria-valuenow="3" aria-valuemin="1" aria-valuemax="12" aria-valuetext="March"></div></div><div class="ec-pc__bezel ec-pc__bezel--y"><div class="ec-pc__drum" data-roll="y" role="spinbutton" tabindex="0" aria-label="Year" aria-valuenow="2027" aria-valuemin="2026" aria-valuemax="2032" aria-valuetext="2027"></div></div><span class="ec-pc__mark" aria-hidden="true">Wexley No. 7</span></div><div class="ec-pc__plinth"><span class="ec-pc__top" aria-hidden="true"></span><span class="ec-pc__plaque"><span class="ec-pc__plaque-text">Arrival date</span></span><button type="button" class="ec-pc__open" aria-haspopup="dialog" aria-expanded="false"><span class="ec-pc__glyph" aria-hidden="true"></span>Month view</button></div><div class="ec-pc__pop" role="dialog" hidden></div><span class="ec-pc__live ec-pc__sr" aria-live="polite"></span><input type="hidden" class="ec-pc__value" name="date" /></div>
+</div>
+<script>
+(() => {
+function ecReduced() {
+  return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Tells the host page something happened: listen for "ec-<name>" on the root. */
+function ecEmit(root, name, detail) {
+  root.dispatchEvent(new CustomEvent("ec-" + name, { detail, bubbles: true }));
+}
+
+/** Runs frame(t, dt) on requestAnimationFrame while el is on screen and the tab is visible. Return false to sleep until kick(). */
+function ecLoop(el, frame) {
+  let raf = 0;
+  let last = 0;
+  let t = 0;
+  let onScreen = true;
+  let awake = true;
+  let dead = false;
+  const tick = (now) => {
+    raf = 0;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    t += dt;
+    if (frame(t, dt) === false) {
+      awake = false;
+      last = 0;
+      return;
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  const run = () => {
+    if (dead || raf || !onScreen || !awake || document.hidden) return;
+    last = 0;
+    raf = requestAnimationFrame(tick);
+  };
+  const pause = () => {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    last = 0;
+  };
+  const io = new IntersectionObserver((entries) => {
+    onScreen = entries[0].isIntersecting;
+    if (onScreen) run();
+    else pause();
+  });
+  io.observe(el);
+  const onVisibility = () => (document.hidden ? pause() : run());
+  document.addEventListener("visibilitychange", onVisibility);
+  run();
+  return {
+    kick: () => {
+      awake = true;
+      run();
+    },
+    stop: () => {
+      dead = true;
+      pause();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    },
+  };
+}
+
+function mountPerpetual(root, o) {
+  
+  const reduced = ecReduced();
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const STEP = (34 * Math.PI) / 180;
+  const K = 8;
+  const uid = "pc" + Math.random().toString(36).slice(2, 8);
+  const speed = Math.max(0.3, o.speed || 1);
+
+  /* -------- dates (UTC maths, so time zones never shift a day) */
+  const mod = (a, n) => ((a % n) + n) % n;
+  const dim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const serial = (t) => Math.round(Date.UTC(t.y, t.m - 1, t.d) / 864e5);
+  const fromSerial = (s) => {
+    const dt = new Date(s * 864e5);
+    return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
+  };
+  const parse = (s) => {
+    const r = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!r) return null;
+    const t = { y: +r[1], m: +r[2], d: +r[3] };
+    return t.m < 1 || t.m > 12 || t.d < 1 || t.d > dim(t.y, t.m) ? null : t;
+  };
+  const pad = (n) => (n < 10 ? "0" : "") + n;
+  const iso = (t) => t.y + "-" + pad(t.m) + "-" + pad(t.d);
+  const wday = (t) => (new Date(Date.UTC(t.y, t.m - 1, t.d)).getUTCDay() + 6) % 7;
+  const long = (t) => WEEK[wday(t)] + " " + t.d + " " + MONTHS[t.m - 1] + " " + t.y;
+  const addMonths = (t, k) => {
+    const total = t.y * 12 + (t.m - 1) + k;
+    const y = Math.floor(total / 12);
+    const m = mod(total, 12) + 1;
+    return { y, m, d: Math.min(t.d, dim(y, m)) };
+  };
+  const nowDate = new Date();
+  const today = { y: nowDate.getFullYear(), m: nowDate.getMonth() + 1, d: nowDate.getDate() };
+  let lo = parse(o.min) || { y: 1900, m: 1, d: 1 };
+  let hi = parse(o.max) || { y: 2100, m: 12, d: 31 };
+  if (serial(lo) > serial(hi)) {
+    const swap = lo;
+    lo = hi;
+    hi = swap;
+  }
+  const inRange = (t) => serial(t) >= serial(lo) && serial(t) <= serial(hi);
+  const clamp = (t) => (serial(t) < serial(lo) ? { y: lo.y, m: lo.m, d: lo.d } : serial(t) > serial(hi) ? { y: hi.y, m: hi.m, d: hi.d } : t);
+  let cur = clamp(parse(o.value) || today);
+
+  /* -------- elements */
+  const open = root.querySelector(".ec-pc__open");
+  const pop = root.querySelector(".ec-pc__pop");
+  const live = root.querySelector(".ec-pc__live");
+  const input = root.querySelector(".ec-pc__value");
+  const plaque = root.querySelector(".ec-pc__plaque-text");
+  const name = ((plaque && plaque.textContent) || "Date").trim() || "Date";
+  root.setAttribute("aria-label", name);
+
+  /* -------- drums: 8 virtual faces each, relabelled as they turn past the back */
+  const label = (r, k) => (r.kind === "d" ? String(mod(k, 31) + 1) : r.kind === "m" ? MONTHS[mod(k, 12)] : r.kind === "wd" ? WEEK[mod(k, 7)] : String(k));
+  const index = (kind, t) => (kind === "d" ? t.d - 1 : kind === "m" ? t.m - 1 : kind === "wd" ? wday(t) : t.y);
+  const rolls = Array.from(root.querySelectorAll(".ec-pc__drum")).map((el) => {
+    const kind = el.getAttribute("data-roll") || "d";
+    const faces = [];
+    for (let i = 0; i < K; i++) {
+      const f = document.createElement("span");
+      f.className = "ec-pc__face";
+      f.setAttribute("aria-hidden", "true");
+      const s = document.createElement("span");
+      s.className = "ec-pc__num";
+      f.appendChild(s);
+      el.appendChild(f);
+      faces.push(f);
+    }
+    const p = index(kind, cur);
+    return { el, kind, n: kind === "d" ? 31 : kind === "m" ? 12 : kind === "wd" ? 7 : 0, faces, keys: faces.map(() => NaN), p, from: p, to: p, t0: 0, dur: 0, c: 0, moving: false, R: 60, fh: 50 };
+  });
+  const rollOf = (el) => rolls.find((r) => r.el === el && r.kind !== "wd");
+
+  const measure = () => {
+    for (const r of rolls) {
+      const h = r.el.clientHeight || 80;
+      r.fh = Math.round(h * 0.72);
+      r.R = r.fh / 2 / Math.tan(STEP / 2);
+      for (const f of r.faces) {
+        f.style.height = r.fh + "px";
+        f.style.marginTop = -r.fh / 2 + "px";
+      }
+      r.keys = r.keys.map(() => NaN);
+      paint(r);
+    }
+  };
+
+  function paint(r) {
+    const base = Math.round(r.p);
+    for (let off = -3; off <= 4; off++) {
+      const k = base + off;
+      const slot = mod(k, K);
+      const f = r.faces[slot];
+      const a = (k - r.p) * STEP;
+      if (Math.abs(a) > 1.52) {
+        f.style.visibility = "hidden";
+        continue;
+      }
+      f.style.visibility = "";
+      if (r.keys[slot] !== k) {
+        r.keys[slot] = k;
+        (f.firstChild).textContent = label(r, k);
+      }
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      f.style.transform = "translateY(" + (r.R * s).toFixed(2) + "px) scaleY(" + Math.max(0.001, c).toFixed(4) + ")";
+      // Key light from above: faces tilted up catch it, faces turning under fall into shadow.
+      f.style.setProperty("--sh", Math.min(0.92, 0.9 * (1 - c) + (s > 0 ? 0.3 * s : 0)).toFixed(3));
+      f.style.setProperty("--hi", (s < 0 ? -0.5 * s * c : 0).toFixed(3));
+    }
+  }
+
+  /* -------- motion: each drum travels on an ease-out-back whose overshoot is about 1/7 of a face, whatever the distance */
+  let now = 0;
+  const backFor = (frac) => {
+    let a = 0;
+    let b = 3;
+    for (let i = 0; i < 24; i++) {
+      const c = (a + b) / 2;
+      if ((4 * c * c * c) / (27 * (c + 1) * (c + 1)) > frac) b = c;
+      else a = c;
+    }
+    return (a + b) / 2;
+  };
+  const roll = (r, idx, delay) => {
+    const target = r.n ? idx + r.n * Math.round((r.p - idx) / r.n) : idx;
+    if (Math.abs(target - r.p) < 1e-4) {
+      r.p = r.to = target;
+      r.moving = false;
+      paint(r);
+      return false;
+    }
+    if (reduced) {
+      r.p = r.to = target;
+      r.moving = false;
+      paint(r);
+      return false;
+    }
+    const d = Math.abs(target - r.p);
+    r.from = r.p;
+    r.to = target;
+    r.t0 = now + delay;
+    r.dur = (0.36 + 0.14 * Math.sqrt(d)) / speed;
+    r.c = backFor(Math.min(0.22, 0.14 / d));
+    r.moving = true;
+    return true;
+  };
+  const step = (r) => {
+    if (!r.moving) return;
+    const u = Math.min(1, Math.max(0, (now - r.t0) / r.dur));
+    const x = u - 1;
+    r.p = r.from + (r.to - r.from) * (1 + (r.c + 1) * x * x * x + r.c * x * x);
+    if (u >= 1) {
+      r.p = r.to;
+      r.moving = false;
+    }
+    paint(r);
+  };
+
+  /* -------- state */
+  const sync = () => {
+    for (const r of rolls) {
+      if (r.kind === "wd") continue;
+      const v = r.kind === "d" ? cur.d : r.kind === "m" ? cur.m : cur.y;
+      r.el.setAttribute("aria-valuenow", String(v));
+      r.el.setAttribute("aria-valuemin", String(r.kind === "y" ? lo.y : 1));
+      r.el.setAttribute("aria-valuemax", String(r.kind === "d" ? dim(cur.y, cur.m) : r.kind === "m" ? 12 : hi.y));
+      r.el.setAttribute("aria-valuetext", r.kind === "d" ? WEEK[wday(cur)] + " " + cur.d : r.kind === "m" ? MONTHS[cur.m - 1] : String(cur.y));
+    }
+    if (input) input.value = iso(cur);
+    root.setAttribute("data-value", iso(cur));
+  };
+  const set = (t, emit, say, lead) => {
+    const next = clamp(t);
+    const changed = serial(next) !== serial(cur);
+    cur = next;
+    sync();
+    let delay = lead;
+    let any = false;
+    for (const kind of ["d", "m", "y", "wd"]) {
+      const r = rolls.find((x) => x.kind === kind);
+      if (r && roll(r, index(kind, cur), delay)) {
+        any = true;
+        delay += 0.11 / speed;
+      }
+    }
+    if (any) loop.kick();
+    if (changed && emit) ecEmit(root, "change", { value: iso(cur) });
+    if (changed && say && live) live.textContent = long(cur);
+  };
+  const withField = (kind, v) => {
+    const t = { y: kind === "y" ? v : cur.y, m: kind === "m" ? v : cur.m, d: kind === "d" ? v : cur.d };
+    t.d = Math.min(t.d, dim(t.y, t.m));
+    return t;
+  };
+
+  /* -------- autoplay demo (cards): a few sample dates, never emitted */
+  let touched = false;
+  let dragging = false;
+  let demoAt = 1.4;
+  let demoI = 0;
+  const DEMO = [19, 47, -9, 371, -350, 62, -13, 29];
+  const frame = (t) => {
+    now = t;
+    if (reduced) return false;
+    if (o.autoplay && !touched && !dragging && t >= demoAt) {
+      demoAt = t + 3.4;
+      const jump = DEMO[demoI++ % DEMO.length];
+      let s = serial(cur) + jump;
+      if (s > serial(hi) || s < serial(lo)) s = serial(cur) - jump;
+      set(fromSerial(s), false, false, 0);
+    }
+    let busy = false;
+    for (const r of rolls) {
+      step(r);
+      if (r.moving) busy = true;
+    }
+    return busy || dragging || (o.autoplay && !touched);
+  };
+  const loop = ecLoop(root, frame);
+  const ro = new ResizeObserver(measure);
+  ro.observe(root);
+  measure();
+  sync();
+
+  /* -------- drums: keyboard, drag, click a neighbour, wheel */
+  const onKey = (e) => {
+    const r = rollOf(e.currentTarget);
+    if (!r) return;
+    const span = r.kind === "d" ? dim(cur.y, cur.m) : r.kind === "m" ? 12 : 0;
+    const v = r.kind === "d" ? cur.d : r.kind === "m" ? cur.m : cur.y;
+    const big = r.kind === "d" ? 7 : r.kind === "m" ? 3 : 10;
+    let nv = v;
+    if (e.key === "ArrowUp") nv = v + 1;
+    else if (e.key === "ArrowDown") nv = v - 1;
+    else if (e.key === "PageUp") nv = v + big;
+    else if (e.key === "PageDown") nv = v - big;
+    else if (e.key === "Home") nv = span ? 1 : lo.y;
+    else if (e.key === "End") nv = span ? span : hi.y;
+    else return;
+    e.preventDefault();
+    touched = true;
+    nv = span ? mod(nv - 1, span) + 1 : Math.max(lo.y, Math.min(hi.y, nv));
+    set(withField(r.kind, nv), true, false, 0);
+  };
+  let drag = null;
+  const onDown = (e) => {
+    const r = rollOf(e.currentTarget);
+    if (!r || e.button !== 0) return;
+    e.preventDefault();
+    touched = true;
+    dragging = true;
+    r.moving = false;
+    const b = root.getBoundingClientRect();
+    drag = { r, id: e.pointerId, y0: e.clientY, p0: r.p, k: b.height / (root.offsetHeight || 1) || 1, moved: false };
+    r.el.setPointerCapture(e.pointerId);
+    r.el.focus({ preventScroll: true });
+    loop.kick();
+  };
+  const onMove = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = (e.clientY - drag.y0) / drag.k;
+    if (Math.abs(dy) > 4) drag.moved = true;
+    if (!drag.moved) return;
+    const r = drag.r;
+    let p = drag.p0 - dy / (r.R * STEP);
+    if (!r.n) p = Math.max(lo.y - 0.4, Math.min(hi.y + 0.4, p));
+    r.p = p;
+    paint(r);
+  };
+  const onUp = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    const r = d.r;
+    drag = null;
+    dragging = false;
+    let k = Math.round(r.p);
+    if (!d.moved) {
+      const b = r.el.getBoundingClientRect();
+      const off = (e.clientY - (b.top + b.height / 2)) / d.k;
+      if (Math.abs(off) > r.fh * 0.4) k += off > 0 ? 1 : -1;
+    }
+    const v = r.n ? mod(k, r.n) + 1 : Math.max(lo.y, Math.min(hi.y, k));
+    set(withField(r.kind, v), true, false, 0);
+  };
+  let wheelAcc = 0;
+  const onWheel = (e) => {
+    const r = rollOf(e.currentTarget);
+    if (!r) return;
+    e.preventDefault();
+    touched = true;
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) < 40) return;
+    const dir = wheelAcc > 0 ? 1 : -1;
+    wheelAcc = 0;
+    const span = r.kind === "d" ? dim(cur.y, cur.m) : r.kind === "m" ? 12 : 0;
+    const v = (r.kind === "d" ? cur.d : r.kind === "m" ? cur.m : cur.y) + dir;
+    set(withField(r.kind, span ? mod(v - 1, span) + 1 : Math.max(lo.y, Math.min(hi.y, v))), true, false, 0);
+  };
+
+  /* -------- month view: an almanac card with an APG-style date grid */
+  const mk = (tag, cls, text) => {
+    const el = document.createElement(tag);
+    el.className = cls;
+    if (text) el.textContent = text;
+    return el;
+  };
+  const CHEVRON = ''<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><path d="M12.5 4.5 7 10l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'';
+  pop.setAttribute("aria-label", name);
+  const head = mk("div", "ec-pc__pop-head");
+  const prev = mk("button", "ec-pc__nav");
+  prev.type = "button";
+  prev.setAttribute("aria-label", "Previous month");
+  prev.innerHTML = CHEVRON;
+  const next = mk("button", "ec-pc__nav ec-pc__nav--next");
+  next.type = "button";
+  next.setAttribute("aria-label", "Next month");
+  next.innerHTML = CHEVRON;
+  const title = mk("p", "ec-pc__title");
+  title.id = uid + "-title";
+  title.setAttribute("aria-live", "polite");
+  head.append(prev, title, next);
+  const grid = mk("table", "ec-pc__grid");
+  grid.setAttribute("role", "grid");
+  grid.setAttribute("aria-labelledby", title.id);
+  const thead = mk("thead", "");
+  const hr = mk("tr", "");
+  for (const w of WEEK) {
+    const th = mk("th", "ec-pc__dow", w.slice(0, 2));
+    th.setAttribute("scope", "col");
+    th.setAttribute("abbr", w);
+    hr.appendChild(th);
+  }
+  thead.appendChild(hr);
+  const tbody = mk("tbody", "");
+  const cells = [];
+  for (let row = 0; row < 6; row++) {
+    const tr = mk("tr", "");
+    for (let col = 0; col < 7; col++) {
+      const td = mk("td", "ec-pc__cell");
+      td.setAttribute("role", "gridcell");
+      tr.appendChild(td);
+      cells.push(td);
+    }
+    tbody.appendChild(tr);
+  }
+  grid.append(thead, tbody);
+  const foot = mk("div", "ec-pc__pop-foot");
+  const todayBtn = mk("button", "ec-pc__chip", "Today");
+  todayBtn.type = "button";
+  const closeBtn = mk("button", "ec-pc__chip", "Close");
+  closeBtn.type = "button";
+  foot.append(todayBtn, closeBtn);
+  pop.append(head, grid, foot);
+
+  let view = { y: cur.y, m: cur.m, d: cur.d };
+  let isOpen = false;
+  let hideTimer = 0;
+  let showRaf = 0;
+  const monthKey = (t) => t.y * 12 + t.m;
+  const render = () => {
+    const lead = wday({ y: view.y, m: view.m, d: 1 });
+    const n = dim(view.y, view.m);
+    title.textContent = MONTHS[view.m - 1] + " " + view.y;
+    cells.forEach((td, i) => {
+      const d = i - lead + 1;
+      td.className = "ec-pc__cell";
+      for (const a of ["tabindex", "aria-selected", "aria-disabled", "aria-current", "aria-label", "data-day"]) td.removeAttribute(a);
+      if (d < 1 || d > n) {
+        td.textContent = "";
+        td.classList.add("is-empty");
+        return;
+      }
+      const t = { y: view.y, m: view.m, d };
+      td.textContent = String(d);
+      td.setAttribute("data-day", String(d));
+      td.setAttribute("tabindex", d === view.d ? "0" : "-1");
+      td.setAttribute("aria-label", long(t));
+      const sel = serial(t) === serial(cur);
+      td.setAttribute("aria-selected", sel ? "true" : "false");
+      if (sel) td.classList.add("is-sel");
+      if (!inRange(t)) {
+        td.setAttribute("aria-disabled", "true");
+        td.classList.add("is-off");
+      }
+      if (serial(t) === serial(today)) {
+        td.setAttribute("aria-current", "date");
+        td.classList.add("is-today");
+      }
+    });
+    const noPrev = monthKey(view) <= monthKey(lo);
+    const noNext = monthKey(view) >= monthKey(hi);
+    if ((noPrev && document.activeElement === prev) || (noNext && document.activeElement === next)) focusCell();
+    prev.disabled = noPrev;
+    next.disabled = noNext;
+    todayBtn.disabled = !inRange(today);
+  };
+  function focusCell() {
+    const td = cells.find((c) => c.getAttribute("tabindex") === "0");
+    if (td) td.focus({ preventScroll: true });
+  }
+  const moveTo = (t) => {
+    view = clamp(t);
+    render();
+    focusCell();
+  };
+  const show = () => {
+    touched = true;
+    window.clearTimeout(hideTimer);
+    view = { y: cur.y, m: cur.m, d: cur.d };
+    isOpen = true;
+    pop.hidden = false;
+    render();
+    open.setAttribute("aria-expanded", "true");
+    root.classList.add("is-open");
+    cancelAnimationFrame(showRaf);
+    showRaf = requestAnimationFrame(() => pop.classList.add("is-shown"));
+    focusCell();
+  };
+  const hide = (refocus) => {
+    if (!isOpen) return;
+    isOpen = false;
+    cancelAnimationFrame(showRaf);
+    pop.classList.remove("is-shown");
+    open.setAttribute("aria-expanded", "false");
+    root.classList.remove("is-open");
+    if (refocus) open.focus({ preventScroll: true });
+    hideTimer = window.setTimeout(() => {
+      if (!isOpen) pop.hidden = true;
+    }, reduced ? 0 : 220);
+  };
+  const choose = (t) => {
+    if (!inRange(t)) return;
+    hide(true);
+    // Let the card drop away first, then the drums roll to the new date.
+    set(t, true, true, 0.16 / speed);
+  };
+  const onGridKey = (e) => {
+    const s = serial(view);
+    let t = null;
+    if (e.key === "ArrowLeft") t = fromSerial(s - 1);
+    else if (e.key === "ArrowRight") t = fromSerial(s + 1);
+    else if (e.key === "ArrowUp") t = fromSerial(s - 7);
+    else if (e.key === "ArrowDown") t = fromSerial(s + 7);
+    else if (e.key === "Home") t = fromSerial(s - wday(view));
+    else if (e.key === "End") t = fromSerial(s + 6 - wday(view));
+    else if (e.key === "PageUp") t = addMonths(view, e.shiftKey ? -12 : -1);
+    else if (e.key === "PageDown") t = addMonths(view, e.shiftKey ? 12 : 1);
+    else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      choose(view);
+      return;
+    } else return;
+    e.preventDefault();
+    moveTo(t);
+  };
+  const onGridClick = (e) => {
+    const td = (e.target).closest("td[data-day]");
+    if (!td) return;
+    const t = { y: view.y, m: view.m, d: +(td.getAttribute("data-day") || 1) };
+    if (!inRange(t)) return;
+    choose(t);
+  };
+  const onPopKey = (e) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    hide(true);
+  };
+  const onPopOut = (e) => {
+    const to = e.relatedTarget;
+    if (isOpen && to && !pop.contains(to) && to !== open) hide(false);
+  };
+  const onDocDown = (e) => {
+    const t = e.target;
+    if (isOpen && !pop.contains(t) && !open.contains(t)) hide(false);
+  };
+  const onOpen = () => (isOpen ? hide(true) : show());
+  const onPrev = () => {
+    view = addMonths(view, -1);
+    view = clamp(view);
+    render();
+  };
+  const onNext = () => {
+    view = addMonths(view, 1);
+    view = clamp(view);
+    render();
+  };
+  const onToday = () => moveTo(today);
+  const onClose = () => hide(true);
+  const onTouch = () => {
+    touched = true;
+  };
+
+  for (const r of rolls) {
+    if (r.kind === "wd") continue;
+    r.el.addEventListener("keydown", onKey);
+    r.el.addEventListener("pointerdown", onDown);
+    r.el.addEventListener("pointermove", onMove);
+    r.el.addEventListener("pointerup", onUp);
+    r.el.addEventListener("pointercancel", onUp);
+    r.el.addEventListener("wheel", onWheel, { passive: false });
+  }
+  open.addEventListener("click", onOpen);
+  prev.addEventListener("click", onPrev);
+  next.addEventListener("click", onNext);
+  todayBtn.addEventListener("click", onToday);
+  closeBtn.addEventListener("click", onClose);
+  grid.addEventListener("keydown", onGridKey);
+  grid.addEventListener("click", onGridClick);
+  pop.addEventListener("keydown", onPopKey);
+  pop.addEventListener("focusout", onPopOut);
+  root.addEventListener("focusin", onTouch);
+  document.addEventListener("pointerdown", onDocDown);
+
+  return () => {
+    loop.stop();
+    ro.disconnect();
+    window.clearTimeout(hideTimer);
+    cancelAnimationFrame(showRaf);
+    for (const r of rolls) {
+      r.el.removeEventListener("keydown", onKey);
+      r.el.removeEventListener("pointerdown", onDown);
+      r.el.removeEventListener("pointermove", onMove);
+      r.el.removeEventListener("pointerup", onUp);
+      r.el.removeEventListener("pointercancel", onUp);
+      r.el.removeEventListener("wheel", onWheel);
+      for (const f of r.faces) f.remove();
+    }
+    open.removeEventListener("click", onOpen);
+    pop.removeEventListener("keydown", onPopKey);
+    pop.removeEventListener("focusout", onPopOut);
+    root.removeEventListener("focusin", onTouch);
+    document.removeEventListener("pointerdown", onDocDown);
+    pop.replaceChildren();
+    pop.hidden = true;
+    pop.classList.remove("is-shown");
+    root.classList.remove("is-open");
+  };
+}
+
+  const OPTIONS = {
+    value: "2027-03-14",
+    min: "2026-01-01",
+    max: "2032-12-31",
+    speed: 1,
+    autoplay: false,
+    maxDpr: 2,
+  };
+  document.querySelectorAll(".ec-pc").forEach((el) => {
+    mountPerpetual(el, OPTIONS);
+    el.addEventListener("ec-change", (event) => {
+      // Fires when the person picks a date. value is an ISO date, YYYY-MM-DD. event.detail: { value: string }
+    });
+  });
+})();
+</script>
+</body>
+</html>
+', '{"label":"Arrival date","value":"2027-03-14","min":"2026-01-01","max":"2032-12-31","metal":"brass","faces":"engraved","wood":"walnut","speed":1}'::jsonb
+from public.components c where c.library_key = 'perpetual-calendar-picker'
+on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
+  html_source = excluded.html_source, generated_with = excluded.generated_with;
+
 -- component: vault-dial-otp
 insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
 select r.id, 'vault-dial-otp', 'Vault dial code input', 'interactive', '{"controls":[{"name":"digits","label":"Code length","type":"range","min":4,"max":8,"step":1,"default":6},{"name":"prompt","label":"Heading","type":"text","default":"Enter your access code","maxLength":48},{"name":"hint","label":"Hint","type":"text","default":"We sent the digits to your phone. Paste them or type them in.","maxLength":110},{"name":"success","label":"Success message","type":"text","default":"Vault open. Welcome back.","maxLength":60},{"name":"steel","label":"Steel","type":"color","default":"#59626b"},{"name":"brass","label":"Brass","type":"color","default":"#d4a95a"},{"name":"backdrop","label":"Banking hall","type":"color","default":"#173a33"},{"name":"spin","label":"Dial weight","type":"range","min":0.5,"max":2,"step":0.1,"default":1}],"defaults":{"digits":6,"prompt":"Enter your access code","hint":"We sent the digits to your phone. Paste them or type them in.","success":"Vault open. Welcome back.","steel":"#59626b","brass":"#d4a95a","backdrop":"#173a33","spin":1}}'::jsonb, '[]'::jsonb, ARRAY['Copy vault-dial-otp.tsx into your components folder (React 18+, no packages), or paste the HTML file''s markup, style and script into any page.']::text[], 'import { VaultDialOtp } from "./vault-dial-otp";
@@ -104444,6 +108552,2074 @@ from public.components c where c.library_key = 'dither-portrait-hero'
 on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
   html_source = excluded.html_source, generated_with = excluded.generated_with;
 
+-- component: typewriter-signup
+insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
+select r.id, 'typewriter-signup', 'Typewriter newsletter signup', 'interactive', '{"controls":[{"name":"masthead","label":"Newsletter name","type":"text","default":"The Sunday Carbon","maxLength":28},{"name":"tagline","label":"Tagline","type":"text","default":"One unhurried letter about writing, every Sunday morning.","maxLength":70},{"name":"sendLabel","label":"Button label","type":"text","default":"Send my address","maxLength":24},{"name":"confirm","label":"Confirmation note","type":"text","default":"Thank you. Your first letter arrives on Sunday.","maxLength":80},{"name":"enamel","label":"Enamel","type":"color","default":"#3c5f5c"},{"name":"desk","label":"Desk","type":"color","default":"#3b281b"},{"name":"ribbon","label":"Ribbon","type":"select","options":[{"value":"black","label":"Black and red"},{"value":"navy","label":"Navy and red"},{"value":"sepia","label":"Sepia and red"}],"default":"black"},{"name":"speed","label":"Strike speed","type":"range","min":0.6,"max":1.8,"step":0.1,"default":1}],"defaults":{"masthead":"The Sunday Carbon","tagline":"One unhurried letter about writing, every Sunday morning.","sendLabel":"Send my address","confirm":"Thank you. Your first letter arrives on Sunday.","enamel":"#3c5f5c","desk":"#3b281b","ribbon":"black","speed":1}}'::jsonb, '[]'::jsonb, ARRAY['Copy typewriter-signup.tsx into your components folder (React 18+, no packages), or paste the HTML file''s markup, style and script into any page.']::text[], 'import { TypewriterSignup } from "./typewriter-signup";
+
+export default function Footer() {
+  return (
+    <TypewriterSignup
+      onSubmit={async (email) => {
+        const res = await fetch("/api/subscribe", { method: "POST", body: JSON.stringify({ email }) });
+        return res.ok; // false types "Not sent. Please try again." in red
+      }}
+    />
+  );
+}
+
+// HTML version: listen for the bubbling "typewriter-signup:submit" event (event.detail is the email)
+// and call event.preventDefault() to report a failure.', 'The field is a native <input type="email"> with a visible label, autocomplete=email and a help text, laid over the typing line of the sheet; it shows a dark focus ring on the paper and the red pointer blinks while it has focus. The submit control is a real button (Enter also submits); the return lever is a pointer shortcut for the same action. Validation errors set aria-invalid, are linked through aria-describedby and are announced in a polite live region as well as typed on the sheet, so they never rely on the red ink alone. After a successful signup focus moves to the ''Feed a new sheet'' button. The typewriter illustration is aria-hidden. With prefers-reduced-motion letters appear without strikes, the carriage and paper jump to place and the confirmation note appears at once.', 'Evergreen browsers (Chrome, Edge, Safari 16+, Firefox 110+). No external assets: every illustration is drawn with CSS, SVG or Canvas.'
+from public.resources r where r.slug = 'typewriter-signup' and r.is_sample
+on conflict (library_key) do update set name = excluded.name, component_type = excluded.component_type, preview_config = excluded.preview_config, dependencies = excluded.dependencies, installation_steps = excluded.installation_steps, usage_examples = excluded.usage_examples, accessibility_notes = excluded.accessibility_notes, browser_notes = excluded.browser_notes;
+insert into public.component_sources (component_id, react_source, css_source, html_source, generated_with)
+select c.id, '"use client";
+
+import { useEffect, useRef, type CSSProperties } from "react";
+
+/* TypewriterSignup: an original DesignLike widget. Any copy inside is sample copy. */
+
+const CSS = `.dl-typewriter { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-height: var(--dl-fill, 100svh); display: grid; place-items: center; padding: 24px 16px 28px; font-family: var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); color: var(--tw-text); container-type: inline-size;
+  background:
+    radial-gradient(60% 70% at 24% 14%, var(--tw-lamp), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''1400'' height=''900''%3E%3Cfilter id=''w''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''0.0016 0.055'' numOctaves=''4'' seed=''11''/%3E%3CfeColorMatrix values=''0 0 0 0 0.05 0 0 0 0 0.03 0 0 0 0 0.01 1.9 0 0 0 -0.78''/%3E%3C/filter%3E%3Crect width=''100%25'' height=''100%25'' filter=''url(%23w)''/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+    linear-gradient(175deg, var(--tw-desk-hi), var(--tw-desk) 52%, var(--tw-desk-lo)); }
+.dl-typewriter::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,0.42) 100%); }
+.dl-typewriter::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 51; background-image: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''180'' height=''180''%3E%3Cfilter id=''g''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.85'' numOctaves=''3'' stitchTiles=''stitch''/%3E%3CfeColorMatrix values=''0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2''/%3E%3C/filter%3E%3Crect width=''100%25'' height=''100%25'' filter=''url(%23g)''/%3E%3C/svg%3E"); background-size: 180px 180px; opacity: 0.09; mix-blend-mode: overlay; }
+.dl-typewriter *, .dl-typewriter *::before, .dl-typewriter *::after { box-sizing: border-box; }
+.dl-typewriter .tw-form { position: relative; z-index: 1; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; margin: 0; }
+.dl-typewriter .tw-machine { position: relative; width: min(100%, 1060px); aspect-ratio: 1100 / 730; }
+.dl-typewriter .tw-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.dl-typewriter .tw-mast { font: italic 600 34px "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; fill: #1c1a20; letter-spacing: -0.01em; }
+.dl-typewriter .tw-mast-sm { font-size: 19px; }
+.dl-typewriter .tw-tag { font: 400 14.5px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); fill: #4d4840; }
+.dl-typewriter .tw-printed { font: 500 12.5px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); fill: #5a544b; }
+.dl-typewriter .tw-sample { font: 400 18.3px var(--tw-type); fill: #6e685e; opacity: .55; transition: opacity .2s; }
+.dl-typewriter.is-typed .tw-sample, .dl-typewriter.is-focus .tw-sample { opacity: 0; }
+.dl-typewriter .tw-rule { stroke: #1c1a20; stroke-width: 1.3; }
+.dl-typewriter .tw-rule-thin { stroke-width: .6; }
+.dl-typewriter .tw-dots { stroke: #8b8478; stroke-width: 1; stroke-dasharray: 1 3; }
+.dl-typewriter .tw-type text { font: 400 18.3px var(--tw-type); fill: var(--tw-ink); }
+.dl-typewriter .tw-type text.is-red { fill: var(--tw-red); }
+.dl-typewriter .tw-type text.is-heavy { stroke: var(--tw-ink); stroke-width: .4px; }
+.dl-typewriter .tw-type text.is-heavy.is-red { stroke: var(--tw-red); }
+.dl-typewriter .tw-wrap { transition: opacity .25s; }
+.dl-typewriter.is-bare .tw-wrap { opacity: 0; }
+.dl-typewriter .tw-type text.is-lift { transition: opacity .25s ease-out; opacity: 0 !important; }
+.dl-typewriter .tw-badge { font: italic 700 15px "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; fill: #d9dde0; letter-spacing: .02em; paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: .8px; }
+.dl-typewriter .tw-legend { font: 600 12px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); fill: #ece4d3; }
+.dl-typewriter .tw-scale-n { font: 600 7px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); fill: #2b2d31; }
+.dl-typewriter .tw-kshadow { fill: url(#tw-kshade); transition: opacity .07s; }
+.dl-typewriter .tw-svg-front { pointer-events: none; }
+.dl-typewriter .tw-svg-car { will-change: transform; }
+.dl-typewriter .tw-cap { transition: transform .09s cubic-bezier(.3,1.6,.5,1); }
+.dl-typewriter .tw-key.is-down .tw-cap { transform: translateY(5px); transition-duration: .035s; }
+.dl-typewriter .tw-key.is-down .tw-kshadow { opacity: .45; }
+.dl-typewriter .tw-arm { stroke: #c4c9cd; stroke-width: 3; stroke-linecap: round; }
+.dl-typewriter .tw-slug { stroke: #2a2c2f; stroke-width: 4.6; stroke-linecap: round; }
+.dl-typewriter .tw-bar.is-up .tw-arm { stroke: #eef1f3; }
+.dl-typewriter .tw-ribbon-run { fill: none; stroke: var(--tw-ink); stroke-width: 4; opacity: .9; }
+.dl-typewriter .tw-vib { transition: transform .1s cubic-bezier(.3,1.5,.5,1); }
+.dl-typewriter .tw-vib.is-up { transform: translateY(-7px); transition-duration: .03s; }
+.dl-typewriter.is-red .tw-vib.is-up { transform: translateY(-11px); }
+.dl-typewriter .tw-pointer { fill: var(--tw-red); }
+.dl-typewriter.is-focus .tw-pointer { animation: tw-blink 1.1s steps(2, jump-none) infinite; }
+@keyframes tw-blink { 50% { opacity: .25; } }
+.dl-typewriter .tw-lever { transform-box: fill-box; transform-origin: 96% 96%; cursor: pointer; }
+.dl-typewriter .tw-lever.is-pulled { animation: tw-lever .62s cubic-bezier(.3,.9,.4,1.3); }
+@keyframes tw-lever { 0% { transform: none; } 30% { transform: rotate(-24deg) translateX(10px); } 100% { transform: none; } }
+.dl-typewriter .tw-overlay { position: absolute; inset: 0; pointer-events: none; }
+.dl-typewriter .tw-car-h, .dl-typewriter .tw-roll-h { position: absolute; inset: 0; }
+.dl-typewriter .tw-input { position: absolute; pointer-events: auto; left: 35.6%; width: 28.7%; top: 36.7%; height: 4.4%; margin: 0; padding: 0 4px; border: 0; border-radius: 3px; background: transparent; color: transparent; caret-color: transparent; font: 16px var(--font-mono, "JetBrains Mono", ui-monospace, monospace); outline: none; cursor: text; }
+.dl-typewriter .tw-input::selection { background: transparent; }
+.dl-typewriter .tw-input::placeholder { color: transparent; }
+.dl-typewriter .tw-input:focus-visible { box-shadow: 0 0 0 2px var(--tw-paper), 0 0 0 4px #1d2a6b; }
+.dl-typewriter.is-out .tw-input { visibility: hidden; }
+.dl-typewriter.is-out .tw-label, .dl-typewriter.is-out .tw-help { display: none; }
+.dl-typewriter .tw-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: -6px; }
+.dl-typewriter .tw-label { font: 600 14px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); color: var(--tw-text); }
+.dl-typewriter .tw-help { font-size: 13px; color: var(--tw-muted); }
+.dl-typewriter .tw-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 20px 10px 14px; border: 0; border-radius: 10px; cursor: pointer; font: 650 15px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); color: var(--tw-btn-ink); background: linear-gradient(180deg, var(--tw-enamel-hi), var(--tw-enamel) 55%, var(--tw-enamel-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.28), 0 10px 18px -8px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.35); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.dl-typewriter .tw-btn:hover { transform: translateY(-1px); }
+.dl-typewriter .tw-btn:active { transform: translateY(2px); }
+.dl-typewriter .tw-btn:focus-visible { outline: 3px solid var(--tw-paper); outline-offset: 3px; }
+.dl-typewriter .tw-btn[aria-disabled="true"] { opacity: .7; cursor: progress; }
+.dl-typewriter .tw-btn[hidden] { display: none; }
+.dl-typewriter .tw-btn svg { width: 22px; height: 22px; }
+.dl-typewriter .tw-again { background: linear-gradient(180deg, var(--tw-paper-hi), var(--tw-paper-lo)); color: #1c1a20; }
+.dl-typewriter .tw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dl-typewriter.is-demo { padding: 0; }
+.dl-typewriter.is-demo .tw-row { display: none; }
+.dl-typewriter.is-demo .tw-machine { width: 112%; margin: -4% 0 -2%; }
+@container (max-width: 640px) {
+  .dl-typewriter { padding-inline: 0; }
+  .dl-typewriter .tw-machine { width: 150%; max-width: none; margin: -4% -25% 2%; }
+  .dl-typewriter .tw-row { padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-typewriter .tw-cap, .dl-typewriter .tw-vib, .dl-typewriter .tw-btn { transition: none; }
+  .dl-typewriter .tw-lever.is-pulled { animation: none; }
+  .dl-typewriter.is-focus .tw-pointer { animation: none; }
+}
+`;
+
+type Opts = { confirm: string; speed: number; demo?: boolean };
+type Emit = (name: string, detail: unknown) => unknown;
+
+const OPTIONS: Opts = {
+  confirm: "Thank you. Your first letter arrives on Sunday.",
+  speed: 1,
+};
+
+function run(root: HTMLElement, o: Opts, emit: Emit): () => void {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector(s) as T;
+  const $$ = <T extends Element = HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
+  const cleanups: (() => void)[] = [];
+  const on = <E extends Event>(el: EventTarget, type: string, fn: (e: E) => void, opt?: AddEventListenerOptions) => {
+    el.addEventListener(type, fn as EventListener, opt);
+    cleanups.push(() => el.removeEventListener(type, fn as EventListener, opt));
+  };
+  const later = (fn: () => void, ms: number) => {
+    const id = window.setTimeout(fn, ms);
+    cleanups.push(() => window.clearTimeout(id));
+    return id;
+  };
+  /* Runs frame(time, dt) while the widget is on screen and the tab is visible. */
+  const loop = (frame: (t: number, dt: number) => void) => {
+    let raf = 0, last = 0, time = 0, shown = true, dead = false;
+    const tick = (now: number) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      time += dt;
+      frame(time, dt);
+      raf = requestAnimationFrame(tick);
+    };
+    const go = () => {
+      if (dead || raf || !shown || document.hidden) return;
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    };
+    const halt = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    };
+    const io = new IntersectionObserver((es) => {
+      shown = es[0].isIntersecting;
+      if (shown) go();
+      else halt();
+    });
+    io.observe(root);
+    const vis = () => (document.hidden ? halt() : go());
+    document.addEventListener("visibilitychange", vis);
+    go();
+    cleanups.push(() => {
+      dead = true;
+      halt();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", vis);
+    });
+    return { redraw: () => { if (!raf) frame(time, 0); } };
+  };
+  /* Deterministic PRNG (mulberry32): the same seed always draws the same picture. */
+  const rng = (seed: number) => {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+  const NS = "http://www.w3.org/2000/svg";
+  const COLS = 28, PITCH = 11, LINE = 24, C = 550, TY = 290, VW = 1100, VH = 730;
+  const BY = 346, BR = 105, BF = 0.42, NB = 30, PH0 = 18, PH1 = 162;
+  const form = $<HTMLFormElement>(".tw-form");
+  form.noValidate = true;
+  const input = $<HTMLInputElement>(".tw-input");
+  const send = $<HTMLButtonElement>(".tw-send");
+  const again = $<HTMLButtonElement>(".tw-again");
+  const status = $(".tw-status");
+  const errP = $(".tw-err");
+  const car = $<SVGSVGElement>(".tw-svg-car");
+  const carH = $(".tw-car-h");
+  const rollH = $(".tw-roll-h");
+  const sheets = { form: $<SVGGElement>(".tw-roll-form"), note: $<SVGGElement>(".tw-roll-note") };
+  const layers = { form: $<SVGGElement>(".tw-type-form"), note: $<SVGGElement>(".tw-type-note") };
+  const lever = $<SVGGElement>(".tw-lever");
+  const vib = $<SVGGElement>(".tw-vib");
+  const knurls = $$<SVGGElement>(".tw-knurl");
+  const bars = $$<SVGGElement>(".tw-bar").map((g) => {
+    const lines = g.querySelectorAll<SVGLineElement>("line");
+    return { g, arm: lines[0], slug: lines[1] };
+  });
+  const keyMap: Record<string, Element> = {};
+  $$(".tw-key").forEach((k) => (k.getAttribute("data-k") || "").split(" ").forEach((c) => { if (c) keyMap[c] = k; }));
+  // Unique ids so several signups can share a page.
+  const uid = "tw" + Math.random().toString(36).slice(2, 8);
+  input.id = uid + "-email";
+  errP.id = uid + "-error";
+  const help = $(".tw-help");
+  help.id = uid + "-help";
+  input.setAttribute("aria-describedby", uid + "-help " + uid + "-error");
+  $(".tw-label").setAttribute("for", input.id);
+
+  // Start from a clean sheet (React may run this twice in development).
+  layers.form.textContent = "";
+  layers.note.textContent = "";
+  root.classList.remove("is-typed", "is-out", "is-red", "is-bare", "is-focus");
+  input.value = "";
+  input.removeAttribute("aria-invalid");
+  errP.textContent = "";
+  send.hidden = false;
+  again.hidden = true;
+  type Sheet = "form" | "note";
+  type Item = { el: SVGTextElement | null; col: number; line: number; sheet: Sheet; ch: string };
+  const colX = (col: number) => (COLS / 2 - 0.5 - col) * PITCH;
+  const posX = (col: number) => C - (COLS * PITCH) / 2 + PITCH / 2 + col * PITCH;
+  const spring = { x: colX(0), v: 0, to: colX(0) };
+  const roll: Record<Sheet, { y: number; v: number; to: number; k: number }> = {
+    form: { y: 0, v: 0, to: 0, k: 300 },
+    note: { y: 320, v: 0, to: 320, k: 300 },
+  };
+  const drawn = { car: "", form: "", note: "", knurl: "" };
+  let time = 0, lastStrike = -1, phase = "type", prev = "", errOn = false, knurl = 0;
+  let els: SVGTextElement[] = [];
+  let errEls: SVGTextElement[] = [];
+  const queue: Item[] = [];
+  const strikes: { bar: number; keys: Element[]; t0: number }[] = [];
+  const timers: { at: number; fn: () => void }[] = [];
+  const idle: (() => void)[] = [];
+  const at = (d: number, fn: () => void) => timers.push({ at: time + (reduce ? 0 : d), fn });
+  const say = (m: string) => { status.textContent = m; };
+
+  const makeChar = (sheet: Sheet, ch: string, seed: number, red: boolean) => {
+    const t = document.createElementNS(NS, "text");
+    t.textContent = ch;
+    const r = rng(seed * 7919 + ch.charCodeAt(0) * 131);
+    // Ink varies stroke to stroke: pressure, a hair of skew, an uneven baseline.
+    const heavy = r() < 0.12;
+    t.dataset.o = String(heavy ? 1 : 0.72 + r() * 0.24);
+    t.dataset.dx = (r() * 1.2 - 0.6).toFixed(2);
+    t.dataset.dy = (r() * 1.4 - 0.7).toFixed(2);
+    t.dataset.r = (r() * 2.4 - 1.2).toFixed(2);
+    t.setAttribute("text-anchor", "middle");
+    if (red) t.classList.add("is-red");
+    if (heavy) t.classList.add("is-heavy");
+    t.style.opacity = "0";
+    layers[sheet].appendChild(t);
+    return t;
+  };
+  const place = (t: SVGTextElement, col: number, line: number) => {
+    const x = posX(col) + Number(t.dataset.dx), y = TY + line * LINE + Number(t.dataset.dy);
+    t.setAttribute("x", x.toFixed(2));
+    t.setAttribute("y", y.toFixed(2));
+    t.setAttribute("transform", "rotate(" + t.dataset.r + " " + x.toFixed(1) + " " + y.toFixed(1) + ")");
+  };
+  const lift = (t: SVGTextElement) => {
+    t.dataset.gone = "1";
+    t.classList.add("is-lift");
+    at(0.3, () => t.remove());
+    if (reduce) t.remove();
+  };
+  const wrap = (text: string) => {
+    const lines: string[] = [];
+    let cur = "";
+    text.split(/\s+/).filter(Boolean).forEach((w) => {
+      while (w.length > COLS) { if (cur) { lines.push(cur); cur = ""; } lines.push(w.slice(0, COLS)); w = w.slice(COLS); }
+      if (!w) return;
+      if (cur && cur.length + 1 + w.length > COLS) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
+    });
+    if (cur) lines.push(cur);
+    return lines;
+  };
+  /** Queues a message, word-wrapped, starting at a line. Spaces advance the carriage without a strike. */
+  const typeMessage = (sheet: Sheet, text: string, line0: number, red: boolean) => {
+    const out: SVGTextElement[] = [];
+    wrap(text).forEach((ln, li) => {
+      ln.split("").forEach((ch, col) => {
+        const el = ch === " " ? null : makeChar(sheet, ch, (line0 + li) * 64 + col, red);
+        if (el) { place(el, col, line0 + li); out.push(el); }
+        queue.push({ el, col, line: line0 + li, sheet, ch });
+      });
+    });
+    return out;
+  };
+  const emailLines = () => Math.floor(Math.max(0, prev.length - 1) / COLS) + 1;
+
+  const keysFor = (ch: string) => {
+    const lower = ch.toLowerCase();
+    const k = keyMap[lower] || keyMap[ch];
+    const out = k ? [k] : [];
+    if ((ch !== lower || "@_+".indexOf(ch) >= 0) && keyMap.shift) out.push(keyMap.shift);
+    return out;
+  };
+  const strike = (it: Item) => {
+    lastStrike = time;
+    if (!it.el) {
+      const sp = keyMap.space;
+      if (!reduce) strikes.push({ bar: -1, keys: sp ? [sp] : [], t0: time });
+      spring.to = colX(it.col + 1);
+      return;
+    }
+    const el = it.el;
+    if (reduce) { el.style.opacity = el.dataset.o || "1"; spring.to = colX(it.col + 1); return; }
+    strikes.push({ bar: (it.ch.charCodeAt(0) * 7) % NB, keys: keysFor(it.ch), t0: time });
+    // The slug meets the platen about 35 ms in; the escapement lets the carriage step a moment later.
+    at(0.035 / o.speed, () => { if (!el.dataset.gone) el.style.opacity = el.dataset.o || "1"; });
+    at(0.045 / o.speed, () => { spring.to = colX(it.col + 1); });
+  };
+
+  const syncEmail = () => {
+    const val = input.value;
+    if (val === prev) return;
+    let p = 0;
+    while (p < prev.length && p < val.length && prev[p] === val[p]) p++;
+    let s = 0;
+    while (s < prev.length - p && s < val.length - p && prev[prev.length - 1 - s] === val[val.length - 1 - s]) s++;
+    els.splice(p, prev.length - p - s).forEach(lift);
+    const fresh: SVGTextElement[] = [];
+    for (let i = p; i < val.length - s; i++) fresh.push(makeChar("form", val[i], i, false));
+    els.splice(p, 0, ...fresh);
+    for (let i = p; i < els.length; i++) place(els[i], i % COLS, Math.floor(i / COLS));
+    // A paste rattles in as a burst; ordinary typing strikes one key at a time.
+    fresh.forEach((el, j) => queue.push({ el, col: (p + j) % COLS, line: Math.floor((p + j) / COLS), sheet: "form", ch: val[p + j] }));
+    prev = val;
+    root.classList.toggle("is-typed", val.length > 0);
+  };
+  const clearError = () => {
+    if (!errOn) return;
+    errOn = false;
+    root.classList.remove("is-red");
+    errEls.forEach(lift);
+    errEls = [];
+    for (let i = queue.length - 1; i >= 0; i--) if (queue[i].el && queue[i].el!.classList.contains("is-red")) queue.splice(i, 1);
+    input.removeAttribute("aria-invalid");
+    errP.textContent = "";
+  };
+  const showError = (msg: string) => {
+    clearError();
+    errOn = true;
+    root.classList.add("is-red");
+    input.setAttribute("aria-invalid", "true");
+    errP.textContent = msg;
+    say(msg);
+    errEls = typeMessage("form", msg, emailLines(), true);
+  };
+  const pull = () => {
+    lever.classList.remove("is-pulled");
+    void lever.getBoundingClientRect();
+    lever.classList.add("is-pulled");
+  };
+  const whenIdle = (fn: () => void) => idle.push(fn);
+
+  const submit = () => {
+    if (phase !== "type") return;
+    syncEmail();
+    pull();
+    const val = input.value.trim();
+    if (!val) { showError("Type your email address first."); return; }
+    if (!input.checkValidity() || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(val)) { showError("That address looks incomplete."); return; }
+    clearError();
+    phase = "busy";
+    send.setAttribute("aria-disabled", "true");
+    say("Sending…");
+    whenIdle(() => {
+      // Carriage return: back to the margin and one line feed.
+      spring.to = colX(0);
+      roll.form.to = -emailLines() * LINE;
+      let verdict: unknown;
+      try { verdict = emit("submit", val); } catch { verdict = false; }
+      const minWait = new Promise<void>((res) => at(0.75, () => res()));
+      Promise.all([Promise.resolve(verdict), minWait]).then(
+        ([ok]) => (ok === false ? reject() : accept()),
+        () => reject(),
+      );
+    });
+  };
+  const reject = () => {
+    phase = "type";
+    send.removeAttribute("aria-disabled");
+    showError("Not sent. Please try again.");
+  };
+  const accept = () => {
+    phase = "done";
+    root.classList.add("is-out");
+    root.classList.remove("is-focus");
+    roll.form.k = 70;
+    // Far enough that the pulled card clears the sheet clip even on a tall, narrow stage.
+    roll.form.to = -1900;
+    root.classList.add("is-bare");
+    send.hidden = true;
+    send.removeAttribute("aria-disabled");
+    at(0.55, () => {
+      roll.note.k = 160;
+      roll.note.y = 320;
+      roll.note.to = 0;
+      spring.to = colX(0);
+    });
+    at(0.75, () => root.classList.remove("is-bare"));
+    at(1.2, () => {
+      typeMessage("note", o.confirm, 0, false);
+      whenIdle(() => {
+        roll.note.k = 160;
+        // One last line feed: the note rests a whole line above the printing point, older lines
+        // rolled up past the bail (which sits between two lines, so nothing typed hides under it).
+        roll.note.to = -wrap(o.confirm).length * LINE;
+        again.hidden = false;
+        const hadFocus = root.contains(document.activeElement) || document.activeElement === document.body;
+        if (!o.demo && hadFocus) again.focus({ preventScroll: true });
+        say("Signed up. " + o.confirm);
+      });
+    });
+  };
+  const reset = () => {
+    phase = "type";
+    queue.length = 0;
+    roll.note.k = 70;
+    roll.note.to = -1000;
+    at(0.2, () => root.classList.add("is-bare"));
+    at(0.5, () => {
+      layers.note.textContent = "";
+      els.forEach((e) => e.remove());
+      els = [];
+      prev = "";
+      input.value = "";
+      root.classList.remove("is-typed", "is-out");
+      roll.form.k = 160;
+      roll.form.y = 320;
+      roll.form.to = 0;
+      spring.to = colX(0);
+      at(0.2, () => root.classList.remove("is-bare"));
+      again.hidden = true;
+      send.hidden = false;
+      say("A new sheet is in the machine.");
+      if (!o.demo) input.focus({ preventScroll: true });
+    });
+  };
+
+  on(input, "input", () => { if (phase !== "type") return; clearError(); syncEmail(); });
+  on(input, "focus", () => root.classList.add("is-focus"));
+  on(input, "blur", () => root.classList.remove("is-focus"));
+  on<SubmitEvent>(form, "submit", (e) => { e.preventDefault(); submit(); });
+  on(send, "click", (e) => { if (send.getAttribute("aria-disabled") === "true") e.preventDefault(); });
+  on(again, "click", reset);
+  on(lever, "click", () => submit());
+
+  const project = (k: number, th: number) => {
+    const a = ((PH0 + (k * (PH1 - PH0)) / (NB - 1)) * Math.PI) / 180;
+    const dx = Math.cos(a), dy = Math.sin(a);
+    const px = BR * dx, py = BR * dy;
+    const reach = BR * Math.cos(th), z = BR * Math.sin(th);
+    // Arc the bar up out of the basket; as it lands, ease the slug onto the printing point.
+    const land = (1 - Math.cos(th)) / 2;
+    const tx = C + px + reach * dx;
+    const ty = BY + (py + reach * dy) * BF - z * 0.62 + (TY - 6 - BY) * land * land;
+    return { px: C + px, py: BY + py * BF, tx, ty };
+  };
+  const drawBar = (k: number, th: number) => {
+    const b = bars[k];
+    if (!b) return;
+    const p = project(k, th);
+    const sx = p.tx + (p.px - p.tx) * 0.14, sy = p.ty + (p.py - p.ty) * 0.14;
+    b.arm.setAttribute("x2", p.tx.toFixed(1)); b.arm.setAttribute("y2", p.ty.toFixed(1));
+    b.slug.setAttribute("x1", sx.toFixed(1)); b.slug.setAttribute("y1", sy.toFixed(1));
+    b.slug.setAttribute("x2", p.tx.toFixed(1)); b.slug.setAttribute("y2", p.ty.toFixed(1));
+    b.g.classList.toggle("is-up", th > 0.05);
+    // A raised bar is drawn last so it passes over its neighbours.
+    if (th > 0.05 && b.g.parentNode && b.g.parentNode.lastChild !== b.g) b.g.parentNode.appendChild(b.g);
+  };
+
+  loop((t, dt) => {
+    time = t;
+    for (let i = timers.length - 1; i >= 0; i--) if (timers[i].at <= time) { const f = timers[i].fn; timers.splice(i, 1); f(); }
+    // Carriage follows the caret while you edit, so it always rests where the next letter will land.
+    if (phase === "type" && !queue.length && !errOn && document.activeElement === input) {
+      const c = input.selectionStart === null ? prev.length : input.selectionStart;
+      spring.to = colX(c % COLS);
+      roll.form.to = -Math.floor(c / COLS) * LINE;
+    }
+    // Strike queue: wait for the carriage (and sheet) to arrive, then fire the next type bar.
+    const gap = (o.demo ? 0.1 : 0.06) / o.speed;
+    let guard = 0;
+    while (queue.length && (reduce || time - lastStrike >= gap) && guard++ < 400) {
+      const it = queue[0];
+      if (it.el && it.el.dataset.gone) { queue.shift(); continue; }
+      const tx = colX(it.col), ty = -it.line * LINE;
+      const rl = roll[it.sheet];
+      spring.to = tx;
+      rl.to = ty;
+      if (reduce || (Math.abs(spring.x - tx) < 1.4 && Math.abs(rl.y - ty) < 1.4)) { queue.shift(); strike(it); }
+      if (!reduce) break;
+    }
+    // Springs: a stiff, slightly under-damped escapement step; a softer push for a carriage return.
+    const far = Math.abs(spring.to - spring.x) > PITCH * 2.5;
+    if (reduce || dt === 0) {
+      if (reduce) { spring.x = spring.to; spring.v = 0; roll.form.y = roll.form.to; roll.note.y = roll.note.to; }
+    } else {
+      const k = far ? 90 * o.speed : 1700 * o.speed;
+      const z = far ? 0.82 : 0.5;
+      spring.v += ((spring.to - spring.x) * k - spring.v * 2 * Math.sqrt(k) * z) * dt;
+      spring.x += spring.v * dt;
+      (["form", "note"] as Sheet[]).forEach((s) => {
+        const r = roll[s];
+        const before = r.y;
+        r.v += ((r.to - r.y) * r.k - r.v * 2 * Math.sqrt(r.k) * 0.9) * dt;
+        r.y += r.v * dt;
+        knurl += r.y - before;
+      });
+    }
+    // Only touch the DOM when something actually moved, so an idle machine costs nothing.
+    const cxs = "translateX(" + ((spring.x / VW) * 100).toFixed(3) + "%)";
+    if (cxs !== drawn.car) { drawn.car = cxs; car.style.transform = cxs; carH.style.transform = cxs; }
+    const fys = roll.form.y.toFixed(2);
+    if (fys !== drawn.form) {
+      drawn.form = fys;
+      sheets.form.setAttribute("transform", "translate(0 " + fys + ")");
+      rollH.style.transform = "translateY(" + ((roll.form.y / VH) * 100).toFixed(3) + "%)";
+    }
+    const nys = roll.note.y.toFixed(2);
+    if (nys !== drawn.note) { drawn.note = nys; sheets.note.setAttribute("transform", "translate(0 " + nys + ")"); }
+    const kn = "translate(0 " + ((((knurl * 0.5) % 5) + 5) % 5).toFixed(1) + ")";
+    if (kn !== drawn.knurl) { drawn.knurl = kn; knurls.forEach((g) => g.setAttribute("transform", kn)); }
+    // Type bars, keys and the ribbon vibrator.
+    let up = false;
+    for (let i = strikes.length - 1; i >= 0; i--) {
+      const s = strikes[i];
+      const dur = 0.15 / o.speed;
+      const u = (time - s.t0) / dur;
+      const down = u < 0.55;
+      s.keys.forEach((k) => k.classList.toggle("is-down", down));
+      if (s.bar >= 0) {
+        const th = u >= 1 ? 0 : u < 0.25 ? Math.PI * Math.pow(u / 0.25, 1.6) : Math.PI * (1 - Math.pow((u - 0.25) / 0.75, 0.7));
+        drawBar(s.bar, Math.max(0, th));
+        if (u < 0.5) up = true;
+      }
+      if (u >= 1) { s.keys.forEach((k) => k.classList.remove("is-down")); strikes.splice(i, 1); }
+    }
+    if (vib.classList.contains("is-up") !== up) vib.classList.toggle("is-up", up);
+    if (idle.length && !queue.length && !strikes.length && Math.abs(spring.to - spring.x) < 0.8) {
+      const fns = idle.splice(0, idle.length);
+      fns.forEach((f) => f());
+    }
+  });
+
+  // Card thumbnails: a sample address is typed, the carriage is returned and the machine types its reply.
+  if (o.demo) {
+    const sample = "reader@example.com";
+    if (reduce) {
+      input.value = sample;
+      syncEmail();
+    } else {
+      const cycle = () => {
+        sample.split("").forEach((_, i) => at(0.8 + i * 0.17, () => { input.value = sample.slice(0, i + 1); syncEmail(); }));
+        at(0.8 + sample.length * 0.17 + 0.7, submit);
+        at(0.8 + sample.length * 0.17 + 7.2, reset);
+        at(0.8 + sample.length * 0.17 + 8.6, cycle);
+      };
+      cycle();
+    }
+  }
+  return () => cleanups.forEach((f) => f());
+}
+
+export interface TypewriterSignupProps {
+  /** Called with the validated email address when the carriage is returned. Return (or resolve) false to show the ''not sent'' message typed in red. */
+  onSubmit?: (detail: string) => boolean | void | Promise<boolean | void>;
+  /** Extra class names for the root element. */
+  className?: string;
+}
+
+export function TypewriterSignup({ onSubmit, className }: TypewriterSignupProps) {
+  const ref = useRef<HTMLElement>(null);
+  const handlers = useRef<Omit<TypewriterSignupProps, "className">>({});
+
+  useEffect(() => {
+    handlers.current = { onSubmit };
+  });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (className) el.classList.add(...className.split(/\s+/).filter(Boolean));
+    const emit: Emit = (name, detail) => {
+      if (name === "submit") return handlers.current.onSubmit?.(detail as string);
+      return undefined;
+    };
+    return run(el, OPTIONS, emit);
+  }, [className]);
+
+  return (
+    <section ref={ref} className="dl-typewriter" aria-label="Newsletter signup" style={{ "--tw-enamel": "#3c5f5c", "--tw-enamel-hi": "#678280", "--tw-enamel-lo": "#253b39", "--tw-enamel-deep": "#121d1c", "--tw-desk": "#3b281b", "--tw-desk-hi": "#56463b", "--tw-desk-lo": "#1b120c", "--tw-lamp": "rgba(206,173,127,0.42)", "--tw-paper": "#f4f1e9", "--tw-paper-hi": "#fbfaf6", "--tw-paper-lo": "#e6e1d5", "--tw-ink": "#1b1a1f", "--tw-red": "#b0231b", "--tw-type": "\"Courier Prime\", \"American Typewriter\", \"Courier New\", Courier, ui-monospace, monospace", "--tw-text": "#f6efe3", "--tw-muted": "#d9ccb9", "--tw-btn-ink": "#fbf6ec" } as CSSProperties}>
+      <style>{CSS}</style>
+      <form className="tw-form">
+        <div className="tw-machine">
+          <svg className="tw-svg tw-svg-back" viewBox="0 0 1100 730" aria-hidden="true">
+            <defs>
+              <linearGradient id="tw-enamel" x1="0" y1="0" x2="0.35" y2="1">
+                <stop offset="0" stopColor="var(--tw-enamel-hi)" />
+                <stop offset="0.45" stopColor="var(--tw-enamel)" />
+                <stop offset="1" stopColor="var(--tw-enamel-lo)" />
+              </linearGradient>
+              <linearGradient id="tw-face" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--tw-enamel-lo)" />
+                <stop offset="1" stopColor="var(--tw-enamel-deep)" />
+              </linearGradient>
+              <linearGradient id="tw-bed" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#0d0f10" />
+                <stop offset="0.12" stopColor="#1d2123" />
+                <stop offset="1" stopColor="#272c2e" />
+              </linearGradient>
+              <linearGradient id="tw-chrome" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#fbfcfd" />
+                <stop offset="0.35" stopColor="#a7adb2" />
+                <stop offset="0.55" stopColor="#eef0f1" />
+                <stop offset="0.8" stopColor="#6a7075" />
+                <stop offset="1" stopColor="#c9ced2" />
+              </linearGradient>
+              <linearGradient id="tw-chrome-r" x1="0" y1="0" x2="0.3" y2="1">
+                <stop offset="0" stopColor="#f5f7f8" />
+                <stop offset="0.5" stopColor="#8d9398" />
+                <stop offset="1" stopColor="#3c4145" />
+              </linearGradient>
+              <radialGradient id="tw-glass" cx="0.4" cy="0.32" r="0.75">
+                <stop offset="0" stopColor="#4d5156" />
+                <stop offset="0.55" stopColor="#202326" />
+                <stop offset="1" stopColor="#0b0c0e" />
+              </radialGradient>
+              <linearGradient id="tw-platen" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#0b0b0c" />
+                <stop offset="0.2" stopColor="#2a2a2d" />
+                <stop offset="0.33" stopColor="#66676b" />
+                <stop offset="0.45" stopColor="#2b2b2e" />
+                <stop offset="1" stopColor="#09090a" />
+              </linearGradient>
+              <linearGradient id="tw-wrap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#000" stopOpacity={0.28} />
+                <stop offset="0.3" stopColor="#000" stopOpacity={0} />
+                <stop offset="0.55" stopColor="#fff" stopOpacity={0.18} />
+                <stop offset="0.75" stopColor="#000" stopOpacity={0.06} />
+                <stop offset="1" stopColor="#000" stopOpacity={0.5} />
+              </linearGradient>
+              <linearGradient id="tw-bakelite" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#101012" />
+                <stop offset="0.3" stopColor="#3a3a3e" />
+                <stop offset="0.5" stopColor="#18181a" />
+                <stop offset="1" stopColor="#050506" />
+              </linearGradient>
+              <linearGradient id="tw-paper" x1="0" y1="0" x2="0.2" y2="1">
+                <stop offset="0" stopColor="var(--tw-paper-hi)" />
+                <stop offset="0.3" stopColor="var(--tw-paper)" />
+                <stop offset="1" stopColor="var(--tw-paper-lo)" />
+              </linearGradient>
+              <linearGradient id="tw-table" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="var(--tw-enamel-lo)" />
+                <stop offset="1" stopColor="var(--tw-enamel)" />
+              </linearGradient>
+              <radialGradient id="tw-cavity" cx="0.5" cy="0" r="1">
+                <stop offset="0" stopColor="#020303" />
+                <stop offset="0.7" stopColor="#0f1213" />
+                <stop offset="1" stopColor="#22282a" />
+              </radialGradient>
+              <radialGradient id="tw-spool" cx="0.4" cy="0.35" r="0.7">
+                <stop offset="0" stopColor="#f2f4f5" />
+                <stop offset="0.6" stopColor="#9ba1a6" />
+                <stop offset="1" stopColor="#454a4e" />
+              </radialGradient>
+              <radialGradient id="tw-shade">
+                <stop offset="0" stopColor="#080402" stopOpacity={0.82} />
+                <stop offset="0.55" stopColor="#080402" stopOpacity={0.45} />
+                <stop offset="1" stopColor="#080402" stopOpacity={0} />
+              </radialGradient>
+              <radialGradient id="tw-kshade">
+                <stop offset="0" stopColor="#000" stopOpacity={0.7} />
+                <stop offset="0.6" stopColor="#000" stopOpacity={0.35} />
+                <stop offset="1" stopColor="#000" stopOpacity={0} />
+              </radialGradient>
+              <filter id="tw-ink" x="-5%" y="-20%" width="110%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves={2} seed={4} result="n" />
+                <feDisplacementMap in="SourceGraphic" in2="n" scale={1.6} xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+              <clipPath id="tw-sheet-clip">
+                <rect x={-400} y={-1200} width={1900} height={1522} />
+              </clipPath>
+              <clipPath id="tw-knob-l">
+                <rect x={190} y={262} width={30} height={64} rx={9} />
+              </clipPath>
+              <clipPath id="tw-knob-r">
+                <rect x={880} y={262} width={30} height={64} rx={9} />
+              </clipPath>
+            </defs>
+            <ellipse cx={568} cy={708} rx={520} ry={56} fill="url(#tw-shade)" />
+            <ellipse cx={556} cy={714} rx={456} ry={16} fill="url(#tw-shade)" />
+            <path d="M240 318 H860 Q905 318 916 360 L986 640 Q996 690 946 690 H154 Q104 690 114 640 L184 360 Q195 318 240 318 Z" transform="translate(0 24)" fill="url(#tw-face)" />
+            <path d="M240 318 H860 Q905 318 916 360 L986 640 Q996 690 946 690 H154 Q104 690 114 640 L184 360 Q195 318 240 318 Z" fill="url(#tw-enamel)" />
+            <path d="M196 352 Q206 324 244 322 H700" fill="none" stroke="rgba(255,255,255,.4)" strokeWidth={2} strokeLinecap="round" />
+            <path d="M150 640 L186 380" fill="none" stroke="rgba(255,255,255,.1)" strokeWidth={7} strokeLinecap="round" />
+            <text className="tw-badge" x={550} y={708} textAnchor="middle">Alder 32</text>
+            <path d="M306 336 A244 108 0 0 0 794 336 Z" fill="url(#tw-cavity)" />
+            <path d="M306 336 A244 108 0 0 0 794 336" fill="none" stroke="rgba(255,255,255,.22)" strokeWidth={1.5} />
+            <path d="M445 346 A105 44.1 0 0 0 655 346" fill="none" stroke="url(#tw-chrome)" strokeWidth={5} />
+            <g>
+              <ellipse cx={254} cy={394} rx={56} ry={28} fill="url(#tw-kshade)" />
+              <ellipse cx={250} cy={386} rx={44} ry={20} fill="url(#tw-spool)" />
+              <ellipse cx={250} cy={386} rx={30} ry={13} fill="var(--tw-ink)" />
+              <ellipse cx={250} cy={386} rx={30} ry={13} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={1} />
+              <ellipse cx={250} cy={386} rx={7} ry={3.4} fill="url(#tw-chrome)" />
+            </g>
+            <g>
+              <ellipse cx={854} cy={394} rx={56} ry={28} fill="url(#tw-kshade)" />
+              <ellipse cx={850} cy={386} rx={44} ry={20} fill="url(#tw-spool)" />
+              <ellipse cx={850} cy={386} rx={30} ry={13} fill="var(--tw-ink)" />
+              <ellipse cx={850} cy={386} rx={30} ry={13} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth={1} />
+              <ellipse cx={850} cy={386} rx={7} ry={3.4} fill="url(#tw-chrome)" />
+            </g>
+            <path className="tw-ribbon-run" d="M250 380 L476 306 H624 L850 380" />
+          </svg>
+          <svg className="tw-svg tw-svg-car" viewBox="0 0 1100 730" aria-hidden="true">
+            <g className="tw-car">
+              <path d="M310 128 H790 L812 270 H288 Z" fill="url(#tw-table)" />
+              <path d="M310 128 H790" stroke="rgba(255,255,255,.3)" strokeWidth={1.5} />
+              <rect x={240} y={266} width={620} height={56} rx={6} fill="url(#tw-platen)" />
+              <g clipPath="url(#tw-sheet-clip)">
+                <g className="tw-roll tw-roll-form">
+                  <rect x={324} y={20} width={452} height={600} rx={6} fill="rgba(20,14,8,.1)" />
+                  <rect x={327} y={23} width={446} height={600} rx={3} fill="rgba(20,14,8,.16)" />
+                  <rect x={330} y={26} width={440} height={600} fill="url(#tw-paper)" />
+                  <rect x={330} y={26} width={440} height={3} fill="rgba(255,255,255,.8)" />
+                  <text className="tw-mast" x={550} y={92} textAnchor="middle">The Sunday Carbon</text>
+                  <text className="tw-tag" x={550} y={122} textAnchor="middle">
+                    One unhurried letter about writing, every Sunday morning.
+                  </text>
+                  <line x1={374} y1={144} x2={726} y2={144} className="tw-rule" />
+                  <line x1={374} y1={148} x2={726} y2={148} className="tw-rule tw-rule-thin" />
+                  <text className="tw-printed" x={396} y={264}>Email address</text>
+                  <text className="tw-printed tw-sample" x={396} y={290}>{"you@example.com"}</text>
+                  <line x1={396} y1={296} x2={704} y2={296} className="tw-rule tw-dots" />
+                  <g className="tw-type tw-type-form" filter="url(#tw-ink)" />
+                </g>
+                <g className="tw-roll tw-roll-note">
+                  <rect x={324} y={20} width={452} height={600} rx={6} fill="rgba(20,14,8,.1)" />
+                  <rect x={327} y={23} width={446} height={600} rx={3} fill="rgba(20,14,8,.16)" />
+                  <rect x={330} y={26} width={440} height={600} fill="url(#tw-paper)" />
+                  <rect x={330} y={26} width={440} height={3} fill="rgba(255,255,255,.8)" />
+                  <text className="tw-mast tw-mast-sm" x={550} y={104} textAnchor="middle">The Sunday Carbon</text>
+                  <line x1={430} y1={120} x2={670} y2={120} className="tw-rule tw-rule-thin" />
+                  <g className="tw-type tw-type-note" filter="url(#tw-ink)" />
+                </g>
+              </g>
+              <rect className="tw-wrap" x={330} y={266} width={440} height={56} fill="url(#tw-wrap)" />
+              <rect x={224} y={256} width={18} height={76} rx={4} fill="url(#tw-face)" />
+              <rect x={858} y={256} width={18} height={76} rx={4} fill="url(#tw-face)" />
+              <g>
+                <rect x={190} y={262} width={30} height={64} rx={9} fill="url(#tw-bakelite)" />
+                <g clipPath="url(#tw-knob-l)">
+                  <g className="tw-knurl">
+                    <rect x={190} y={244} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={249} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={254} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={259} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={264} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={269} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={274} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={279} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={284} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={289} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={294} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={299} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={304} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={309} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={314} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={319} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={324} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={190} y={329} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                  </g>
+                </g>
+                <rect x={194} y={266} width={7} height={56} rx={3.5} fill="rgba(255,255,255,.1)" />
+              </g>
+              <g>
+                <rect x={880} y={262} width={30} height={64} rx={9} fill="url(#tw-bakelite)" />
+                <g clipPath="url(#tw-knob-r)">
+                  <g className="tw-knurl">
+                    <rect x={880} y={244} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={249} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={254} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={259} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={264} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={269} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={274} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={279} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={284} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={289} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={294} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={299} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={304} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={309} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={314} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={319} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={324} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                    <rect x={880} y={329} width={30} height={1.6} fill="rgba(255,255,255,.09)" />
+                  </g>
+                </g>
+                <rect x={884} y={266} width={7} height={56} rx={3.5} fill="rgba(255,255,255,.1)" />
+              </g>
+              <rect x={250} y={322} width={600} height={12} fill="url(#tw-chrome)" />
+              <line x1={269.5} y1={322} x2={269.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={280.5} y1={322} x2={280.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={291.5} y1={322} x2={291.5} y2={330} stroke="#2b2d31" strokeWidth={1.2} />
+              <line x1={302.5} y1={322} x2={302.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={313.5} y1={322} x2={313.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={324.5} y1={322} x2={324.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={335.5} y1={322} x2={335.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={346.5} y1={322} x2={346.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={357.5} y1={322} x2={357.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={368.5} y1={322} x2={368.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={379.5} y1={322} x2={379.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={390.5} y1={322} x2={390.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={401.5} y1={322} x2={401.5} y2={330} stroke="#2b2d31" strokeWidth={1.2} />
+              <text className="tw-scale-n" x={403.5} y={332.6}>0</text>
+              <line x1={412.5} y1={322} x2={412.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={423.5} y1={322} x2={423.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={434.5} y1={322} x2={434.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={445.5} y1={322} x2={445.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={456.5} y1={322} x2={456.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={467.5} y1={322} x2={467.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={478.5} y1={322} x2={478.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={489.5} y1={322} x2={489.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={500.5} y1={322} x2={500.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={511.5} y1={322} x2={511.5} y2={330} stroke="#2b2d31" strokeWidth={1.2} />
+              <text className="tw-scale-n" x={513.5} y={332.6}>10</text>
+              <line x1={522.5} y1={322} x2={522.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={533.5} y1={322} x2={533.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={544.5} y1={322} x2={544.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={555.5} y1={322} x2={555.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={566.5} y1={322} x2={566.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={577.5} y1={322} x2={577.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={588.5} y1={322} x2={588.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={599.5} y1={322} x2={599.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={610.5} y1={322} x2={610.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={621.5} y1={322} x2={621.5} y2={330} stroke="#2b2d31" strokeWidth={1.2} />
+              <text className="tw-scale-n" x={623.5} y={332.6}>20</text>
+              <line x1={632.5} y1={322} x2={632.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={643.5} y1={322} x2={643.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={654.5} y1={322} x2={654.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={665.5} y1={322} x2={665.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={676.5} y1={322} x2={676.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={687.5} y1={322} x2={687.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={698.5} y1={322} x2={698.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={709.5} y1={322} x2={709.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={720.5} y1={322} x2={720.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={731.5} y1={322} x2={731.5} y2={330} stroke="#2b2d31" strokeWidth={1.2} />
+              <text className="tw-scale-n" x={733.5} y={332.6}>30</text>
+              <line x1={742.5} y1={322} x2={742.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={753.5} y1={322} x2={753.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={764.5} y1={322} x2={764.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={775.5} y1={322} x2={775.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={786.5} y1={322} x2={786.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={797.5} y1={322} x2={797.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={808.5} y1={322} x2={808.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={819.5} y1={322} x2={819.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={830.5} y1={322} x2={830.5} y2={326} stroke="#2b2d31" strokeWidth={0.8} />
+              <line x1={841.5} y1={322} x2={841.5} y2={330} stroke="#2b2d31" strokeWidth={1.2} />
+              <text className="tw-scale-n" x={843.5} y={332.6}>40</text>
+              <rect x={246} y={200.5} width={608} height={3} rx={1.5} fill="url(#tw-chrome)" />
+              <rect x={418} y={199} width={26} height={6} rx={3} fill="#1b1b1d" />
+              <rect x={656} y={199} width={26} height={6} rx={3} fill="#1b1b1d" />
+              <path d="M246 202 L232 262" stroke="url(#tw-chrome)" strokeWidth={4} />
+              <path d="M854 202 L868 262" stroke="url(#tw-chrome)" strokeWidth={4} />
+              <g className="tw-lever">
+                <path d="M232 278 C200 262 178 236 164 206" fill="none" stroke="rgba(0,0,0,.35)" strokeWidth={11} strokeLinecap="round" transform="translate(4 6)" />
+                <path d="M232 278 C200 262 178 236 164 206" fill="none" stroke="url(#tw-chrome)" strokeWidth={9} strokeLinecap="round" />
+                <circle cx={160} cy={198} r={14} fill="url(#tw-bakelite)" />
+                <ellipse cx={156} cy={192} rx={6} ry={3.6} fill="rgba(255,255,255,.28)" />
+              </g>
+            </g>
+          </svg>
+          <svg className="tw-svg tw-svg-front" viewBox="0 0 1100 730" aria-hidden="true">
+            <g className="tw-guide">
+              <path d="M520 314 L528 296 M580 314 L572 296" stroke="url(#tw-chrome)" strokeWidth={3} strokeLinecap="round" />
+              <g className="tw-vib">
+                <rect x={476} y={302} width={148} height={4} fill="var(--tw-ink)" />
+                <rect x={476} y={306} width={148} height={4} fill="var(--tw-red)" />
+                <path d="M530 300 h40 v12 h-40z" fill="none" stroke="url(#tw-chrome)" strokeWidth={2.2} />
+              </g>
+              <path className="tw-pointer" d="M550 313 l5 9 h-10z" />
+            </g>
+            <g className="tw-bars">
+              <g className="tw-bar">
+                <line className="tw-arm" x1={649.9} y1={359.6} x2={749.7} y2={373.3} />
+                <line className="tw-slug" x1={735.7} y1={371.3} x2={749.7} y2={373.3} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={646.7} y1={363.2} x2={743.4} y2={380.4} />
+                <line className="tw-slug" x1={729.8} y1={378} x2={743.4} y2={380.4} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={642.8} y1={366.7} x2={735.5} y2={387.3} />
+                <line className="tw-slug" x1={722.5} y1={384.4} x2={735.5} y2={387.3} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={638.2} y1={370} x2={726.3} y2={393.9} />
+                <line className="tw-slug" x1={714} y1={390.6} x2={726.3} y2={393.9} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={632.9} y1={373.1} x2={715.8} y2={400.1} />
+                <line className="tw-slug" x1={704.2} y1={396.3} x2={715.8} y2={400.1} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={627} y1={376} x2={704} y2={406} />
+                <line className="tw-slug" x1={693.2} y1={401.8} x2={704} y2={406} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={620.5} y1={378.7} x2={691.1} y2={411.3} />
+                <line className="tw-slug" x1={681.2} y1={406.8} x2={691.1} y2={411.3} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={613.5} y1={381.1} x2={677.1} y2={416.2} />
+                <line className="tw-slug" x1={668.2} y1={411.3} x2={677.1} y2={416.2} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={606.1} y1={383.3} x2={662.1} y2={420.6} />
+                <line className="tw-slug" x1={654.3} y1={415.4} x2={662.1} y2={420.6} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={598.2} y1={385.2} x2={646.4} y2={424.4} />
+                <line className="tw-slug" x1={639.6} y1={418.9} x2={646.4} y2={424.4} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={589.9} y1={386.8} x2={629.8} y2={427.6} />
+                <line className="tw-slug" x1={624.2} y1={421.9} x2={629.8} y2={427.6} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={581.4} y1={388.1} x2={612.7} y2={430.2} />
+                <line className="tw-slug" x1={608.3} y1={424.3} x2={612.7} y2={430.2} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={572.6} y1={389.1} x2={595.1} y2={432.1} />
+                <line className="tw-slug" x1={592} y1={426.1} x2={595.1} y2={432.1} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={563.6} y1={389.7} x2={577.2} y2={433.5} />
+                <line className="tw-slug" x1={575.3} y1={427.3} x2={577.2} y2={433.5} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={554.5} y1={390.1} x2={559.1} y2={434.1} />
+                <line className="tw-slug" x1={558.5} y1={427.9} x2={559.1} y2={434.1} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={545.5} y1={390.1} x2={540.9} y2={434.1} />
+                <line className="tw-slug" x1={541.5} y1={427.9} x2={540.9} y2={434.1} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={536.4} y1={389.7} x2={522.8} y2={433.5} />
+                <line className="tw-slug" x1={524.7} y1={427.3} x2={522.8} y2={433.5} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={527.4} y1={389.1} x2={504.9} y2={432.1} />
+                <line className="tw-slug" x1={508} y1={426.1} x2={504.9} y2={432.1} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={518.6} y1={388.1} x2={487.3} y2={430.2} />
+                <line className="tw-slug" x1={491.7} y1={424.3} x2={487.3} y2={430.2} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={510.1} y1={386.8} x2={470.2} y2={427.6} />
+                <line className="tw-slug" x1={475.8} y1={421.9} x2={470.2} y2={427.6} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={501.8} y1={385.2} x2={453.6} y2={424.4} />
+                <line className="tw-slug" x1={460.4} y1={418.9} x2={453.6} y2={424.4} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={493.9} y1={383.3} x2={437.9} y2={420.6} />
+                <line className="tw-slug" x1={445.7} y1={415.4} x2={437.9} y2={420.6} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={486.5} y1={381.1} x2={422.9} y2={416.2} />
+                <line className="tw-slug" x1={431.8} y1={411.3} x2={422.9} y2={416.2} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={479.5} y1={378.7} x2={408.9} y2={411.3} />
+                <line className="tw-slug" x1={418.8} y1={406.8} x2={408.9} y2={411.3} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={473} y1={376} x2={396} y2={406} />
+                <line className="tw-slug" x1={406.8} y1={401.8} x2={396} y2={406} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={467.1} y1={373.1} x2={384.2} y2={400.1} />
+                <line className="tw-slug" x1={395.8} y1={396.3} x2={384.2} y2={400.1} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={461.8} y1={370} x2={373.7} y2={393.9} />
+                <line className="tw-slug" x1={386} y1={390.6} x2={373.7} y2={393.9} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={457.2} y1={366.7} x2={364.5} y2={387.3} />
+                <line className="tw-slug" x1={377.5} y1={384.4} x2={364.5} y2={387.3} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={453.3} y1={363.2} x2={356.6} y2={380.4} />
+                <line className="tw-slug" x1={370.2} y1={378} x2={356.6} y2={380.4} />
+              </g>
+              <g className="tw-bar">
+                <line className="tw-arm" x1={450.1} y1={359.6} x2={350.3} y2={373.3} />
+                <line className="tw-slug" x1={364.3} y1={371.3} x2={350.3} y2={373.3} />
+              </g>
+            </g>
+            <path d="M206 450 H894 L934 638 Q940 664 912 664 H188 Q160 664 166 638 Z" fill="url(#tw-bed)" />
+            <path d="M206 450 H894" stroke="rgba(255,255,255,.25)" strokeWidth={1.4} />
+            <g className="tw-keys">
+              <g className="tw-key" data-k="1">
+                <ellipse className="tw-kshadow" cx={307.8} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={302.6} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={304.8} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={304.8} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={300.5} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={304.8} y={478.6} textAnchor="middle">1</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k={"2 @"}>
+                <ellipse className="tw-kshadow" cx={351.3} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={346.1} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={348.3} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={348.3} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={344} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={348.3} y={478.6} textAnchor="middle">2</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="3">
+                <ellipse className="tw-kshadow" cx={394.8} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={389.6} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={391.8} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={391.8} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={387.5} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={391.8} y={478.6} textAnchor="middle">3</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="4">
+                <ellipse className="tw-kshadow" cx={438.3} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={433.1} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={435.3} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={435.3} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={431} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={435.3} y={478.6} textAnchor="middle">4</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="5">
+                <ellipse className="tw-kshadow" cx={481.8} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={476.6} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={478.8} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={478.8} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={474.5} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={478.8} y={478.6} textAnchor="middle">5</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="6">
+                <ellipse className="tw-kshadow" cx={525.3} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={520.1} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={522.3} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={522.3} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={518} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={522.3} y={478.6} textAnchor="middle">6</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="7">
+                <ellipse className="tw-kshadow" cx={568.8} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={563.6} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={565.8} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={565.8} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={561.5} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={565.8} y={478.6} textAnchor="middle">7</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="8">
+                <ellipse className="tw-kshadow" cx={612.3} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={607.1} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={609.3} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={609.3} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={605} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={609.3} y={478.6} textAnchor="middle">8</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="9">
+                <ellipse className="tw-kshadow" cx={655.8} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={650.6} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={652.8} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={652.8} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={648.5} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={652.8} y={478.6} textAnchor="middle">9</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="0">
+                <ellipse className="tw-kshadow" cx={699.3} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={694.1} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={696.3} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={696.3} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={692} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={696.3} y={478.6} textAnchor="middle">0</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="- _">
+                <ellipse className="tw-kshadow" cx={742.8} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={737.6} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={739.8} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={739.8} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={735.5} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={739.8} y={478.6} textAnchor="middle">{"-"}</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="= +">
+                <ellipse className="tw-kshadow" cx={786.3} cy={495.4} rx={15.8} ry={8.9} />
+                <rect x={781.1} y={474} width={4.4} height={20.4} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={783.3} cy={477} rx={17.1} ry={14} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={783.3} cy={474} rx={15.5} ry={12.4} fill="url(#tw-glass)" />
+                  <ellipse cx={779} cy={468.8} rx={7.8} ry={2.7} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={783.3} y={478.6} textAnchor="middle">{"="}</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="q">
+                <ellipse className="tw-kshadow" cx={327} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={321.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={324} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={324} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={319.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={324} y={519.6} textAnchor="middle">Q</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="w">
+                <ellipse className="tw-kshadow" cx={373} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={367.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={370} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={370} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={365.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={370} y={519.6} textAnchor="middle">W</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="e">
+                <ellipse className="tw-kshadow" cx={419} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={413.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={416} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={416} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={411.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={416} y={519.6} textAnchor="middle">E</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="r">
+                <ellipse className="tw-kshadow" cx={465} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={459.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={462} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={462} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={457.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={462} y={519.6} textAnchor="middle">R</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="t">
+                <ellipse className="tw-kshadow" cx={511} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={505.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={508} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={508} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={503.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={508} y={519.6} textAnchor="middle">T</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="y">
+                <ellipse className="tw-kshadow" cx={557} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={551.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={554} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={554} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={549.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={554} y={519.6} textAnchor="middle">Y</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="u">
+                <ellipse className="tw-kshadow" cx={603} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={597.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={600} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={600} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={595.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={600} y={519.6} textAnchor="middle">U</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="i">
+                <ellipse className="tw-kshadow" cx={649} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={643.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={646} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={646} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={641.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={646} y={519.6} textAnchor="middle">I</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="o">
+                <ellipse className="tw-kshadow" cx={695} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={689.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={692} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={692} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={687.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={692} y={519.6} textAnchor="middle">O</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="p">
+                <ellipse className="tw-kshadow" cx={741} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={735.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={738} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={738} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={733.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={738} y={519.6} textAnchor="middle">P</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k={"''"}>
+                <ellipse className="tw-kshadow" cx={787} cy={537.2} rx={16.8} ry={9.5} />
+                <rect x={781.8} y={515} width={4.4} height={21.2} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={784} cy={518} rx={18.1} ry={14.8} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={784} cy={515} rx={16.5} ry={13.2} fill="url(#tw-glass)" />
+                  <ellipse cx={779.4} cy={509.5} rx={8.3} ry={2.9} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={784} y={519.6} textAnchor="middle">{"''"}</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="a">
+                <ellipse className="tw-kshadow" cx={344.8} cy={580} rx={17.9} ry={10.1} />
+                <rect x={339.6} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={341.8} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={341.8} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={336.9} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={341.8} y={561.6} textAnchor="middle">A</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="s">
+                <ellipse className="tw-kshadow" cx={393.3} cy={580} rx={17.9} ry={10.1} />
+                <rect x={388.1} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={390.3} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={390.3} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={385.4} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={390.3} y={561.6} textAnchor="middle">S</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="d">
+                <ellipse className="tw-kshadow" cx={441.8} cy={580} rx={17.9} ry={10.1} />
+                <rect x={436.6} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={438.8} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={438.8} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={433.9} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={438.8} y={561.6} textAnchor="middle">D</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="f">
+                <ellipse className="tw-kshadow" cx={490.3} cy={580} rx={17.9} ry={10.1} />
+                <rect x={485.1} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={487.3} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={487.3} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={482.4} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={487.3} y={561.6} textAnchor="middle">F</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="g">
+                <ellipse className="tw-kshadow" cx={538.8} cy={580} rx={17.9} ry={10.1} />
+                <rect x={533.6} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={535.8} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={535.8} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={530.9} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={535.8} y={561.6} textAnchor="middle">G</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="h">
+                <ellipse className="tw-kshadow" cx={587.3} cy={580} rx={17.9} ry={10.1} />
+                <rect x={582.1} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={584.3} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={584.3} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={579.4} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={584.3} y={561.6} textAnchor="middle">H</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="j">
+                <ellipse className="tw-kshadow" cx={635.8} cy={580} rx={17.9} ry={10.1} />
+                <rect x={630.6} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={632.8} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={632.8} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={627.9} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={632.8} y={561.6} textAnchor="middle">J</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="k">
+                <ellipse className="tw-kshadow" cx={684.3} cy={580} rx={17.9} ry={10.1} />
+                <rect x={679.1} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={681.3} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={681.3} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={676.4} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={681.3} y={561.6} textAnchor="middle">K</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="l">
+                <ellipse className="tw-kshadow" cx={732.8} cy={580} rx={17.9} ry={10.1} />
+                <rect x={727.6} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={729.8} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={729.8} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={724.9} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={729.8} y={561.6} textAnchor="middle">L</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k=";">
+                <ellipse className="tw-kshadow" cx={781.3} cy={580} rx={17.9} ry={10.1} />
+                <rect x={776.1} y={557} width={4.4} height={22} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={778.3} cy={560} rx={19.1} ry={15.6} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={778.3} cy={557} rx={17.5} ry={14} fill="url(#tw-glass)" />
+                  <ellipse cx={773.4} cy={551.1} rx={8.8} ry={3.1} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={778.3} y={561.6} textAnchor="middle">{";"}</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="shift">
+                <ellipse className="tw-kshadow" cx={272.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={267.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={269.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={269.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={264.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <path d="M269.5 595 l6 6 h-3.4 v5 h-5.2 v-5 h-3.4z" fill="#ece4d3" />
+                </g>
+              </g>
+              <g className="tw-key" data-k="z">
+                <ellipse className="tw-kshadow" cx={323.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={318.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={320.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={320.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={315.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={320.5} y={605.6} textAnchor="middle">Z</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="x">
+                <ellipse className="tw-kshadow" cx={374.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={369.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={371.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={371.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={366.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={371.5} y={605.6} textAnchor="middle">X</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="c">
+                <ellipse className="tw-kshadow" cx={425.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={420.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={422.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={422.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={417.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={422.5} y={605.6} textAnchor="middle">C</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="v">
+                <ellipse className="tw-kshadow" cx={476.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={471.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={473.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={473.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={468.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={473.5} y={605.6} textAnchor="middle">V</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="b">
+                <ellipse className="tw-kshadow" cx={527.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={522.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={524.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={524.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={519.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={524.5} y={605.6} textAnchor="middle">B</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="n">
+                <ellipse className="tw-kshadow" cx={578.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={573.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={575.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={575.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={570.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={575.5} y={605.6} textAnchor="middle">N</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="m">
+                <ellipse className="tw-kshadow" cx={629.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={624.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={626.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={626.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={621.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={626.5} y={605.6} textAnchor="middle">M</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k=",">
+                <ellipse className="tw-kshadow" cx={680.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={675.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={677.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={677.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={672.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={677.5} y={605.6} textAnchor="middle">{","}</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k=".">
+                <ellipse className="tw-kshadow" cx={731.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={726.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={728.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={728.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={723.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={728.5} y={605.6} textAnchor="middle">{"."}</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="/">
+                <ellipse className="tw-kshadow" cx={782.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={777.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={779.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={779.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={774.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <text className="tw-legend" x={779.5} y={605.6} textAnchor="middle">{"/"}</text>
+                </g>
+              </g>
+              <g className="tw-key" data-k="shift">
+                <ellipse className="tw-kshadow" cx={833.5} cy={624.8} rx={18.9} ry={10.7} />
+                <rect x={828.3} y={601} width={4.4} height={22.8} fill="#15161a" />
+                <g className="tw-cap">
+                  <ellipse cx={830.5} cy={604} rx={20.1} ry={16.4} fill="url(#tw-chrome-r)" />
+                  <ellipse cx={830.5} cy={601} rx={18.5} ry={14.8} fill="url(#tw-glass)" />
+                  <ellipse cx={825.3} cy={594.8} rx={9.3} ry={3.3} fill="rgba(255,255,255,.16)" />
+                  <path d="M830.5 595 l6 6 h-3.4 v5 h-5.2 v-5 h-3.4z" fill="#ece4d3" />
+                </g>
+              </g>
+              <g className="tw-key" data-k="space">
+                <ellipse className="tw-kshadow" cx={554} cy={664} rx={162} ry={7} />
+                <rect x={438} y={646} width={5} height={14} fill="#15161a" />
+                <rect x={657} y={646} width={5} height={14} fill="#15161a" />
+                <g className="tw-cap">
+                  <rect x={392} y={636} width={316} height={14} rx={7} fill="url(#tw-chrome)" />
+                </g>
+              </g>
+            </g>
+          </svg>
+          <div className="tw-overlay">
+            <div className="tw-car-h">
+              <div className="tw-roll-h">
+                <input className="tw-input" id="tw-email" type="email" name="email" autoComplete="email" inputMode="email" enterKeyHint="send" spellCheck="false" maxLength={254} required placeholder={"you@example.com"} aria-describedby="tw-email-help tw-email-error" />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="tw-row">
+          <label className="tw-label" htmlFor="tw-email">Email address</label>
+          <span className="tw-help" id="tw-email-help">Type it on the sheet in the machine</span>
+          <button className="tw-btn tw-send" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 6v5a3 3 0 0 1-3 3H6" />
+              <path d="M9 10l-4 4 4 4" />
+            </svg>
+            <span>Send my address</span>
+          </button>
+          <button className="tw-btn tw-again" type="button" hidden>Feed a new sheet</button>
+        </div>
+        <p className="tw-sr tw-err" id="tw-email-error" />
+        <p className="tw-sr tw-status" role="status" aria-live="polite" />
+      </form>
+    </section>
+  );
+}
+
+export default TypewriterSignup;
+', NULL, '<!-- TypewriterSignup: an original DesignLike widget. Paste where it belongs.
+     Events (bubble from the root element): "typewriter-signup:submit" (Called with the validated email address when the carriage is returned. Return (or resolve) false to show the ''not sent'' message typed in red.) -->
+<section class="dl-typewriter" aria-label="Newsletter signup" style="--tw-enamel: #3c5f5c; --tw-enamel-hi: #678280; --tw-enamel-lo: #253b39; --tw-enamel-deep: #121d1c; --tw-desk: #3b281b; --tw-desk-hi: #56463b; --tw-desk-lo: #1b120c; --tw-lamp: rgba(206,173,127,0.42); --tw-paper: #f4f1e9; --tw-paper-hi: #fbfaf6; --tw-paper-lo: #e6e1d5; --tw-ink: #1b1a1f; --tw-red: #b0231b; --tw-type: &quot;Courier Prime&quot;, &quot;American Typewriter&quot;, &quot;Courier New&quot;, Courier, ui-monospace, monospace; --tw-text: #f6efe3; --tw-muted: #d9ccb9; --tw-btn-ink: #fbf6ec"><form class="tw-form"><div class="tw-machine"><svg class="tw-svg tw-svg-back" viewBox="0 0 1100 730" aria-hidden="true"><defs><linearGradient id="tw-enamel" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="var(--tw-enamel-hi)"/><stop offset="0.45" stop-color="var(--tw-enamel)"/><stop offset="1" stop-color="var(--tw-enamel-lo)"/></linearGradient><linearGradient id="tw-face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tw-enamel-lo)"/><stop offset="1" stop-color="var(--tw-enamel-deep)"/></linearGradient><linearGradient id="tw-bed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d0f10"/><stop offset="0.12" stop-color="#1d2123"/><stop offset="1" stop-color="#272c2e"/></linearGradient><linearGradient id="tw-chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfcfd"/><stop offset="0.35" stop-color="#a7adb2"/><stop offset="0.55" stop-color="#eef0f1"/><stop offset="0.8" stop-color="#6a7075"/><stop offset="1" stop-color="#c9ced2"/></linearGradient><linearGradient id="tw-chrome-r" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#f5f7f8"/><stop offset="0.5" stop-color="#8d9398"/><stop offset="1" stop-color="#3c4145"/></linearGradient><radialGradient id="tw-glass" cx="0.4" cy="0.32" r="0.75"><stop offset="0" stop-color="#4d5156"/><stop offset="0.55" stop-color="#202326"/><stop offset="1" stop-color="#0b0c0e"/></radialGradient><linearGradient id="tw-platen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b0c"/><stop offset="0.2" stop-color="#2a2a2d"/><stop offset="0.33" stop-color="#66676b"/><stop offset="0.45" stop-color="#2b2b2e"/><stop offset="1" stop-color="#09090a"/></linearGradient><linearGradient id="tw-wrap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0.28"/><stop offset="0.3" stop-color="#000" stop-opacity="0"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.18"/><stop offset="0.75" stop-color="#000" stop-opacity="0.06"/><stop offset="1" stop-color="#000" stop-opacity="0.5"/></linearGradient><linearGradient id="tw-bakelite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101012"/><stop offset="0.3" stop-color="#3a3a3e"/><stop offset="0.5" stop-color="#18181a"/><stop offset="1" stop-color="#050506"/></linearGradient><linearGradient id="tw-paper" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="var(--tw-paper-hi)"/><stop offset="0.3" stop-color="var(--tw-paper)"/><stop offset="1" stop-color="var(--tw-paper-lo)"/></linearGradient><linearGradient id="tw-table" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tw-enamel-lo)"/><stop offset="1" stop-color="var(--tw-enamel)"/></linearGradient><radialGradient id="tw-cavity" cx="0.5" cy="0" r="1"><stop offset="0" stop-color="#020303"/><stop offset="0.7" stop-color="#0f1213"/><stop offset="1" stop-color="#22282a"/></radialGradient><radialGradient id="tw-spool" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#f2f4f5"/><stop offset="0.6" stop-color="#9ba1a6"/><stop offset="1" stop-color="#454a4e"/></radialGradient><radialGradient id="tw-shade"><stop offset="0" stop-color="#080402" stop-opacity="0.82"/><stop offset="0.55" stop-color="#080402" stop-opacity="0.45"/><stop offset="1" stop-color="#080402" stop-opacity="0"/></radialGradient><radialGradient id="tw-kshade"><stop offset="0" stop-color="#000" stop-opacity="0.7"/><stop offset="0.6" stop-color="#000" stop-opacity="0.35"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><filter id="tw-ink" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter><clipPath id="tw-sheet-clip"><rect x="-400" y="-1200" width="1900" height="1522"/></clipPath><clipPath id="tw-knob-l"><rect x="190" y="262" width="30" height="64" rx="9"/></clipPath><clipPath id="tw-knob-r"><rect x="880" y="262" width="30" height="64" rx="9"/></clipPath></defs><ellipse cx="568" cy="708" rx="520" ry="56" fill="url(#tw-shade)"/><ellipse cx="556" cy="714" rx="456" ry="16" fill="url(#tw-shade)"/><path d="M240 318 H860 Q905 318 916 360 L986 640 Q996 690 946 690 H154 Q104 690 114 640 L184 360 Q195 318 240 318 Z" transform="translate(0 24)" fill="url(#tw-face)"/><path d="M240 318 H860 Q905 318 916 360 L986 640 Q996 690 946 690 H154 Q104 690 114 640 L184 360 Q195 318 240 318 Z" fill="url(#tw-enamel)"/><path d="M196 352 Q206 324 244 322 H700" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" stroke-linecap="round"/><path d="M150 640 L186 380" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7" stroke-linecap="round"/><text class="tw-badge" x="550" y="708" text-anchor="middle">Alder 32</text><path d="M306 336 A244 108 0 0 0 794 336 Z" fill="url(#tw-cavity)"/><path d="M306 336 A244 108 0 0 0 794 336" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="1.5"/><path d="M445 346 A105 44.1 0 0 0 655 346" fill="none" stroke="url(#tw-chrome)" stroke-width="5"/><g><ellipse cx="254" cy="394" rx="56" ry="28" fill="url(#tw-kshade)"/><ellipse cx="250" cy="386" rx="44" ry="20" fill="url(#tw-spool)"/><ellipse cx="250" cy="386" rx="30" ry="13" fill="var(--tw-ink)"/><ellipse cx="250" cy="386" rx="30" ry="13" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/><ellipse cx="250" cy="386" rx="7" ry="3.4" fill="url(#tw-chrome)"/></g><g><ellipse cx="854" cy="394" rx="56" ry="28" fill="url(#tw-kshade)"/><ellipse cx="850" cy="386" rx="44" ry="20" fill="url(#tw-spool)"/><ellipse cx="850" cy="386" rx="30" ry="13" fill="var(--tw-ink)"/><ellipse cx="850" cy="386" rx="30" ry="13" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1"/><ellipse cx="850" cy="386" rx="7" ry="3.4" fill="url(#tw-chrome)"/></g><path class="tw-ribbon-run" d="M250 380 L476 306 H624 L850 380"/></svg><svg class="tw-svg tw-svg-car" viewBox="0 0 1100 730" aria-hidden="true"><g class="tw-car"><path d="M310 128 H790 L812 270 H288 Z" fill="url(#tw-table)"/><path d="M310 128 H790" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/><rect x="240" y="266" width="620" height="56" rx="6" fill="url(#tw-platen)"/><g clip-path="url(#tw-sheet-clip)"><g class="tw-roll tw-roll-form"><rect x="324" y="20" width="452" height="600" rx="6" fill="rgba(20,14,8,.1)"/><rect x="327" y="23" width="446" height="600" rx="3" fill="rgba(20,14,8,.16)"/><rect x="330" y="26" width="440" height="600" fill="url(#tw-paper)"/><rect x="330" y="26" width="440" height="3" fill="rgba(255,255,255,.8)"/><text class="tw-mast" x="550" y="92" text-anchor="middle">The Sunday Carbon</text><text class="tw-tag" x="550" y="122" text-anchor="middle">One unhurried letter about writing, every Sunday morning.</text><line x1="374" y1="144" x2="726" y2="144" class="tw-rule"/><line x1="374" y1="148" x2="726" y2="148" class="tw-rule tw-rule-thin"/><text class="tw-printed" x="396" y="264">Email address</text><text class="tw-printed tw-sample" x="396" y="290">you@example.com</text><line x1="396" y1="296" x2="704" y2="296" class="tw-rule tw-dots"/><g class="tw-type tw-type-form" filter="url(#tw-ink)"></g></g><g class="tw-roll tw-roll-note"><rect x="324" y="20" width="452" height="600" rx="6" fill="rgba(20,14,8,.1)"/><rect x="327" y="23" width="446" height="600" rx="3" fill="rgba(20,14,8,.16)"/><rect x="330" y="26" width="440" height="600" fill="url(#tw-paper)"/><rect x="330" y="26" width="440" height="3" fill="rgba(255,255,255,.8)"/><text class="tw-mast tw-mast-sm" x="550" y="104" text-anchor="middle">The Sunday Carbon</text><line x1="430" y1="120" x2="670" y2="120" class="tw-rule tw-rule-thin"/><g class="tw-type tw-type-note" filter="url(#tw-ink)"></g></g></g><rect class="tw-wrap" x="330" y="266" width="440" height="56" fill="url(#tw-wrap)"/><rect x="224" y="256" width="18" height="76" rx="4" fill="url(#tw-face)"/><rect x="858" y="256" width="18" height="76" rx="4" fill="url(#tw-face)"/><g><rect x="190" y="262" width="30" height="64" rx="9" fill="url(#tw-bakelite)"/><g clip-path="url(#tw-knob-l)"><g class="tw-knurl"><rect x="190" y="244" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="249" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="254" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="259" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="264" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="269" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="274" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="279" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="284" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="289" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="294" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="299" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="304" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="309" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="314" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="319" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="324" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="190" y="329" width="30" height="1.6" fill="rgba(255,255,255,.09)"/></g></g><rect x="194" y="266" width="7" height="56" rx="3.5" fill="rgba(255,255,255,.1)"/></g><g><rect x="880" y="262" width="30" height="64" rx="9" fill="url(#tw-bakelite)"/><g clip-path="url(#tw-knob-r)"><g class="tw-knurl"><rect x="880" y="244" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="249" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="254" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="259" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="264" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="269" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="274" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="279" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="284" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="289" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="294" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="299" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="304" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="309" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="314" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="319" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="324" width="30" height="1.6" fill="rgba(255,255,255,.09)"/><rect x="880" y="329" width="30" height="1.6" fill="rgba(255,255,255,.09)"/></g></g><rect x="884" y="266" width="7" height="56" rx="3.5" fill="rgba(255,255,255,.1)"/></g><rect x="250" y="322" width="600" height="12" fill="url(#tw-chrome)"/><line x1="269.5" y1="322" x2="269.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="280.5" y1="322" x2="280.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="291.5" y1="322" x2="291.5" y2="330" stroke="#2b2d31" stroke-width="1.2"/><line x1="302.5" y1="322" x2="302.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="313.5" y1="322" x2="313.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="324.5" y1="322" x2="324.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="335.5" y1="322" x2="335.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="346.5" y1="322" x2="346.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="357.5" y1="322" x2="357.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="368.5" y1="322" x2="368.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="379.5" y1="322" x2="379.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="390.5" y1="322" x2="390.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="401.5" y1="322" x2="401.5" y2="330" stroke="#2b2d31" stroke-width="1.2"/><text class="tw-scale-n" x="403.5" y="332.6">0</text><line x1="412.5" y1="322" x2="412.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="423.5" y1="322" x2="423.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="434.5" y1="322" x2="434.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="445.5" y1="322" x2="445.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="456.5" y1="322" x2="456.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="467.5" y1="322" x2="467.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="478.5" y1="322" x2="478.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="489.5" y1="322" x2="489.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="500.5" y1="322" x2="500.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="511.5" y1="322" x2="511.5" y2="330" stroke="#2b2d31" stroke-width="1.2"/><text class="tw-scale-n" x="513.5" y="332.6">10</text><line x1="522.5" y1="322" x2="522.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="533.5" y1="322" x2="533.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="544.5" y1="322" x2="544.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="555.5" y1="322" x2="555.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="566.5" y1="322" x2="566.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="577.5" y1="322" x2="577.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="588.5" y1="322" x2="588.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="599.5" y1="322" x2="599.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="610.5" y1="322" x2="610.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="621.5" y1="322" x2="621.5" y2="330" stroke="#2b2d31" stroke-width="1.2"/><text class="tw-scale-n" x="623.5" y="332.6">20</text><line x1="632.5" y1="322" x2="632.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="643.5" y1="322" x2="643.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="654.5" y1="322" x2="654.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="665.5" y1="322" x2="665.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="676.5" y1="322" x2="676.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="687.5" y1="322" x2="687.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="698.5" y1="322" x2="698.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="709.5" y1="322" x2="709.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="720.5" y1="322" x2="720.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="731.5" y1="322" x2="731.5" y2="330" stroke="#2b2d31" stroke-width="1.2"/><text class="tw-scale-n" x="733.5" y="332.6">30</text><line x1="742.5" y1="322" x2="742.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="753.5" y1="322" x2="753.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="764.5" y1="322" x2="764.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="775.5" y1="322" x2="775.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="786.5" y1="322" x2="786.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="797.5" y1="322" x2="797.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="808.5" y1="322" x2="808.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="819.5" y1="322" x2="819.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="830.5" y1="322" x2="830.5" y2="326" stroke="#2b2d31" stroke-width="0.8"/><line x1="841.5" y1="322" x2="841.5" y2="330" stroke="#2b2d31" stroke-width="1.2"/><text class="tw-scale-n" x="843.5" y="332.6">40</text><rect x="246" y="200.5" width="608" height="3" rx="1.5" fill="url(#tw-chrome)"/><rect x="418" y="199" width="26" height="6" rx="3" fill="#1b1b1d"/><rect x="656" y="199" width="26" height="6" rx="3" fill="#1b1b1d"/><path d="M246 202 L232 262" stroke="url(#tw-chrome)" stroke-width="4"/><path d="M854 202 L868 262" stroke="url(#tw-chrome)" stroke-width="4"/><g class="tw-lever"><path d="M232 278 C200 262 178 236 164 206" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="11" stroke-linecap="round" transform="translate(4 6)"/><path d="M232 278 C200 262 178 236 164 206" fill="none" stroke="url(#tw-chrome)" stroke-width="9" stroke-linecap="round"/><circle cx="160" cy="198" r="14" fill="url(#tw-bakelite)"/><ellipse cx="156" cy="192" rx="6" ry="3.6" fill="rgba(255,255,255,.28)"/></g></g></svg><svg class="tw-svg tw-svg-front" viewBox="0 0 1100 730" aria-hidden="true"><g class="tw-guide"><path d="M520 314 L528 296 M580 314 L572 296" stroke="url(#tw-chrome)" stroke-width="3" stroke-linecap="round"/><g class="tw-vib"><rect x="476" y="302" width="148" height="4" fill="var(--tw-ink)"/><rect x="476" y="306" width="148" height="4" fill="var(--tw-red)"/><path d="M530 300 h40 v12 h-40z" fill="none" stroke="url(#tw-chrome)" stroke-width="2.2"/></g><path class="tw-pointer" d="M550 313 l5 9 h-10z"/></g><g class="tw-bars"><g class="tw-bar"><line class="tw-arm" x1="649.9" y1="359.6" x2="749.7" y2="373.3"/><line class="tw-slug" x1="735.7" y1="371.3" x2="749.7" y2="373.3"/></g><g class="tw-bar"><line class="tw-arm" x1="646.7" y1="363.2" x2="743.4" y2="380.4"/><line class="tw-slug" x1="729.8" y1="378" x2="743.4" y2="380.4"/></g><g class="tw-bar"><line class="tw-arm" x1="642.8" y1="366.7" x2="735.5" y2="387.3"/><line class="tw-slug" x1="722.5" y1="384.4" x2="735.5" y2="387.3"/></g><g class="tw-bar"><line class="tw-arm" x1="638.2" y1="370" x2="726.3" y2="393.9"/><line class="tw-slug" x1="714" y1="390.6" x2="726.3" y2="393.9"/></g><g class="tw-bar"><line class="tw-arm" x1="632.9" y1="373.1" x2="715.8" y2="400.1"/><line class="tw-slug" x1="704.2" y1="396.3" x2="715.8" y2="400.1"/></g><g class="tw-bar"><line class="tw-arm" x1="627" y1="376" x2="704" y2="406"/><line class="tw-slug" x1="693.2" y1="401.8" x2="704" y2="406"/></g><g class="tw-bar"><line class="tw-arm" x1="620.5" y1="378.7" x2="691.1" y2="411.3"/><line class="tw-slug" x1="681.2" y1="406.8" x2="691.1" y2="411.3"/></g><g class="tw-bar"><line class="tw-arm" x1="613.5" y1="381.1" x2="677.1" y2="416.2"/><line class="tw-slug" x1="668.2" y1="411.3" x2="677.1" y2="416.2"/></g><g class="tw-bar"><line class="tw-arm" x1="606.1" y1="383.3" x2="662.1" y2="420.6"/><line class="tw-slug" x1="654.3" y1="415.4" x2="662.1" y2="420.6"/></g><g class="tw-bar"><line class="tw-arm" x1="598.2" y1="385.2" x2="646.4" y2="424.4"/><line class="tw-slug" x1="639.6" y1="418.9" x2="646.4" y2="424.4"/></g><g class="tw-bar"><line class="tw-arm" x1="589.9" y1="386.8" x2="629.8" y2="427.6"/><line class="tw-slug" x1="624.2" y1="421.9" x2="629.8" y2="427.6"/></g><g class="tw-bar"><line class="tw-arm" x1="581.4" y1="388.1" x2="612.7" y2="430.2"/><line class="tw-slug" x1="608.3" y1="424.3" x2="612.7" y2="430.2"/></g><g class="tw-bar"><line class="tw-arm" x1="572.6" y1="389.1" x2="595.1" y2="432.1"/><line class="tw-slug" x1="592" y1="426.1" x2="595.1" y2="432.1"/></g><g class="tw-bar"><line class="tw-arm" x1="563.6" y1="389.7" x2="577.2" y2="433.5"/><line class="tw-slug" x1="575.3" y1="427.3" x2="577.2" y2="433.5"/></g><g class="tw-bar"><line class="tw-arm" x1="554.5" y1="390.1" x2="559.1" y2="434.1"/><line class="tw-slug" x1="558.5" y1="427.9" x2="559.1" y2="434.1"/></g><g class="tw-bar"><line class="tw-arm" x1="545.5" y1="390.1" x2="540.9" y2="434.1"/><line class="tw-slug" x1="541.5" y1="427.9" x2="540.9" y2="434.1"/></g><g class="tw-bar"><line class="tw-arm" x1="536.4" y1="389.7" x2="522.8" y2="433.5"/><line class="tw-slug" x1="524.7" y1="427.3" x2="522.8" y2="433.5"/></g><g class="tw-bar"><line class="tw-arm" x1="527.4" y1="389.1" x2="504.9" y2="432.1"/><line class="tw-slug" x1="508" y1="426.1" x2="504.9" y2="432.1"/></g><g class="tw-bar"><line class="tw-arm" x1="518.6" y1="388.1" x2="487.3" y2="430.2"/><line class="tw-slug" x1="491.7" y1="424.3" x2="487.3" y2="430.2"/></g><g class="tw-bar"><line class="tw-arm" x1="510.1" y1="386.8" x2="470.2" y2="427.6"/><line class="tw-slug" x1="475.8" y1="421.9" x2="470.2" y2="427.6"/></g><g class="tw-bar"><line class="tw-arm" x1="501.8" y1="385.2" x2="453.6" y2="424.4"/><line class="tw-slug" x1="460.4" y1="418.9" x2="453.6" y2="424.4"/></g><g class="tw-bar"><line class="tw-arm" x1="493.9" y1="383.3" x2="437.9" y2="420.6"/><line class="tw-slug" x1="445.7" y1="415.4" x2="437.9" y2="420.6"/></g><g class="tw-bar"><line class="tw-arm" x1="486.5" y1="381.1" x2="422.9" y2="416.2"/><line class="tw-slug" x1="431.8" y1="411.3" x2="422.9" y2="416.2"/></g><g class="tw-bar"><line class="tw-arm" x1="479.5" y1="378.7" x2="408.9" y2="411.3"/><line class="tw-slug" x1="418.8" y1="406.8" x2="408.9" y2="411.3"/></g><g class="tw-bar"><line class="tw-arm" x1="473" y1="376" x2="396" y2="406"/><line class="tw-slug" x1="406.8" y1="401.8" x2="396" y2="406"/></g><g class="tw-bar"><line class="tw-arm" x1="467.1" y1="373.1" x2="384.2" y2="400.1"/><line class="tw-slug" x1="395.8" y1="396.3" x2="384.2" y2="400.1"/></g><g class="tw-bar"><line class="tw-arm" x1="461.8" y1="370" x2="373.7" y2="393.9"/><line class="tw-slug" x1="386" y1="390.6" x2="373.7" y2="393.9"/></g><g class="tw-bar"><line class="tw-arm" x1="457.2" y1="366.7" x2="364.5" y2="387.3"/><line class="tw-slug" x1="377.5" y1="384.4" x2="364.5" y2="387.3"/></g><g class="tw-bar"><line class="tw-arm" x1="453.3" y1="363.2" x2="356.6" y2="380.4"/><line class="tw-slug" x1="370.2" y1="378" x2="356.6" y2="380.4"/></g><g class="tw-bar"><line class="tw-arm" x1="450.1" y1="359.6" x2="350.3" y2="373.3"/><line class="tw-slug" x1="364.3" y1="371.3" x2="350.3" y2="373.3"/></g></g><path d="M206 450 H894 L934 638 Q940 664 912 664 H188 Q160 664 166 638 Z" fill="url(#tw-bed)"/><path d="M206 450 H894" stroke="rgba(255,255,255,.25)" stroke-width="1.4"/><g class="tw-keys"><g class="tw-key" data-k="1"><ellipse class="tw-kshadow" cx="307.8" cy="495.4" rx="15.8" ry="8.9"/><rect x="302.6" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="304.8" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="304.8" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="300.5" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="304.8" y="478.6" text-anchor="middle">1</text></g></g><g class="tw-key" data-k="2 @"><ellipse class="tw-kshadow" cx="351.3" cy="495.4" rx="15.8" ry="8.9"/><rect x="346.1" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="348.3" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="348.3" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="344" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="348.3" y="478.6" text-anchor="middle">2</text></g></g><g class="tw-key" data-k="3"><ellipse class="tw-kshadow" cx="394.8" cy="495.4" rx="15.8" ry="8.9"/><rect x="389.6" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="391.8" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="391.8" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="387.5" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="391.8" y="478.6" text-anchor="middle">3</text></g></g><g class="tw-key" data-k="4"><ellipse class="tw-kshadow" cx="438.3" cy="495.4" rx="15.8" ry="8.9"/><rect x="433.1" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="435.3" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="435.3" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="431" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="435.3" y="478.6" text-anchor="middle">4</text></g></g><g class="tw-key" data-k="5"><ellipse class="tw-kshadow" cx="481.8" cy="495.4" rx="15.8" ry="8.9"/><rect x="476.6" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="478.8" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="478.8" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="474.5" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="478.8" y="478.6" text-anchor="middle">5</text></g></g><g class="tw-key" data-k="6"><ellipse class="tw-kshadow" cx="525.3" cy="495.4" rx="15.8" ry="8.9"/><rect x="520.1" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="522.3" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="522.3" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="518" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="522.3" y="478.6" text-anchor="middle">6</text></g></g><g class="tw-key" data-k="7"><ellipse class="tw-kshadow" cx="568.8" cy="495.4" rx="15.8" ry="8.9"/><rect x="563.6" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="565.8" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="565.8" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="561.5" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="565.8" y="478.6" text-anchor="middle">7</text></g></g><g class="tw-key" data-k="8"><ellipse class="tw-kshadow" cx="612.3" cy="495.4" rx="15.8" ry="8.9"/><rect x="607.1" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="609.3" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="609.3" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="605" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="609.3" y="478.6" text-anchor="middle">8</text></g></g><g class="tw-key" data-k="9"><ellipse class="tw-kshadow" cx="655.8" cy="495.4" rx="15.8" ry="8.9"/><rect x="650.6" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="652.8" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="652.8" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="648.5" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="652.8" y="478.6" text-anchor="middle">9</text></g></g><g class="tw-key" data-k="0"><ellipse class="tw-kshadow" cx="699.3" cy="495.4" rx="15.8" ry="8.9"/><rect x="694.1" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="696.3" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="696.3" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="692" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="696.3" y="478.6" text-anchor="middle">0</text></g></g><g class="tw-key" data-k="- _"><ellipse class="tw-kshadow" cx="742.8" cy="495.4" rx="15.8" ry="8.9"/><rect x="737.6" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="739.8" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="739.8" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="735.5" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="739.8" y="478.6" text-anchor="middle">-</text></g></g><g class="tw-key" data-k="= +"><ellipse class="tw-kshadow" cx="786.3" cy="495.4" rx="15.8" ry="8.9"/><rect x="781.1" y="474" width="4.4" height="20.4" fill="#15161a"/><g class="tw-cap"><ellipse cx="783.3" cy="477" rx="17.1" ry="14" fill="url(#tw-chrome-r)"/><ellipse cx="783.3" cy="474" rx="15.5" ry="12.4" fill="url(#tw-glass)"/><ellipse cx="779" cy="468.8" rx="7.8" ry="2.7" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="783.3" y="478.6" text-anchor="middle">=</text></g></g><g class="tw-key" data-k="q"><ellipse class="tw-kshadow" cx="327" cy="537.2" rx="16.8" ry="9.5"/><rect x="321.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="324" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="324" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="319.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="324" y="519.6" text-anchor="middle">Q</text></g></g><g class="tw-key" data-k="w"><ellipse class="tw-kshadow" cx="373" cy="537.2" rx="16.8" ry="9.5"/><rect x="367.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="370" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="370" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="365.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="370" y="519.6" text-anchor="middle">W</text></g></g><g class="tw-key" data-k="e"><ellipse class="tw-kshadow" cx="419" cy="537.2" rx="16.8" ry="9.5"/><rect x="413.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="416" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="416" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="411.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="416" y="519.6" text-anchor="middle">E</text></g></g><g class="tw-key" data-k="r"><ellipse class="tw-kshadow" cx="465" cy="537.2" rx="16.8" ry="9.5"/><rect x="459.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="462" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="462" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="457.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="462" y="519.6" text-anchor="middle">R</text></g></g><g class="tw-key" data-k="t"><ellipse class="tw-kshadow" cx="511" cy="537.2" rx="16.8" ry="9.5"/><rect x="505.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="508" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="508" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="503.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="508" y="519.6" text-anchor="middle">T</text></g></g><g class="tw-key" data-k="y"><ellipse class="tw-kshadow" cx="557" cy="537.2" rx="16.8" ry="9.5"/><rect x="551.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="554" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="554" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="549.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="554" y="519.6" text-anchor="middle">Y</text></g></g><g class="tw-key" data-k="u"><ellipse class="tw-kshadow" cx="603" cy="537.2" rx="16.8" ry="9.5"/><rect x="597.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="600" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="600" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="595.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="600" y="519.6" text-anchor="middle">U</text></g></g><g class="tw-key" data-k="i"><ellipse class="tw-kshadow" cx="649" cy="537.2" rx="16.8" ry="9.5"/><rect x="643.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="646" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="646" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="641.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="646" y="519.6" text-anchor="middle">I</text></g></g><g class="tw-key" data-k="o"><ellipse class="tw-kshadow" cx="695" cy="537.2" rx="16.8" ry="9.5"/><rect x="689.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="692" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="692" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="687.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="692" y="519.6" text-anchor="middle">O</text></g></g><g class="tw-key" data-k="p"><ellipse class="tw-kshadow" cx="741" cy="537.2" rx="16.8" ry="9.5"/><rect x="735.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="738" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="738" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="733.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="738" y="519.6" text-anchor="middle">P</text></g></g><g class="tw-key" data-k="&#39;"><ellipse class="tw-kshadow" cx="787" cy="537.2" rx="16.8" ry="9.5"/><rect x="781.8" y="515" width="4.4" height="21.2" fill="#15161a"/><g class="tw-cap"><ellipse cx="784" cy="518" rx="18.1" ry="14.8" fill="url(#tw-chrome-r)"/><ellipse cx="784" cy="515" rx="16.5" ry="13.2" fill="url(#tw-glass)"/><ellipse cx="779.4" cy="509.5" rx="8.3" ry="2.9" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="784" y="519.6" text-anchor="middle">&#39;</text></g></g><g class="tw-key" data-k="a"><ellipse class="tw-kshadow" cx="344.8" cy="580" rx="17.9" ry="10.1"/><rect x="339.6" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="341.8" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="341.8" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="336.9" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="341.8" y="561.6" text-anchor="middle">A</text></g></g><g class="tw-key" data-k="s"><ellipse class="tw-kshadow" cx="393.3" cy="580" rx="17.9" ry="10.1"/><rect x="388.1" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="390.3" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="390.3" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="385.4" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="390.3" y="561.6" text-anchor="middle">S</text></g></g><g class="tw-key" data-k="d"><ellipse class="tw-kshadow" cx="441.8" cy="580" rx="17.9" ry="10.1"/><rect x="436.6" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="438.8" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="438.8" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="433.9" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="438.8" y="561.6" text-anchor="middle">D</text></g></g><g class="tw-key" data-k="f"><ellipse class="tw-kshadow" cx="490.3" cy="580" rx="17.9" ry="10.1"/><rect x="485.1" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="487.3" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="487.3" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="482.4" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="487.3" y="561.6" text-anchor="middle">F</text></g></g><g class="tw-key" data-k="g"><ellipse class="tw-kshadow" cx="538.8" cy="580" rx="17.9" ry="10.1"/><rect x="533.6" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="535.8" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="535.8" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="530.9" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="535.8" y="561.6" text-anchor="middle">G</text></g></g><g class="tw-key" data-k="h"><ellipse class="tw-kshadow" cx="587.3" cy="580" rx="17.9" ry="10.1"/><rect x="582.1" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="584.3" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="584.3" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="579.4" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="584.3" y="561.6" text-anchor="middle">H</text></g></g><g class="tw-key" data-k="j"><ellipse class="tw-kshadow" cx="635.8" cy="580" rx="17.9" ry="10.1"/><rect x="630.6" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="632.8" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="632.8" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="627.9" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="632.8" y="561.6" text-anchor="middle">J</text></g></g><g class="tw-key" data-k="k"><ellipse class="tw-kshadow" cx="684.3" cy="580" rx="17.9" ry="10.1"/><rect x="679.1" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="681.3" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="681.3" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="676.4" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="681.3" y="561.6" text-anchor="middle">K</text></g></g><g class="tw-key" data-k="l"><ellipse class="tw-kshadow" cx="732.8" cy="580" rx="17.9" ry="10.1"/><rect x="727.6" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="729.8" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="729.8" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="724.9" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="729.8" y="561.6" text-anchor="middle">L</text></g></g><g class="tw-key" data-k=";"><ellipse class="tw-kshadow" cx="781.3" cy="580" rx="17.9" ry="10.1"/><rect x="776.1" y="557" width="4.4" height="22" fill="#15161a"/><g class="tw-cap"><ellipse cx="778.3" cy="560" rx="19.1" ry="15.6" fill="url(#tw-chrome-r)"/><ellipse cx="778.3" cy="557" rx="17.5" ry="14" fill="url(#tw-glass)"/><ellipse cx="773.4" cy="551.1" rx="8.8" ry="3.1" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="778.3" y="561.6" text-anchor="middle">;</text></g></g><g class="tw-key" data-k="shift"><ellipse class="tw-kshadow" cx="272.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="267.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="269.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="269.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="264.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><path d="M269.5 595 l6 6 h-3.4 v5 h-5.2 v-5 h-3.4z" fill="#ece4d3"/></g></g><g class="tw-key" data-k="z"><ellipse class="tw-kshadow" cx="323.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="318.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="320.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="320.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="315.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="320.5" y="605.6" text-anchor="middle">Z</text></g></g><g class="tw-key" data-k="x"><ellipse class="tw-kshadow" cx="374.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="369.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="371.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="371.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="366.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="371.5" y="605.6" text-anchor="middle">X</text></g></g><g class="tw-key" data-k="c"><ellipse class="tw-kshadow" cx="425.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="420.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="422.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="422.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="417.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="422.5" y="605.6" text-anchor="middle">C</text></g></g><g class="tw-key" data-k="v"><ellipse class="tw-kshadow" cx="476.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="471.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="473.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="473.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="468.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="473.5" y="605.6" text-anchor="middle">V</text></g></g><g class="tw-key" data-k="b"><ellipse class="tw-kshadow" cx="527.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="522.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="524.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="524.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="519.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="524.5" y="605.6" text-anchor="middle">B</text></g></g><g class="tw-key" data-k="n"><ellipse class="tw-kshadow" cx="578.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="573.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="575.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="575.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="570.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="575.5" y="605.6" text-anchor="middle">N</text></g></g><g class="tw-key" data-k="m"><ellipse class="tw-kshadow" cx="629.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="624.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="626.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="626.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="621.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="626.5" y="605.6" text-anchor="middle">M</text></g></g><g class="tw-key" data-k=","><ellipse class="tw-kshadow" cx="680.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="675.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="677.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="677.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="672.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="677.5" y="605.6" text-anchor="middle">,</text></g></g><g class="tw-key" data-k="."><ellipse class="tw-kshadow" cx="731.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="726.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="728.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="728.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="723.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="728.5" y="605.6" text-anchor="middle">.</text></g></g><g class="tw-key" data-k="/"><ellipse class="tw-kshadow" cx="782.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="777.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="779.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="779.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="774.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><text class="tw-legend" x="779.5" y="605.6" text-anchor="middle">/</text></g></g><g class="tw-key" data-k="shift"><ellipse class="tw-kshadow" cx="833.5" cy="624.8" rx="18.9" ry="10.7"/><rect x="828.3" y="601" width="4.4" height="22.8" fill="#15161a"/><g class="tw-cap"><ellipse cx="830.5" cy="604" rx="20.1" ry="16.4" fill="url(#tw-chrome-r)"/><ellipse cx="830.5" cy="601" rx="18.5" ry="14.8" fill="url(#tw-glass)"/><ellipse cx="825.3" cy="594.8" rx="9.3" ry="3.3" fill="rgba(255,255,255,.16)"/><path d="M830.5 595 l6 6 h-3.4 v5 h-5.2 v-5 h-3.4z" fill="#ece4d3"/></g></g><g class="tw-key" data-k="space"><ellipse class="tw-kshadow" cx="554" cy="664" rx="162" ry="7"/><rect x="438" y="646" width="5" height="14" fill="#15161a"/><rect x="657" y="646" width="5" height="14" fill="#15161a"/><g class="tw-cap"><rect x="392" y="636" width="316" height="14" rx="7" fill="url(#tw-chrome)"/></g></g></g></svg><div class="tw-overlay"><div class="tw-car-h"><div class="tw-roll-h"><input class="tw-input" id="tw-email" type="email" name="email" autocomplete="email" inputmode="email" enterkeyhint="send" spellcheck="false" maxlength="254" required placeholder="you@example.com" aria-describedby="tw-email-help tw-email-error"></div></div></div></div><div class="tw-row"><label class="tw-label" for="tw-email">Email address</label><span class="tw-help" id="tw-email-help">Type it on the sheet in the machine</span><button class="tw-btn tw-send" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6v5a3 3 0 0 1-3 3H6"/><path d="M9 10l-4 4 4 4"/></svg><span>Send my address</span></button><button class="tw-btn tw-again" type="button" hidden>Feed a new sheet</button></div><p class="tw-sr tw-err" id="tw-email-error"></p><p class="tw-sr tw-status" role="status" aria-live="polite"></p></form></section>
+
+<style>
+.dl-typewriter { position: relative; isolation: isolate; overflow: hidden; box-sizing: border-box; min-height: var(--dl-fill, 100svh); display: grid; place-items: center; padding: 24px 16px 28px; font-family: var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); color: var(--tw-text); container-type: inline-size;
+  background:
+    radial-gradient(60% 70% at 24% 14%, var(--tw-lamp), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''1400'' height=''900''%3E%3Cfilter id=''w''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''0.0016 0.055'' numOctaves=''4'' seed=''11''/%3E%3CfeColorMatrix values=''0 0 0 0 0.05 0 0 0 0 0.03 0 0 0 0 0.01 1.9 0 0 0 -0.78''/%3E%3C/filter%3E%3Crect width=''100%25'' height=''100%25'' filter=''url(%23w)''/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+    linear-gradient(175deg, var(--tw-desk-hi), var(--tw-desk) 52%, var(--tw-desk-lo)); }
+.dl-typewriter::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 50; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,0.42) 100%); }
+.dl-typewriter::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 51; background-image: url("data:image/svg+xml,%3Csvg xmlns=''http://www.w3.org/2000/svg'' width=''180'' height=''180''%3E%3Cfilter id=''g''%3E%3CfeTurbulence type=''fractalNoise'' baseFrequency=''.85'' numOctaves=''3'' stitchTiles=''stitch''/%3E%3CfeColorMatrix values=''0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2''/%3E%3C/filter%3E%3Crect width=''100%25'' height=''100%25'' filter=''url(%23g)''/%3E%3C/svg%3E"); background-size: 180px 180px; opacity: 0.09; mix-blend-mode: overlay; }
+.dl-typewriter *, .dl-typewriter *::before, .dl-typewriter *::after { box-sizing: border-box; }
+.dl-typewriter .tw-form { position: relative; z-index: 1; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 6px; margin: 0; }
+.dl-typewriter .tw-machine { position: relative; width: min(100%, 1060px); aspect-ratio: 1100 / 730; }
+.dl-typewriter .tw-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.dl-typewriter .tw-mast { font: italic 600 34px "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; fill: #1c1a20; letter-spacing: -0.01em; }
+.dl-typewriter .tw-mast-sm { font-size: 19px; }
+.dl-typewriter .tw-tag { font: 400 14.5px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); fill: #4d4840; }
+.dl-typewriter .tw-printed { font: 500 12.5px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); fill: #5a544b; }
+.dl-typewriter .tw-sample { font: 400 18.3px var(--tw-type); fill: #6e685e; opacity: .55; transition: opacity .2s; }
+.dl-typewriter.is-typed .tw-sample, .dl-typewriter.is-focus .tw-sample { opacity: 0; }
+.dl-typewriter .tw-rule { stroke: #1c1a20; stroke-width: 1.3; }
+.dl-typewriter .tw-rule-thin { stroke-width: .6; }
+.dl-typewriter .tw-dots { stroke: #8b8478; stroke-width: 1; stroke-dasharray: 1 3; }
+.dl-typewriter .tw-type text { font: 400 18.3px var(--tw-type); fill: var(--tw-ink); }
+.dl-typewriter .tw-type text.is-red { fill: var(--tw-red); }
+.dl-typewriter .tw-type text.is-heavy { stroke: var(--tw-ink); stroke-width: .4px; }
+.dl-typewriter .tw-type text.is-heavy.is-red { stroke: var(--tw-red); }
+.dl-typewriter .tw-wrap { transition: opacity .25s; }
+.dl-typewriter.is-bare .tw-wrap { opacity: 0; }
+.dl-typewriter .tw-type text.is-lift { transition: opacity .25s ease-out; opacity: 0 !important; }
+.dl-typewriter .tw-badge { font: italic 700 15px "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; fill: #d9dde0; letter-spacing: .02em; paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: .8px; }
+.dl-typewriter .tw-legend { font: 600 12px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); fill: #ece4d3; }
+.dl-typewriter .tw-scale-n { font: 600 7px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); fill: #2b2d31; }
+.dl-typewriter .tw-kshadow { fill: url(#tw-kshade); transition: opacity .07s; }
+.dl-typewriter .tw-svg-front { pointer-events: none; }
+.dl-typewriter .tw-svg-car { will-change: transform; }
+.dl-typewriter .tw-cap { transition: transform .09s cubic-bezier(.3,1.6,.5,1); }
+.dl-typewriter .tw-key.is-down .tw-cap { transform: translateY(5px); transition-duration: .035s; }
+.dl-typewriter .tw-key.is-down .tw-kshadow { opacity: .45; }
+.dl-typewriter .tw-arm { stroke: #c4c9cd; stroke-width: 3; stroke-linecap: round; }
+.dl-typewriter .tw-slug { stroke: #2a2c2f; stroke-width: 4.6; stroke-linecap: round; }
+.dl-typewriter .tw-bar.is-up .tw-arm { stroke: #eef1f3; }
+.dl-typewriter .tw-ribbon-run { fill: none; stroke: var(--tw-ink); stroke-width: 4; opacity: .9; }
+.dl-typewriter .tw-vib { transition: transform .1s cubic-bezier(.3,1.5,.5,1); }
+.dl-typewriter .tw-vib.is-up { transform: translateY(-7px); transition-duration: .03s; }
+.dl-typewriter.is-red .tw-vib.is-up { transform: translateY(-11px); }
+.dl-typewriter .tw-pointer { fill: var(--tw-red); }
+.dl-typewriter.is-focus .tw-pointer { animation: tw-blink 1.1s steps(2, jump-none) infinite; }
+@keyframes tw-blink { 50% { opacity: .25; } }
+.dl-typewriter .tw-lever { transform-box: fill-box; transform-origin: 96% 96%; cursor: pointer; }
+.dl-typewriter .tw-lever.is-pulled { animation: tw-lever .62s cubic-bezier(.3,.9,.4,1.3); }
+@keyframes tw-lever { 0% { transform: none; } 30% { transform: rotate(-24deg) translateX(10px); } 100% { transform: none; } }
+.dl-typewriter .tw-overlay { position: absolute; inset: 0; pointer-events: none; }
+.dl-typewriter .tw-car-h, .dl-typewriter .tw-roll-h { position: absolute; inset: 0; }
+.dl-typewriter .tw-input { position: absolute; pointer-events: auto; left: 35.6%; width: 28.7%; top: 36.7%; height: 4.4%; margin: 0; padding: 0 4px; border: 0; border-radius: 3px; background: transparent; color: transparent; caret-color: transparent; font: 16px var(--font-mono, "JetBrains Mono", ui-monospace, monospace); outline: none; cursor: text; }
+.dl-typewriter .tw-input::selection { background: transparent; }
+.dl-typewriter .tw-input::placeholder { color: transparent; }
+.dl-typewriter .tw-input:focus-visible { box-shadow: 0 0 0 2px var(--tw-paper), 0 0 0 4px #1d2a6b; }
+.dl-typewriter.is-out .tw-input { visibility: hidden; }
+.dl-typewriter.is-out .tw-label, .dl-typewriter.is-out .tw-help { display: none; }
+.dl-typewriter .tw-row { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: -6px; }
+.dl-typewriter .tw-label { font: 600 14px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); color: var(--tw-text); }
+.dl-typewriter .tw-help { font-size: 13px; color: var(--tw-muted); }
+.dl-typewriter .tw-btn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 20px 10px 14px; border: 0; border-radius: 10px; cursor: pointer; font: 650 15px var(--font-sans, "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif); color: var(--tw-btn-ink); background: linear-gradient(180deg, var(--tw-enamel-hi), var(--tw-enamel) 55%, var(--tw-enamel-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.3), inset 0 -3px 0 rgba(0,0,0,.28), 0 10px 18px -8px rgba(0,0,0,.6), 0 2px 3px rgba(0,0,0,.35); transition: transform .3s cubic-bezier(.3,1.6,.5,1); }
+.dl-typewriter .tw-btn:hover { transform: translateY(-1px); }
+.dl-typewriter .tw-btn:active { transform: translateY(2px); }
+.dl-typewriter .tw-btn:focus-visible { outline: 3px solid var(--tw-paper); outline-offset: 3px; }
+.dl-typewriter .tw-btn[aria-disabled="true"] { opacity: .7; cursor: progress; }
+.dl-typewriter .tw-btn[hidden] { display: none; }
+.dl-typewriter .tw-btn svg { width: 22px; height: 22px; }
+.dl-typewriter .tw-again { background: linear-gradient(180deg, var(--tw-paper-hi), var(--tw-paper-lo)); color: #1c1a20; }
+.dl-typewriter .tw-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dl-typewriter.is-demo { padding: 0; }
+.dl-typewriter.is-demo .tw-row { display: none; }
+.dl-typewriter.is-demo .tw-machine { width: 112%; margin: -4% 0 -2%; }
+@container (max-width: 640px) {
+  .dl-typewriter { padding-inline: 0; }
+  .dl-typewriter .tw-machine { width: 150%; max-width: none; margin: -4% -25% 2%; }
+  .dl-typewriter .tw-row { padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl-typewriter .tw-cap, .dl-typewriter .tw-vib, .dl-typewriter .tw-btn { transition: none; }
+  .dl-typewriter .tw-lever.is-pulled { animation: none; }
+  .dl-typewriter.is-focus .tw-pointer { animation: none; }
+}
+</style>
+
+<script>
+(function () {
+  var OPTIONS = {
+    confirm: "Thank you. Your first letter arrives on Sunday.",
+    speed: 1,
+  };
+  function run(root, o, emit) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const $ = (s) => root.querySelector(s) ;
+    const $$ = (s) => Array.from(root.querySelectorAll(s));
+    const cleanups = [];
+    const on = (el, type, fn, opt) => {
+      el.addEventListener(type, fn , opt);
+      cleanups.push(() => el.removeEventListener(type, fn , opt));
+    };
+    const later = (fn, ms) => {
+      const id = window.setTimeout(fn, ms);
+      cleanups.push(() => window.clearTimeout(id));
+      return id;
+    };
+    /* Runs frame(time, dt) while the widget is on screen and the tab is visible. */
+    const loop = (frame) => {
+      let raf = 0, last = 0, time = 0, shown = true, dead = false;
+      const tick = (now) => {
+        const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+        last = now;
+        time += dt;
+        frame(time, dt);
+        raf = requestAnimationFrame(tick);
+      };
+      const go = () => {
+        if (dead || raf || !shown || document.hidden) return;
+        last = 0;
+        raf = requestAnimationFrame(tick);
+      };
+      const halt = () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      };
+      const io = new IntersectionObserver((es) => {
+        shown = es[0].isIntersecting;
+        if (shown) go();
+        else halt();
+      });
+      io.observe(root);
+      const vis = () => (document.hidden ? halt() : go());
+      document.addEventListener("visibilitychange", vis);
+      go();
+      cleanups.push(() => {
+        dead = true;
+        halt();
+        io.disconnect();
+        document.removeEventListener("visibilitychange", vis);
+      });
+      return { redraw: () => { if (!raf) frame(time, 0); } };
+    };
+    /* Deterministic PRNG (mulberry32): the same seed always draws the same picture. */
+    const rng = (seed) => {
+      let a = seed >>> 0;
+      return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    };
+    const NS = "http://www.w3.org/2000/svg";
+    const COLS = 28, PITCH = 11, LINE = 24, C = 550, TY = 290, VW = 1100, VH = 730;
+    const BY = 346, BR = 105, BF = 0.42, NB = 30, PH0 = 18, PH1 = 162;
+    const form = $(".tw-form");
+    form.noValidate = true;
+    const input = $(".tw-input");
+    const send = $(".tw-send");
+    const again = $(".tw-again");
+    const status = $(".tw-status");
+    const errP = $(".tw-err");
+    const car = $(".tw-svg-car");
+    const carH = $(".tw-car-h");
+    const rollH = $(".tw-roll-h");
+    const sheets = { form: $(".tw-roll-form"), note: $(".tw-roll-note") };
+    const layers = { form: $(".tw-type-form"), note: $(".tw-type-note") };
+    const lever = $(".tw-lever");
+    const vib = $(".tw-vib");
+    const knurls = $$(".tw-knurl");
+    const bars = $$(".tw-bar").map((g) => {
+      const lines = g.querySelectorAll("line");
+      return { g, arm: lines[0], slug: lines[1] };
+    });
+    const keyMap = {};
+    $$(".tw-key").forEach((k) => (k.getAttribute("data-k") || "").split(" ").forEach((c) => { if (c) keyMap[c] = k; }));
+    // Unique ids so several signups can share a page.
+    const uid = "tw" + Math.random().toString(36).slice(2, 8);
+    input.id = uid + "-email";
+    errP.id = uid + "-error";
+    const help = $(".tw-help");
+    help.id = uid + "-help";
+    input.setAttribute("aria-describedby", uid + "-help " + uid + "-error");
+    $(".tw-label").setAttribute("for", input.id);
+  
+    // Start from a clean sheet (React may run this twice in development).
+    layers.form.textContent = "";
+    layers.note.textContent = "";
+    root.classList.remove("is-typed", "is-out", "is-red", "is-bare", "is-focus");
+    input.value = "";
+    input.removeAttribute("aria-invalid");
+    errP.textContent = "";
+    send.hidden = false;
+    again.hidden = true;
+    
+    
+    const colX = (col) => (COLS / 2 - 0.5 - col) * PITCH;
+    const posX = (col) => C - (COLS * PITCH) / 2 + PITCH / 2 + col * PITCH;
+    const spring = { x: colX(0), v: 0, to: colX(0) };
+    const roll = {
+      form: { y: 0, v: 0, to: 0, k: 300 },
+      note: { y: 320, v: 0, to: 320, k: 300 },
+    };
+    const drawn = { car: "", form: "", note: "", knurl: "" };
+    let time = 0, lastStrike = -1, phase = "type", prev = "", errOn = false, knurl = 0;
+    let els = [];
+    let errEls = [];
+    const queue = [];
+    const strikes = [];
+    const timers = [];
+    const idle = [];
+    const at = (d, fn) => timers.push({ at: time + (reduce ? 0 : d), fn });
+    const say = (m) => { status.textContent = m; };
+  
+    const makeChar = (sheet, ch, seed, red) => {
+      const t = document.createElementNS(NS, "text");
+      t.textContent = ch;
+      const r = rng(seed * 7919 + ch.charCodeAt(0) * 131);
+      // Ink varies stroke to stroke: pressure, a hair of skew, an uneven baseline.
+      const heavy = r() < 0.12;
+      t.dataset.o = String(heavy ? 1 : 0.72 + r() * 0.24);
+      t.dataset.dx = (r() * 1.2 - 0.6).toFixed(2);
+      t.dataset.dy = (r() * 1.4 - 0.7).toFixed(2);
+      t.dataset.r = (r() * 2.4 - 1.2).toFixed(2);
+      t.setAttribute("text-anchor", "middle");
+      if (red) t.classList.add("is-red");
+      if (heavy) t.classList.add("is-heavy");
+      t.style.opacity = "0";
+      layers[sheet].appendChild(t);
+      return t;
+    };
+    const place = (t, col, line) => {
+      const x = posX(col) + Number(t.dataset.dx), y = TY + line * LINE + Number(t.dataset.dy);
+      t.setAttribute("x", x.toFixed(2));
+      t.setAttribute("y", y.toFixed(2));
+      t.setAttribute("transform", "rotate(" + t.dataset.r + " " + x.toFixed(1) + " " + y.toFixed(1) + ")");
+    };
+    const lift = (t) => {
+      t.dataset.gone = "1";
+      t.classList.add("is-lift");
+      at(0.3, () => t.remove());
+      if (reduce) t.remove();
+    };
+    const wrap = (text) => {
+      const lines = [];
+      let cur = "";
+      text.split(/\s+/).filter(Boolean).forEach((w) => {
+        while (w.length > COLS) { if (cur) { lines.push(cur); cur = ""; } lines.push(w.slice(0, COLS)); w = w.slice(COLS); }
+        if (!w) return;
+        if (cur && cur.length + 1 + w.length > COLS) { lines.push(cur); cur = w; } else cur = cur ? cur + " " + w : w;
+      });
+      if (cur) lines.push(cur);
+      return lines;
+    };
+    /** Queues a message, word-wrapped, starting at a line. Spaces advance the carriage without a strike. */
+    const typeMessage = (sheet, text, line0, red) => {
+      const out = [];
+      wrap(text).forEach((ln, li) => {
+        ln.split("").forEach((ch, col) => {
+          const el = ch === " " ? null : makeChar(sheet, ch, (line0 + li) * 64 + col, red);
+          if (el) { place(el, col, line0 + li); out.push(el); }
+          queue.push({ el, col, line: line0 + li, sheet, ch });
+        });
+      });
+      return out;
+    };
+    const emailLines = () => Math.floor(Math.max(0, prev.length - 1) / COLS) + 1;
+  
+    const keysFor = (ch) => {
+      const lower = ch.toLowerCase();
+      const k = keyMap[lower] || keyMap[ch];
+      const out = k ? [k] : [];
+      if ((ch !== lower || "@_+".indexOf(ch) >= 0) && keyMap.shift) out.push(keyMap.shift);
+      return out;
+    };
+    const strike = (it) => {
+      lastStrike = time;
+      if (!it.el) {
+        const sp = keyMap.space;
+        if (!reduce) strikes.push({ bar: -1, keys: sp ? [sp] : [], t0: time });
+        spring.to = colX(it.col + 1);
+        return;
+      }
+      const el = it.el;
+      if (reduce) { el.style.opacity = el.dataset.o || "1"; spring.to = colX(it.col + 1); return; }
+      strikes.push({ bar: (it.ch.charCodeAt(0) * 7) % NB, keys: keysFor(it.ch), t0: time });
+      // The slug meets the platen about 35 ms in; the escapement lets the carriage step a moment later.
+      at(0.035 / o.speed, () => { if (!el.dataset.gone) el.style.opacity = el.dataset.o || "1"; });
+      at(0.045 / o.speed, () => { spring.to = colX(it.col + 1); });
+    };
+  
+    const syncEmail = () => {
+      const val = input.value;
+      if (val === prev) return;
+      let p = 0;
+      while (p < prev.length && p < val.length && prev[p] === val[p]) p++;
+      let s = 0;
+      while (s < prev.length - p && s < val.length - p && prev[prev.length - 1 - s] === val[val.length - 1 - s]) s++;
+      els.splice(p, prev.length - p - s).forEach(lift);
+      const fresh = [];
+      for (let i = p; i < val.length - s; i++) fresh.push(makeChar("form", val[i], i, false));
+      els.splice(p, 0, ...fresh);
+      for (let i = p; i < els.length; i++) place(els[i], i % COLS, Math.floor(i / COLS));
+      // A paste rattles in as a burst; ordinary typing strikes one key at a time.
+      fresh.forEach((el, j) => queue.push({ el, col: (p + j) % COLS, line: Math.floor((p + j) / COLS), sheet: "form", ch: val[p + j] }));
+      prev = val;
+      root.classList.toggle("is-typed", val.length > 0);
+    };
+    const clearError = () => {
+      if (!errOn) return;
+      errOn = false;
+      root.classList.remove("is-red");
+      errEls.forEach(lift);
+      errEls = [];
+      for (let i = queue.length - 1; i >= 0; i--) if (queue[i].el && queue[i].el.classList.contains("is-red")) queue.splice(i, 1);
+      input.removeAttribute("aria-invalid");
+      errP.textContent = "";
+    };
+    const showError = (msg) => {
+      clearError();
+      errOn = true;
+      root.classList.add("is-red");
+      input.setAttribute("aria-invalid", "true");
+      errP.textContent = msg;
+      say(msg);
+      errEls = typeMessage("form", msg, emailLines(), true);
+    };
+    const pull = () => {
+      lever.classList.remove("is-pulled");
+      void lever.getBoundingClientRect();
+      lever.classList.add("is-pulled");
+    };
+    const whenIdle = (fn) => idle.push(fn);
+  
+    const submit = () => {
+      if (phase !== "type") return;
+      syncEmail();
+      pull();
+      const val = input.value.trim();
+      if (!val) { showError("Type your email address first."); return; }
+      if (!input.checkValidity() || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.]{2,}$/.test(val)) { showError("That address looks incomplete."); return; }
+      clearError();
+      phase = "busy";
+      send.setAttribute("aria-disabled", "true");
+      say("Sending…");
+      whenIdle(() => {
+        // Carriage return: back to the margin and one line feed.
+        spring.to = colX(0);
+        roll.form.to = -emailLines() * LINE;
+        let verdict;
+        try { verdict = emit("submit", val); } catch { verdict = false; }
+        const minWait = new Promise((res) => at(0.75, () => res()));
+        Promise.all([Promise.resolve(verdict), minWait]).then(
+          ([ok]) => (ok === false ? reject() : accept()),
+          () => reject(),
+        );
+      });
+    };
+    const reject = () => {
+      phase = "type";
+      send.removeAttribute("aria-disabled");
+      showError("Not sent. Please try again.");
+    };
+    const accept = () => {
+      phase = "done";
+      root.classList.add("is-out");
+      root.classList.remove("is-focus");
+      roll.form.k = 70;
+      // Far enough that the pulled card clears the sheet clip even on a tall, narrow stage.
+      roll.form.to = -1900;
+      root.classList.add("is-bare");
+      send.hidden = true;
+      send.removeAttribute("aria-disabled");
+      at(0.55, () => {
+        roll.note.k = 160;
+        roll.note.y = 320;
+        roll.note.to = 0;
+        spring.to = colX(0);
+      });
+      at(0.75, () => root.classList.remove("is-bare"));
+      at(1.2, () => {
+        typeMessage("note", o.confirm, 0, false);
+        whenIdle(() => {
+          roll.note.k = 160;
+          // One last line feed: the note rests a whole line above the printing point, older lines
+          // rolled up past the bail (which sits between two lines, so nothing typed hides under it).
+          roll.note.to = -wrap(o.confirm).length * LINE;
+          again.hidden = false;
+          const hadFocus = root.contains(document.activeElement) || document.activeElement === document.body;
+          if (!o.demo && hadFocus) again.focus({ preventScroll: true });
+          say("Signed up. " + o.confirm);
+        });
+      });
+    };
+    const reset = () => {
+      phase = "type";
+      queue.length = 0;
+      roll.note.k = 70;
+      roll.note.to = -1000;
+      at(0.2, () => root.classList.add("is-bare"));
+      at(0.5, () => {
+        layers.note.textContent = "";
+        els.forEach((e) => e.remove());
+        els = [];
+        prev = "";
+        input.value = "";
+        root.classList.remove("is-typed", "is-out");
+        roll.form.k = 160;
+        roll.form.y = 320;
+        roll.form.to = 0;
+        spring.to = colX(0);
+        at(0.2, () => root.classList.remove("is-bare"));
+        again.hidden = true;
+        send.hidden = false;
+        say("A new sheet is in the machine.");
+        if (!o.demo) input.focus({ preventScroll: true });
+      });
+    };
+  
+    on(input, "input", () => { if (phase !== "type") return; clearError(); syncEmail(); });
+    on(input, "focus", () => root.classList.add("is-focus"));
+    on(input, "blur", () => root.classList.remove("is-focus"));
+    on(form, "submit", (e) => { e.preventDefault(); submit(); });
+    on(send, "click", (e) => { if (send.getAttribute("aria-disabled") === "true") e.preventDefault(); });
+    on(again, "click", reset);
+    on(lever, "click", () => submit());
+  
+    const project = (k, th) => {
+      const a = ((PH0 + (k * (PH1 - PH0)) / (NB - 1)) * Math.PI) / 180;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const px = BR * dx, py = BR * dy;
+      const reach = BR * Math.cos(th), z = BR * Math.sin(th);
+      // Arc the bar up out of the basket; as it lands, ease the slug onto the printing point.
+      const land = (1 - Math.cos(th)) / 2;
+      const tx = C + px + reach * dx;
+      const ty = BY + (py + reach * dy) * BF - z * 0.62 + (TY - 6 - BY) * land * land;
+      return { px: C + px, py: BY + py * BF, tx, ty };
+    };
+    const drawBar = (k, th) => {
+      const b = bars[k];
+      if (!b) return;
+      const p = project(k, th);
+      const sx = p.tx + (p.px - p.tx) * 0.14, sy = p.ty + (p.py - p.ty) * 0.14;
+      b.arm.setAttribute("x2", p.tx.toFixed(1)); b.arm.setAttribute("y2", p.ty.toFixed(1));
+      b.slug.setAttribute("x1", sx.toFixed(1)); b.slug.setAttribute("y1", sy.toFixed(1));
+      b.slug.setAttribute("x2", p.tx.toFixed(1)); b.slug.setAttribute("y2", p.ty.toFixed(1));
+      b.g.classList.toggle("is-up", th > 0.05);
+      // A raised bar is drawn last so it passes over its neighbours.
+      if (th > 0.05 && b.g.parentNode && b.g.parentNode.lastChild !== b.g) b.g.parentNode.appendChild(b.g);
+    };
+  
+    loop((t, dt) => {
+      time = t;
+      for (let i = timers.length - 1; i >= 0; i--) if (timers[i].at <= time) { const f = timers[i].fn; timers.splice(i, 1); f(); }
+      // Carriage follows the caret while you edit, so it always rests where the next letter will land.
+      if (phase === "type" && !queue.length && !errOn && document.activeElement === input) {
+        const c = input.selectionStart === null ? prev.length : input.selectionStart;
+        spring.to = colX(c % COLS);
+        roll.form.to = -Math.floor(c / COLS) * LINE;
+      }
+      // Strike queue: wait for the carriage (and sheet) to arrive, then fire the next type bar.
+      const gap = (o.demo ? 0.1 : 0.06) / o.speed;
+      let guard = 0;
+      while (queue.length && (reduce || time - lastStrike >= gap) && guard++ < 400) {
+        const it = queue[0];
+        if (it.el && it.el.dataset.gone) { queue.shift(); continue; }
+        const tx = colX(it.col), ty = -it.line * LINE;
+        const rl = roll[it.sheet];
+        spring.to = tx;
+        rl.to = ty;
+        if (reduce || (Math.abs(spring.x - tx) < 1.4 && Math.abs(rl.y - ty) < 1.4)) { queue.shift(); strike(it); }
+        if (!reduce) break;
+      }
+      // Springs: a stiff, slightly under-damped escapement step; a softer push for a carriage return.
+      const far = Math.abs(spring.to - spring.x) > PITCH * 2.5;
+      if (reduce || dt === 0) {
+        if (reduce) { spring.x = spring.to; spring.v = 0; roll.form.y = roll.form.to; roll.note.y = roll.note.to; }
+      } else {
+        const k = far ? 90 * o.speed : 1700 * o.speed;
+        const z = far ? 0.82 : 0.5;
+        spring.v += ((spring.to - spring.x) * k - spring.v * 2 * Math.sqrt(k) * z) * dt;
+        spring.x += spring.v * dt;
+        (["form", "note"]).forEach((s) => {
+          const r = roll[s];
+          const before = r.y;
+          r.v += ((r.to - r.y) * r.k - r.v * 2 * Math.sqrt(r.k) * 0.9) * dt;
+          r.y += r.v * dt;
+          knurl += r.y - before;
+        });
+      }
+      // Only touch the DOM when something actually moved, so an idle machine costs nothing.
+      const cxs = "translateX(" + ((spring.x / VW) * 100).toFixed(3) + "%)";
+      if (cxs !== drawn.car) { drawn.car = cxs; car.style.transform = cxs; carH.style.transform = cxs; }
+      const fys = roll.form.y.toFixed(2);
+      if (fys !== drawn.form) {
+        drawn.form = fys;
+        sheets.form.setAttribute("transform", "translate(0 " + fys + ")");
+        rollH.style.transform = "translateY(" + ((roll.form.y / VH) * 100).toFixed(3) + "%)";
+      }
+      const nys = roll.note.y.toFixed(2);
+      if (nys !== drawn.note) { drawn.note = nys; sheets.note.setAttribute("transform", "translate(0 " + nys + ")"); }
+      const kn = "translate(0 " + ((((knurl * 0.5) % 5) + 5) % 5).toFixed(1) + ")";
+      if (kn !== drawn.knurl) { drawn.knurl = kn; knurls.forEach((g) => g.setAttribute("transform", kn)); }
+      // Type bars, keys and the ribbon vibrator.
+      let up = false;
+      for (let i = strikes.length - 1; i >= 0; i--) {
+        const s = strikes[i];
+        const dur = 0.15 / o.speed;
+        const u = (time - s.t0) / dur;
+        const down = u < 0.55;
+        s.keys.forEach((k) => k.classList.toggle("is-down", down));
+        if (s.bar >= 0) {
+          const th = u >= 1 ? 0 : u < 0.25 ? Math.PI * Math.pow(u / 0.25, 1.6) : Math.PI * (1 - Math.pow((u - 0.25) / 0.75, 0.7));
+          drawBar(s.bar, Math.max(0, th));
+          if (u < 0.5) up = true;
+        }
+        if (u >= 1) { s.keys.forEach((k) => k.classList.remove("is-down")); strikes.splice(i, 1); }
+      }
+      if (vib.classList.contains("is-up") !== up) vib.classList.toggle("is-up", up);
+      if (idle.length && !queue.length && !strikes.length && Math.abs(spring.to - spring.x) < 0.8) {
+        const fns = idle.splice(0, idle.length);
+        fns.forEach((f) => f());
+      }
+    });
+  
+    // Card thumbnails: a sample address is typed, the carriage is returned and the machine types its reply.
+    if (o.demo) {
+      const sample = "reader@example.com";
+      if (reduce) {
+        input.value = sample;
+        syncEmail();
+      } else {
+        const cycle = () => {
+          sample.split("").forEach((_, i) => at(0.8 + i * 0.17, () => { input.value = sample.slice(0, i + 1); syncEmail(); }));
+          at(0.8 + sample.length * 0.17 + 0.7, submit);
+          at(0.8 + sample.length * 0.17 + 7.2, reset);
+          at(0.8 + sample.length * 0.17 + 8.6, cycle);
+        };
+        cycle();
+      }
+    }
+    return () => cleanups.forEach((f) => f());
+  }
+  document.querySelectorAll(".dl-typewriter").forEach(function (el) {
+    if (el.dataset.ready) return;
+    el.dataset.ready = "1";
+    run(el, OPTIONS, function (name, detail) {
+      // Listeners may call event.preventDefault() to reject (where the widget supports it).
+      return el.dispatchEvent(new CustomEvent("typewriter-signup:" + name, { detail: detail, bubbles: true, cancelable: true }));
+    });
+  });
+})();
+</script>
+', '{"masthead":"The Sunday Carbon","tagline":"One unhurried letter about writing, every Sunday morning.","sendLabel":"Send my address","confirm":"Thank you. Your first letter arrives on Sunday.","enamel":"#3c5f5c","desk":"#3b281b","ribbon":"black","speed":1}'::jsonb
+from public.components c where c.library_key = 'typewriter-signup'
+on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
+  html_source = excluded.html_source, generated_with = excluded.generated_with;
+
 -- component: aerial-court-hero
 insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
 select r.id, 'aerial-court-hero', 'Aerial court hero', 'hero', '{"controls":[{"name":"surface","label":"Court surface","type":"select","options":[{"value":"clay","label":"Red clay"},{"value":"hard","label":"Blue hard court"},{"value":"grass","label":"Lawn"}],"default":"clay"},{"name":"hour","label":"Time of day","type":"range","min":14,"max":19.5,"step":0.25,"default":17.5,"unit":"h"},{"name":"headline","label":"Headline","type":"text","default":"play the long shadows.","maxLength":40},{"name":"brand","label":"Club name","type":"text","default":"longrally","maxLength":20},{"name":"motion","label":"Rally pace","type":"range","min":0,"max":1.6,"step":0.1,"default":1},{"name":"scrollSun","label":"Scrolling moves the sun","type":"toggle","default":true}],"defaults":{"surface":"clay","hour":17.5,"headline":"play the long shadows.","brand":"longrally","motion":1,"scrollSun":true}}'::jsonb, '[]'::jsonb, ARRAY['No packages needed: React 18+ for the component, or drop the HTML file into any page.']::text[], 'import AerialCourtHero from "./aerial-court-hero";
@@ -106536,12 +112712,12 @@ function run(root: HTMLElement, o: Opts): () => void {
       }
     }
     cleanups.push(() => {
+      /* Free GPU objects but keep the context alive: a remount (React StrictMode, HMR)
+         reuses this same canvas, and a lost context would leave the sea blank. */
       if (G) {
         gl.deleteBuffer(G.buf);
         gl.deleteProgram(G.prog);
       }
-      const lose = gl.getExtension("WEBGL_lose_context");
-      if (lose) lose.loseContext();
     });
   }
   const rgb = (c: string) => hexRgb(c).map((v) => v / 255);
@@ -107597,12 +113773,12 @@ export default function AerialBeachHero() {
         }
       }
       cleanups.push(() => {
+        /* Free GPU objects but keep the context alive: a remount (React StrictMode, HMR)
+           reuses this same canvas, and a lost context would leave the sea blank. */
         if (G) {
           gl.deleteBuffer(G.buf);
           gl.deleteProgram(G.prog);
         }
-        const lose = gl.getExtension("WEBGL_lose_context");
-        if (lose) lose.loseContext();
       });
     }
     const rgb = (c) => hexRgb(c).map((v) => v / 255);
@@ -137607,14 +143783,14 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
     const strLines = new THREE.LineSegments(strGeo, strMat);
     city.add(strLines);
 
-    // Soft lamp glows: additive points.
+    // Lamp halos: additive points, a soft wide bloom with a hot core.
     const glowGeo = keep(new THREE.BufferGeometry());
     glowGeo.setAttribute("position", new THREE.Float32BufferAttribute(plan.heads.flatMap((h) => [h.x - 50, h.y, h.z - 50]), 3));
     const glowMat = keep(
       new THREE.ShaderMaterial({
         uniforms: { uGlow: U.uGlow, uScale: { value: 400 } },
-        vertexShader: "uniform float uScale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(256.,uScale*projectionMatrix[1][1]*3.2/-mv.z);gl_Position=projectionMatrix*mv;}",
-        fragmentShader: "uniform float uGlow;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.2);gl_FragColor=vec4(vec3(1.,.58,.25)*a*uGlow*.5,1.);}",
+        vertexShader: "uniform float uScale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(256.,uScale*projectionMatrix[1][1]*3.8/-mv.z);gl_Position=projectionMatrix*mv;}",
+        fragmentShader: "uniform float uGlow;void main(){float d=length(gl_PointCoord-.5)*2.;float a=.55*pow(max(0.,1.-d),2.4)+.6*pow(max(0.,1.-d*2.8),2.);gl_FragColor=vec4(vec3(1.,.6,.28)*a*uGlow,1.);}",
         transparent: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
@@ -137622,6 +143798,24 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
     );
     const glows = new THREE.Points(glowGeo, glowMat);
     city.add(glows);
+    // Lamp pools: a warm disc of light on the pavement and road under each lamp, additive, night only.
+    const poolGeo = keep(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+    const poolMat = keep(
+      new THREE.ShaderMaterial({
+        uniforms: { uGlow: U.uGlow },
+        vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}",
+        fragmentShader: "uniform float uGlow;varying vec2 vUv;void main(){float d=length(vUv-.5)*2.;float a=1.-smoothstep(0.,1.,d);gl_FragColor=vec4(vec3(1.,.62,.3)*a*a*uGlow*.5,1.);}",
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    const pools: Pop[] = plan.heads.map((h) => ({ ...h, y: LOT_Y + 0.04, sx: 5.4, sy: 1, sz: 5.4 }));
+    const poolMesh = new THREE.InstancedMesh(poolGeo, poolMat, Math.max(1, pools.length));
+    poolMesh.count = pools.length;
+    poolMesh.frustumCulled = false;
+    poolMesh.visible = false;
+    city.add(poolMesh);
 
     /* ----- the bridge */
     const bridge = new THREE.Group();
@@ -137856,6 +144050,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       setPops(carMesh, plan.cars, t);
       setPops(postMesh, plan.posts, t);
       setPops(headMesh, plan.heads, t);
+      setPops(poolMesh, pools, t);
       setPops(lanternMesh, plan.lanterns, t);
       strMat.opacity = clamp((t - 2.4) / 0.5, 0, 1) * 0.9;
       // bridge: towers rise, deck extends out over the river, then the cables draw
@@ -137921,6 +144116,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       hemiPage.intensity = 0.9 - 0.4 * night;
       hemiCool.intensity = 0.6 + 1.4 * night;
       U.uGlow.value = night;
+      poolMesh.visible = night > 0.01;
       headMat.color.copy(tmpCol.set("#9a968e").lerp(tmpCol.clone().set("#ffc98a").multiplyScalar(1.6), night));
       // clock
       const label = fmtHour(h);
@@ -138080,7 +144276,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       }
       return top;
     };
-    const droneLocal = (i: number): { pos: T.Vector3; look: T.Vector3 } => {
+    const droneLocal = (i: number): { pos: T.Vector3; look: T.Vector3; fov: number } => {
       const p = PLACES[i];
       const [ax, az] = p.at;
       const tallestNear = (r0: number) => {
@@ -138091,38 +144287,52 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       let pos: [number, number, number];
       let dir: [number, number];
       let pitch = 14;
+      let fov = 40;
       if (i === 0) {
-        pos = [62, 13, 113];
-        dir = [0.5, -0.87];
-        pitch = 6;
+        // Out over the river, so the whole bridge sits in the right third with the skyline beside it.
+        pos = [44, 15, 132];
+        dir = [0.6, -0.8];
+        pitch = 9;
       } else if (i === 1) {
-        pos = [21, 18, 11];
-        dir = [0.69, 0.73];
+        // High over the north-west corner, wide enough that the park, the lake and the tallest spire all fit.
+        pos = [-8, 62, -18];
+        dir = [0.62, 0.785];
         pitch = 20;
+        fov = 54;
       } else if (i === 2) {
         const h = tallestNear(16) + 10;
         pos = [ax - 26 - 4, h, 66];
         dir = [1, 0];
         pitch = 22;
       } else if (i === 3) {
-        pos = [ax + 50, 30, 54];
+        // Above the east end of the street, looking down it: the road, the lamps and the blade signs read.
+        pos = [ax + 35, 28, 54];
         dir = [-1, 0];
-        pitch = 13;
+        pitch = 32;
+        fov = 46;
       } else {
         pos = [ax + 22, Math.max(20, tallestNear(6) + 6), 30];
         dir = [-1, 0];
         pitch = 20;
       }
+      // Narrower than 16:10: keep the landscape''s horizontal view (up to 76 degrees tall) and tilt down a
+      // little, so the place stays in frame above the card on a phone.
+      const asp = W / H;
+      if (asp < 1.6) {
+        const wide = Math.min(76, (360 / Math.PI) * Math.atan((Math.tan((fov * Math.PI) / 360) * 1.6) / asp));
+        pitch += (wide - fov) * 0.35;
+        fov = Math.max(fov, wide);
+      }
       const pr = (pitch * Math.PI) / 180;
       const P = new THREE.Vector3(pos[0] - 50, pos[1], pos[2] - 50);
       const L = P.clone().add(new THREE.Vector3(dir[0] * Math.cos(pr), -Math.sin(pr), dir[1] * Math.cos(pr)).multiplyScalar(40));
-      return { pos: P, look: L };
+      return { pos: P, look: L, fov };
     };
     const droneWorld = (i: number, ang: number): Pose => {
       const d = droneLocal(i);
       const rot = new THREE.Matrix4().makeRotationY((ang * Math.PI) / 180);
       const y = city.position.y;
-      return { pos: d.pos.applyMatrix4(rot).setY(d.pos.y + y), look: d.look.applyMatrix4(rot).setY(d.look.y + y), fov: 40 };
+      return { pos: d.pos.applyMatrix4(rot).setY(d.pos.y + y), look: d.look.applyMatrix4(rot).setY(d.look.y + y), fov: d.fov };
     };
     const orbitPose = (): Pose => ({ pos: orbit.pos.clone(), look: orbit.look.clone(), fov: 20.4 });
     const shortestTo = (from: number, hour: number) => {
@@ -138487,7 +144697,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`,
       ro.disconnect();
       io.disconnect();
       disposables.forEach((d) => d.dispose());
-      [boxMesh, tankMesh, coneMesh, boardMesh, crownMesh, trunkMesh, carMesh, postMesh, headMesh, lanternMesh, blocks].forEach((m) => m.dispose());
+      [boxMesh, tankMesh, coneMesh, boardMesh, crownMesh, trunkMesh, carMesh, postMesh, headMesh, poolMesh, lanternMesh, blocks].forEach((m) => m.dispose());
       sun.shadow.map?.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
@@ -139932,19 +146142,35 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`)
         const strMat = keep(new THREE.LineBasicMaterial({ color: "#2a2522", transparent: true, opacity: 0 }));
         const strLines = new THREE.LineSegments(strGeo, strMat);
         city.add(strLines);
-        // Soft lamp glows: additive points.
+        // Lamp halos: additive points, a soft wide bloom with a hot core.
         const glowGeo = keep(new THREE.BufferGeometry());
         glowGeo.setAttribute("position", new THREE.Float32BufferAttribute(plan.heads.flatMap((h) => [h.x - 50, h.y, h.z - 50]), 3));
         const glowMat = keep(new THREE.ShaderMaterial({
             uniforms: { uGlow: U.uGlow, uScale: { value: 400 } },
-            vertexShader: "uniform float uScale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(256.,uScale*projectionMatrix[1][1]*3.2/-mv.z);gl_Position=projectionMatrix*mv;}",
-            fragmentShader: "uniform float uGlow;void main(){float d=length(gl_PointCoord-.5)*2.;float a=pow(max(0.,1.-d),2.2);gl_FragColor=vec4(vec3(1.,.58,.25)*a*uGlow*.5,1.);}",
+            vertexShader: "uniform float uScale;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(256.,uScale*projectionMatrix[1][1]*3.8/-mv.z);gl_Position=projectionMatrix*mv;}",
+            fragmentShader: "uniform float uGlow;void main(){float d=length(gl_PointCoord-.5)*2.;float a=.55*pow(max(0.,1.-d),2.4)+.6*pow(max(0.,1.-d*2.8),2.);gl_FragColor=vec4(vec3(1.,.6,.28)*a*uGlow,1.);}",
             transparent: true,
             depthWrite: false,
             blending: THREE.AdditiveBlending,
         }));
         const glows = new THREE.Points(glowGeo, glowMat);
         city.add(glows);
+        // Lamp pools: a warm disc of light on the pavement and road under each lamp, additive, night only.
+        const poolGeo = keep(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+        const poolMat = keep(new THREE.ShaderMaterial({
+            uniforms: { uGlow: U.uGlow },
+            vertexShader: "varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}",
+            fragmentShader: "uniform float uGlow;varying vec2 vUv;void main(){float d=length(vUv-.5)*2.;float a=1.-smoothstep(0.,1.,d);gl_FragColor=vec4(vec3(1.,.62,.3)*a*a*uGlow*.5,1.);}",
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+        }));
+        const pools = plan.heads.map((h) => ({ ...h, y: LOT_Y + 0.04, sx: 5.4, sy: 1, sz: 5.4 }));
+        const poolMesh = new THREE.InstancedMesh(poolGeo, poolMat, Math.max(1, pools.length));
+        poolMesh.count = pools.length;
+        poolMesh.frustumCulled = false;
+        poolMesh.visible = false;
+        city.add(poolMesh);
         /* ----- the bridge */
         const bridge = new THREE.Group();
         const bx = BRIDGE_X - 50;
@@ -140172,6 +146398,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`)
             setPops(carMesh, plan.cars, t);
             setPops(postMesh, plan.posts, t);
             setPops(headMesh, plan.heads, t);
+            setPops(poolMesh, pools, t);
             setPops(lanternMesh, plan.lanterns, t);
             strMat.opacity = clamp((t - 2.4) / 0.5, 0, 1) * 0.9;
             // bridge: towers rise, deck extends out over the river, then the cables draw
@@ -140236,6 +146463,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`)
             hemiPage.intensity = 0.9 - 0.4 * night;
             hemiCool.intensity = 0.6 + 1.4 * night;
             U.uGlow.value = night;
+            poolMesh.visible = night > 0.01;
             headMat.color.copy(tmpCol.set("#9a968e").lerp(tmpCol.clone().set("#ffc98a").multiplyScalar(1.6), night));
             // clock
             const label = fmtHour(h);
@@ -140418,15 +146646,19 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`)
             let pos;
             let dir;
             let pitch = 14;
+            let fov = 40;
             if (i === 0) {
-                pos = [62, 13, 113];
-                dir = [0.5, -0.87];
-                pitch = 6;
+                // Out over the river, so the whole bridge sits in the right third with the skyline beside it.
+                pos = [44, 15, 132];
+                dir = [0.6, -0.8];
+                pitch = 9;
             }
             else if (i === 1) {
-                pos = [21, 18, 11];
-                dir = [0.69, 0.73];
+                // High over the north-west corner, wide enough that the park, the lake and the tallest spire all fit.
+                pos = [-8, 62, -18];
+                dir = [0.62, 0.785];
                 pitch = 20;
+                fov = 54;
             }
             else if (i === 2) {
                 const h = tallestNear(16) + 10;
@@ -140435,25 +146667,35 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`)
                 pitch = 22;
             }
             else if (i === 3) {
-                pos = [ax + 50, 30, 54];
+                // Above the east end of the street, looking down it: the road, the lamps and the blade signs read.
+                pos = [ax + 35, 28, 54];
                 dir = [-1, 0];
-                pitch = 13;
+                pitch = 32;
+                fov = 46;
             }
             else {
                 pos = [ax + 22, Math.max(20, tallestNear(6) + 6), 30];
                 dir = [-1, 0];
                 pitch = 20;
             }
+            // Narrower than 16:10: keep the landscape''s horizontal view (up to 76 degrees tall) and tilt down a
+            // little, so the place stays in frame above the card on a phone.
+            const asp = W / H;
+            if (asp < 1.6) {
+                const wide = Math.min(76, (360 / Math.PI) * Math.atan((Math.tan((fov * Math.PI) / 360) * 1.6) / asp));
+                pitch += (wide - fov) * 0.35;
+                fov = Math.max(fov, wide);
+            }
             const pr = (pitch * Math.PI) / 180;
             const P = new THREE.Vector3(pos[0] - 50, pos[1], pos[2] - 50);
             const L = P.clone().add(new THREE.Vector3(dir[0] * Math.cos(pr), -Math.sin(pr), dir[1] * Math.cos(pr)).multiplyScalar(40));
-            return { pos: P, look: L };
+            return { pos: P, look: L, fov };
         };
         const droneWorld = (i, ang) => {
             const d = droneLocal(i);
             const rot = new THREE.Matrix4().makeRotationY((ang * Math.PI) / 180);
             const y = city.position.y;
-            return { pos: d.pos.applyMatrix4(rot).setY(d.pos.y + y), look: d.look.applyMatrix4(rot).setY(d.look.y + y), fov: 40 };
+            return { pos: d.pos.applyMatrix4(rot).setY(d.pos.y + y), look: d.look.applyMatrix4(rot).setY(d.look.y + y), fov: d.fov };
         };
         const orbitPose = () => ({ pos: orbit.pos.clone(), look: orbit.look.clone(), fov: 20.4 });
         const shortestTo = (from, hour) => {
@@ -140843,7 +147085,7 @@ diffuseColor.rgb = ec * (1. - .4 * uDim);`)
             ro.disconnect();
             io.disconnect();
             disposables.forEach((d) => d.dispose());
-            [boxMesh, tankMesh, coneMesh, boardMesh, crownMesh, trunkMesh, carMesh, postMesh, headMesh, lanternMesh, blocks].forEach((m) => m.dispose());
+            [boxMesh, tankMesh, coneMesh, boardMesh, crownMesh, trunkMesh, carMesh, postMesh, headMesh, poolMesh, lanternMesh, blocks].forEach((m) => m.dispose());
             sun.shadow.map?.dispose();
             renderer.dispose();
             renderer.forceContextLoss();
@@ -142211,8 +148453,20 @@ function mount(root: HTMLElement, o: Opts, load?: () => Promise<ThreeNS>): () =>
     pool.castShadow = false;
     add(toGeometry(THREE, [sectorBox(27.5, 29.5, 0, 0.8, 0, Math.PI * 2, 160, false)], false), concrete);
 
-    /* arch */
-    add(toGeometry(THREE, archParts(), false), concrete);
+    /* arch: the same concrete, plus warm light bounced up from the sunlit court beneath it */
+    const archMat = keep(concrete.clone());
+    archMat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace(
+        "#include <lights_fragment_end>",
+        // Diffuse fill from a broad source on the ground at the arch''s centre: lights the underside and
+        // inner legs, never the outer faces, so the stone keeps its form.
+        // It fades with height, so the crown stays deeper than the feet.
+        "{ vec3 bp = (viewMatrix * vec4(0.0, 2.0, 0.0, 1.0)).xyz; vec3 bv = bp + vViewPosition; vec3 bl = normalize(bv);\n" +
+          "  float bh = -dot(bv, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);\n" +
+          "  irradiance += vec3(1.0, 0.89, 0.74) * 0.95 * (1.0 - 0.5 * smoothstep(8.0, 72.0, bh)) * smoothstep(0.0, 0.7, dot(normal, bl)); }\n#include <lights_fragment_end>",
+      );
+    };
+    add(toGeometry(THREE, archParts(), false), archMat);
 
     /* terraces */
     const slabs: Part[] = [];
@@ -143935,8 +150189,18 @@ function mount(root, o, load) {
         pool.position.y = 0.05;
         pool.castShadow = false;
         add(toGeometry(THREE, [sectorBox(27.5, 29.5, 0, 0.8, 0, Math.PI * 2, 160, false)], false), concrete);
-        /* arch */
-        add(toGeometry(THREE, archParts(), false), concrete);
+        /* arch: the same concrete, plus warm light bounced up from the sunlit court beneath it */
+        const archMat = keep(concrete.clone());
+        archMat.onBeforeCompile = (sh) => {
+            sh.fragmentShader = sh.fragmentShader.replace("#include <lights_fragment_end>", 
+            // Diffuse fill from a broad source on the ground at the arch''s centre: lights the underside and
+            // inner legs, never the outer faces, so the stone keeps its form.
+            // It fades with height, so the crown stays deeper than the feet.
+            "{ vec3 bp = (viewMatrix * vec4(0.0, 2.0, 0.0, 1.0)).xyz; vec3 bv = bp + vViewPosition; vec3 bl = normalize(bv);\n" +
+                "  float bh = -dot(bv, (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);\n" +
+                "  irradiance += vec3(1.0, 0.89, 0.74) * 0.95 * (1.0 - 0.5 * smoothstep(8.0, 72.0, bh)) * smoothstep(0.0, 0.7, dot(normal, bl)); }\n#include <lights_fragment_end>");
+        };
+        add(toGeometry(THREE, archParts(), false), archMat);
         /* terraces */
         const slabs = [];
         const glassParts = [];
@@ -144327,6 +150591,3650 @@ mount(document.getElementById("span-house-website"), {
 </html>
 ', '{"brand":"Span House","headline":"A house of five gardens, under a single concrete span","water":"#4E9E96","sway":true}'::jsonb
 from public.components c where c.library_key = 'span-house-website'
+on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
+  html_source = excluded.html_source, generated_with = excluded.generated_with;
+
+-- component: pottery-studio-website
+insert into public.components (resource_id, library_key, name, component_type, preview_config, dependencies, installation_steps, usage_examples, accessibility_notes, browser_notes)
+select r.id, 'pottery-studio-website', 'Pottery studio website', 'website', '{"controls":[{"name":"brand","label":"Studio name","type":"text","default":"Marl Studio","maxLength":22},{"name":"headline","label":"Headline","type":"text","default":"Thrown on the wheel, dipped by hand, fired for fourteen hours.","maxLength":80},{"name":"glaze","label":"First glaze","type":"select","default":"celadon","options":[{"value":"celadon","label":"Celadon"},{"value":"tenmoku","label":"Tenmoku"},{"value":"shino","label":"Shino"},{"value":"ash","label":"Wood ash"}]},{"name":"form","label":"Pot on the wheel","type":"select","default":"vase","options":[{"value":"vase","label":"Tall vase"},{"value":"bottle","label":"Bottle"},{"value":"jar","label":"Moon jar"}]},{"name":"spin","label":"Wheel turning","type":"toggle","default":true}],"defaults":{"brand":"Marl Studio","headline":"Thrown on the wheel, dipped by hand, fired for fourteen hours.","glaze":"celadon","form":"vase","spin":true}}'::jsonb, '[{"name":"three","version":"^0.188.0","why":"WebGL renderer, shadows and the lathe-built pots."}]'::jsonb, ARRAY['npm install three', 'npm install -D @types/three']::text[], 'import PotteryStudioWebsite from "./pottery-studio-website";
+
+export default function Page() {
+  return <PotteryStudioWebsite />;
+}
+
+The component is the whole page: navigation, hero, every section and the footer. Every option lives in OPTIONS at the top of the file; copy, prices and photo ids are plain strings inside markup().', 'The 3D pot and the shop renders are decorative and hidden from screen readers; each shop piece is described in text. The glaze tiles are toggle buttons in a labelled group, and a live region announces the glaze you dip. Add to bag buttons are toggles that report the bag in a status line. prefers-reduced-motion stops the wheel and swaps glazes without the dip. Without WebGL, shaded silhouettes stand in for the pots. Landmarks (header, nav, main sections, footer) and one h1. Every control is a real link or button with a visible focus ring, and hover states have matching keyboard focus states. Photos have alt text; decorative art is hidden from screen readers. prefers-reduced-motion shows a still, complete page: no entrance, no custom cursor, no counters (final figures shown). Body text meets WCAG 2.2 AA contrast at the default palette, and accent colours you pick are darkened automatically where they are used as text.', 'Works in all current browsers with no dependencies. Layout responds to the width of its own box (container queries), so it adapts from phones to wide desktops. Display fonts come from Google Fonts (loaded at runtime); local look-alikes are in each font stack. The custom cursor runs only with a mouse or trackpad and never with reduced motion; touch devices keep their native behaviour. Forms are sample forms: they never submit and say so. Connect them to your own service. Needs WebGL for the 3D pot; without it the page shows shaded silhouettes. The HTML file loads three.js 0.188 from jsDelivr as an ES module; the React file imports it from the three package.'
+from public.resources r where r.slug = 'pottery-studio-website' and r.is_sample
+on conflict (library_key) do update set name = excluded.name, component_type = excluded.component_type, preview_config = excluded.preview_config, dependencies = excluded.dependencies, installation_steps = excluded.installation_steps, usage_examples = excluded.usage_examples, accessibility_notes = excluded.accessibility_notes, browser_notes = excluded.browser_notes;
+insert into public.component_sources (component_id, react_source, css_source, html_source, generated_with)
+select c.id, '"use client";
+
+import { useEffect, useRef, type CSSProperties } from "react";
+import type * as T from "three";
+
+/*
+ * PotteryStudioWebsite: a complete landing page template from DesignLike.
+ * Every option lives in OPTIONS below. Fonts load from Google Fonts at runtime; with
+ * next/font, load the same families and delete FONT_HREF.
+ *
+ * CREDITS: photos from Pexels (https://www.pexels.com/license/ : free for commercial use, no attribution required). They are hotlinked from images.pexels.com; download them or swap in your own photos before launch.
+ * Fonts: Google Fonts (SIL Open Font License).
+ * All business names, people, prices, addresses and reviews are sample content for a fictional business.
+ */
+const FONT_HREF = "https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&display=swap";
+
+/**
+ * DOM, motion and cursor helpers shared by the website template engines.
+ *
+ * Every top-level declaration here is copied verbatim into the generated code
+ * of the engines that import it (see ../sync-sources.mjs), so keep each one
+ * self-contained, framework-free and safe to import on the server (no DOM
+ * access at module scope).
+ */
+
+/** Options every template engine receives besides its own controls. */
+interface BaseOpts {
+  /** Show the template''s custom cursor (pointer-fine devices only, never with reduced motion). */
+  cursor: boolean;
+  /** Gallery thumbnail: no cursor, no hover work. */
+  card: boolean;
+  /** The page scrolls inside its own box (live preview) instead of the window. */
+  embedded: boolean;
+  /** Local folder that mirrors the photos and fonts ("" = Pexels and Google Fonts). */
+  media: string;
+}
+
+/** Escapes text for HTML element content and attribute values. */
+function esc(value: string): string {
+  return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/''/g, "&#39;");
+}
+
+/** A Pexels photo (pexels.com/license) by id, or its local mirror when `media` is set. */
+function px(o: BaseOpts, id: string, w: number): string {
+  const base = String(o.media || "").replace(/\/+$/, "");
+  return base ? `${base}/${id}.jpg` : `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+}
+
+/**
+ * Splits a headline into masked words for an entrance: each word is
+ * <span class="w"><span class="wi" style="--i:n">word</span></span>. Starred
+ * words (*like this*) also get the class "em".
+ */
+function split(text: string, start: number): string {
+  let i = start;
+  let inEm = false;
+  return String(text)
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      if (word.startsWith("*")) inEm = true;
+      const out = `<span class="w"><span class="wi${inEm ? " em" : ""}" style="--i:${i++}">${esc(word.replace(/\*/g, ""))}</span></span>`;
+      if (word.replace(/[.,!?;:]+$/, "").endsWith("*")) inEm = false;
+      return out;
+    })
+    .join(" ");
+}
+
+/** A label that rolls up to a copy of itself on hover and keyboard focus. */
+function roll(label: string): string {
+  const t = esc(label);
+  return `<span class="roll"><span>${t}</span><span aria-hidden="true">${t}</span></span>`;
+}
+
+/** true when the visitor asked the OS for reduced motion. */
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** true on devices with a mouse or trackpad (custom cursors and hover work only run there). */
+function finePointer(): boolean {
+  return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
+/** Listener bookkeeping: on() adds a listener; off() removes everything added. */
+function listeners(): { on: (el: EventTarget, type: string, fn: (e: never) => void, opt?: AddEventListenerOptions) => void; off: () => void } {
+  const list: [EventTarget, string, EventListener, AddEventListenerOptions | undefined][] = [];
+  return {
+    on(el, type, fn, opt) {
+      el.addEventListener(type, fn as EventListener, opt);
+      list.push([el, type, fn as EventListener, opt]);
+    },
+    off() {
+      for (const [el, type, fn, opt] of list) el.removeEventListener(type, fn, opt);
+      list.length = 0;
+    },
+  };
+}
+
+/**
+ * Base stylesheet for a template root: page box (window scroll, or its own
+ * scroll box when embedded), cursor layer, word masks, label roll, focus ring.
+ */
+function baseCss(R: string): string {
+  return `
+${R}{position:relative;isolation:isolate;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+${R}.emb{position:absolute;inset:0;overflow:hidden}
+${R} .wt-page{position:relative;container-type:inline-size;overflow-x:clip}
+${R}.emb .wt-page{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+${R}.still .wt-page{scroll-behavior:auto}
+${R} *,${R} *::before,${R} *::after{box-sizing:border-box}
+${R} img{display:block;max-width:100%}
+${R} a{color:inherit;text-decoration:none}
+${R} button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+${R} h1,${R} h2,${R} h3,${R} p,${R} figure,${R} blockquote,${R} ul,${R} ol,${R} dl,${R} dd{margin:0}
+${R} ul,${R} ol{padding:0;list-style:none}
+${R} input,${R} select,${R} textarea{font:inherit;color:inherit}
+${R} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+${R} :focus-visible{outline:2px solid var(--focus,#3d4bff);outline-offset:3px}
+${R} .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .14em;margin:0 -.04em -.14em}
+${R} .wi{display:inline-block}
+${R} .roll{display:inline-grid;flex:none;overflow:hidden;line-height:1.25;height:1.25em;vertical-align:middle}
+${R} .roll>span{grid-area:1/1;white-space:nowrap;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+${R} .roll>span+span{transform:translateY(105%)}
+${R} :is(a,button):is(:hover,:focus-visible) .roll>span:first-child{transform:translateY(-105%)}
+${R} :is(a,button):is(:hover,:focus-visible) .roll>span+span{transform:none}
+${R} .wt-cur{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
+${R}.emb .wt-cur{position:absolute}
+${R}.cur-on .wt-cur.show{opacity:1}
+${R}.cur-on,${R}.cur-on *{cursor:none}
+${R}.cur-on :is(input,textarea,select,[contenteditable]){cursor:text}
+${R}.cur-on select{cursor:default}
+${R} .wt-cur>*{position:absolute;left:0;top:0;will-change:transform}
+${R} .mq{overflow:hidden;display:flex}
+${R} .mq>div{display:flex;flex:none;animation:wt-mq var(--mqs,40s) linear infinite;animation-play-state:paused}
+${R} .mq.run>div{animation-play-state:running}
+@keyframes wt-mq{to{transform:translateX(-100%)}}
+${R}.still *{transition-duration:.01ms!important;animation:none!important}
+`;
+}
+
+/** Wraps a template''s sections in its root, style, local font sheet and cursor layer. */
+function shell(o: BaseOpts, cls: string, vars: string, css: string, fontFile: string, body: string, cursorMarkup: string): string {
+  const base = String(o.media || "").replace(/\/+$/, "");
+  const font = base && fontFile ? `<link rel="stylesheet" href="${esc(`${base}/fonts/${fontFile}`)}">` : "";
+  return `<div class="wt ${cls}${o.embedded ? " emb" : ""}" style="${vars}">${font}<style>${css}</style><div class="wt-page">${body}</div><div class="wt-cur" aria-hidden="true">${cursorMarkup}</div></div>`;
+}
+
+/** Parses the first number in a label such as "1,200+" or "4.8 stars". */
+function parseCount(text: string): { pre: string; n: number; dec: number; comma: boolean; post: string } | null {
+  const m = /\d[\d,]*(\.\d+)?/.exec(text);
+  if (!m) return null;
+  return { pre: text.slice(0, m.index), n: parseFloat(m[0].replace(/,/g, "")), dec: m[1] ? m[1].length - 1 : 0, comma: m[0].includes(","), post: text.slice(m.index + m[0].length) };
+}
+
+/** Formats a count back into its label. */
+function formatCount(p: { pre: string; dec: number; comma: boolean; post: string }, v: number): string {
+  const s = p.dec ? v.toFixed(p.dec) : p.comma ? Math.round(v).toLocaleString("en-IN") : String(Math.round(v));
+  return `${p.pre}${s}${p.post}`;
+}
+
+/** What boot() hands back to an engine. */
+interface Ctx {
+  el: HTMLElement;
+  page: HTMLElement;
+  reduced: boolean;
+  /** Hover-only work (tilt, magnet, cursor) is allowed: fine pointer, motion allowed, not a thumbnail. */
+  hover: boolean;
+  on: (el: EventTarget, type: string, fn: (e: never) => void, opt?: AddEventListenerOptions) => void;
+  later: (fn: () => void, ms: number) => void;
+  frame: (fn: FrameRequestCallback) => void;
+  add: (fn: () => void) => void;
+  done: () => void;
+}
+
+/**
+ * Wires the behaviour every template shares and returns a context:
+ * - `.anim` on the root unless motion is reduced (entrance styles hang off it), `.is-in` two frames later;
+ * - `--vh` = the scroll box height when embedded, so the hero fills the preview;
+ * - same-page links scroll inside the page; `href="#"` demo links do nothing; demo forms never submit
+ *   and say so in their `[data-note]` live region;
+ * - `[data-in]` gains `.in` once on screen; `[data-count]` counts up to its label;
+ * - `[data-magnet]` buttons lean towards the pointer.
+ */
+function boot(root: HTMLElement, o: BaseOpts): Ctx | null {
+  const el = root.querySelector<HTMLElement>(".wt");
+  const page = el?.querySelector<HTMLElement>(".wt-page");
+  if (!el || !page) return null;
+  const reduced = prefersReducedMotion();
+  const hover = !reduced && !o.card && finePointer();
+  const L = listeners();
+  const timers: number[] = [];
+  const rafs = new Set<number>();
+  const extra: (() => void)[] = [];
+  const later = (fn: () => void, ms: number) => {
+    timers.push(window.setTimeout(fn, ms));
+  };
+  const frame = (fn: FrameRequestCallback) => {
+    const id = requestAnimationFrame((t) => {
+      rafs.delete(id);
+      fn(t);
+    });
+    rafs.add(id);
+  };
+  el.classList.add("js");
+  if (reduced) el.classList.add("still");
+  else el.classList.add("anim");
+
+  const size = () => {
+    if (o.embedded) el.style.setProperty("--vh", `${page.clientHeight}px`);
+  };
+  const ro = new ResizeObserver(size);
+  ro.observe(page);
+  size();
+  frame(() => frame(() => el.classList.add("is-in")));
+
+  L.on(el, "click", (e: MouseEvent) => {
+    const a = (e.target as Element).closest?.("a[href^=''#'']");
+    if (!a) return;
+    e.preventDefault();
+    const id = (a.getAttribute("href") || "").slice(1);
+    const target = id ? page.querySelector<HTMLElement>(`[id="${id.replace(/"/g, "")}"]`) : null;
+    if (!target) return;
+    const top = target.getBoundingClientRect().top - (o.embedded ? page.getBoundingClientRect().top : 0);
+    const scroller: { scrollBy: (opts: ScrollToOptions) => void } = o.embedded ? page : window;
+    scroller.scrollBy({ top, behavior: reduced ? "auto" : "smooth" });
+    if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+  });
+  for (const form of Array.from(el.querySelectorAll<HTMLFormElement>("form"))) {
+    L.on(form, "submit", (e: SubmitEvent) => {
+      e.preventDefault();
+      const note = form.querySelector<HTMLElement>("[data-note]");
+      if (note) note.textContent = "Sample form: nothing was sent. Connect it to your own booking or email service.";
+    });
+  }
+
+  const ins = Array.from(el.querySelectorAll<HTMLElement>("[data-in]"));
+  const counts = Array.from(el.querySelectorAll<HTMLElement>("[data-count]"));
+  const parsed = new Map<HTMLElement, NonNullable<ReturnType<typeof parseCount>>>();
+  if (!reduced) {
+    for (const c of counts) {
+      const p = parseCount(c.textContent || "");
+      if (!p) continue;
+      parsed.set(c, p);
+      c.setAttribute("aria-label", c.textContent || "");
+      c.textContent = formatCount(p, 0);
+    }
+  }
+  const run = (c: HTMLElement) => {
+    const p = parsed.get(c);
+    if (!p) return;
+    parsed.delete(c);
+    const delay = parseFloat(c.dataset.count || "0") || 0;
+    const t0 = performance.now() + delay;
+    const step = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - t0) / 1500));
+      c.textContent = formatCount(p, p.n * (1 - Math.pow(1 - t, 4)));
+      if (t < 1) frame(step);
+    };
+    frame(step);
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const t = e.target as HTMLElement;
+        t.classList.add("in");
+        if (t.hasAttribute("data-count")) run(t);
+        io.unobserve(t);
+      }
+    },
+    // Threshold 0: clip-path reveals report a zero-size intersection until they open.
+    { threshold: 0, rootMargin: "0px 0px -10% 0px" },
+  );
+  if (reduced) ins.forEach((n) => n.classList.add("in"));
+  else {
+    ins.forEach((n) => io.observe(n));
+    counts.forEach((n) => io.observe(n));
+    // Safety net for fast flings and anchor jumps: once scrolling settles, open anything
+    // already above the fold line that the observer has not caught.
+    let settle = 0;
+    const sweep = () => {
+      const limit = Math.min(window.innerHeight, el.getBoundingClientRect().bottom);
+      for (const n of ins) {
+        if (n.classList.contains("in") || n.getBoundingClientRect().top >= limit * 0.92) continue;
+        n.classList.add("in");
+        io.unobserve(n);
+      }
+    };
+    const onScroll = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(sweep, 180);
+    };
+    L.on(page, "scroll", onScroll, { passive: true });
+    L.on(window, "scroll", onScroll, { passive: true });
+    extra.push(() => window.clearTimeout(settle));
+  }
+  // Loops (marquees, drifting art) run only while on screen and the tab is visible.
+  const runs = Array.from(el.querySelectorAll<HTMLElement>("[data-run]"));
+  const seen = new Set<Element>();
+  const sync = () => runs.forEach((n) => n.classList.toggle("run", !reduced && !document.hidden && seen.has(n)));
+  const io2 = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) seen.add(e.target);
+      else seen.delete(e.target);
+    }
+    sync();
+  });
+  runs.forEach((n) => io2.observe(n));
+  L.on(document, "visibilitychange", sync);
+  extra.push(() => io2.disconnect());
+
+  if (hover) {
+    for (const b of Array.from(el.querySelectorAll<HTMLElement>("[data-magnet]"))) {
+      const k = parseFloat(b.dataset.magnet || "") || 0.28;
+      L.on(b, "pointermove", (e: PointerEvent) => {
+        const r = b.getBoundingClientRect();
+        const s = b.offsetWidth ? r.width / b.offsetWidth : 1;
+        b.style.setProperty("--mx", `${((e.clientX - r.left - r.width / 2) * k) / s}px`);
+        b.style.setProperty("--my", `${((e.clientY - r.top - r.height / 2) * k) / s}px`);
+      });
+      L.on(b, "pointerleave", () => {
+        b.style.setProperty("--mx", "0px");
+        b.style.setProperty("--my", "0px");
+      });
+    }
+  }
+
+  return {
+    el,
+    page,
+    reduced,
+    hover,
+    on: L.on,
+    later,
+    frame,
+    add: (fn) => extra.push(fn),
+    done() {
+      timers.forEach((t) => window.clearTimeout(t));
+      rafs.forEach((r) => cancelAnimationFrame(r));
+      io.disconnect();
+      ro.disconnect();
+      L.off();
+      extra.forEach((fn) => fn());
+    },
+  };
+}
+
+/** Pointer state handed to a cursor''s draw() every frame. */
+interface CursorState {
+  /** Pointer position in the layer''s own pixels. */
+  x: number;
+  y: number;
+  /** Velocity in px/s (smoothed). */
+  vx: number;
+  vy: number;
+  /** The nearest `[data-cur]` element under the pointer, and its value. */
+  target: HTMLElement | null;
+  kind: string;
+  down: boolean;
+  /** Seconds since the cursor started. */
+  time: number;
+  /** Converts a client rect into layer coordinates. */
+  box: (r: DOMRect) => { x: number; y: number; w: number; h: number };
+}
+
+/**
+ * Runs a custom cursor inside `.wt-cur`. Only with a fine pointer, motion allowed,
+ * the option on and not in a thumbnail; otherwise the native cursor stays and this
+ * returns a no-op. The native cursor comes back over text fields (caret) and when the
+ * pointer leaves. The rAF loop runs only while the pointer is over the page.
+ */
+function cursor(ctx: Ctx, o: BaseOpts, draw: (s: CursorState, dt: number) => void, onTarget?: (s: CursorState) => void): () => void {
+  const layer = ctx.el.querySelector<HTMLElement>(".wt-cur");
+  if (!layer || !o.cursor || !ctx.hover) return () => {};
+  ctx.el.classList.add("cur-on");
+  const L = listeners();
+  let cx = -100;
+  let cy = -100;
+  let raf = 0;
+  let last = 0;
+  let inside = false;
+  let lastTarget: HTMLElement | null = null;
+  const s: CursorState = {
+    x: -100,
+    y: -100,
+    vx: 0,
+    vy: 0,
+    target: null,
+    kind: "",
+    down: false,
+    time: 0,
+    box(r) {
+      const lr = layer.getBoundingClientRect();
+      const k = layer.offsetWidth ? lr.width / layer.offsetWidth : 1;
+      return { x: (r.left - lr.left) / k, y: (r.top - lr.top) / k, w: r.width / k, h: r.height / k };
+    },
+  };
+  const local = () => {
+    const lr = layer.getBoundingClientRect();
+    const k = layer.offsetWidth ? lr.width / layer.offsetWidth : 1;
+    return { x: (cx - lr.left) / k, y: (cy - lr.top) / k };
+  };
+  const pick = (node: Element | null) => {
+    const field = node?.closest("input,textarea,select,[contenteditable]");
+    layer.classList.toggle("show", inside && !field);
+    const t = (node?.closest("[data-cur]") as HTMLElement | null) ?? null;
+    s.target = t;
+    s.kind = t?.dataset.cur ?? "";
+    if (t !== lastTarget) {
+      lastTarget = t;
+      onTarget?.(s);
+    }
+  };
+  const tick = (now: number) => {
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    s.time += dt;
+    const p = local();
+    const vx = (p.x - s.x) / dt;
+    const vy = (p.y - s.y) / dt;
+    s.vx += (vx - s.vx) * Math.min(1, dt * 14);
+    s.vy += (vy - s.vy) * Math.min(1, dt * 14);
+    s.x = p.x;
+    s.y = p.y;
+    draw(s, dt);
+    raf = inside && !document.hidden ? requestAnimationFrame(tick) : 0;
+  };
+  const start = () => {
+    if (!raf && inside) {
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  };
+  L.on(ctx.el, "pointermove", (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") {
+      inside = false;
+      layer.classList.remove("show");
+      return;
+    }
+    const first = !inside;
+    cx = e.clientX;
+    cy = e.clientY;
+    inside = true;
+    if (first) {
+      const p = local();
+      s.x = p.x;
+      s.y = p.y;
+    }
+    pick(e.target as Element);
+    start();
+  });
+  L.on(ctx.el, "pointerleave", () => {
+    inside = false;
+    layer.classList.remove("show");
+  });
+  L.on(ctx.el, "pointerdown", () => (s.down = true));
+  L.on(window, "pointerup", () => (s.down = false));
+  L.on(
+    ctx.page,
+    "scroll",
+    () => {
+      if (inside) pick(document.elementFromPoint(cx, cy));
+    },
+    { passive: true },
+  );
+  L.on(document, "visibilitychange", () => (document.hidden ? undefined : start()));
+  return () => {
+    cancelAnimationFrame(raf);
+    L.off();
+    ctx.el.classList.remove("cur-on");
+    layer.classList.remove("show");
+  };
+}
+
+/**
+ * Pointer tilt for cards: sets --rx/--ry (degrees) and --gx/--gy (0-100 %, for
+ * a sheen) on each element while hovered, and eases back on leave.
+ */
+function tilt(ctx: Ctx, els: HTMLElement[], max: number): void {
+  if (!ctx.hover) return;
+  for (const c of els) {
+    ctx.on(c, "pointermove", (e: PointerEvent) => {
+      const r = c.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      c.style.setProperty("--ry", `${((x - 0.5) * 2 * max).toFixed(2)}deg`);
+      c.style.setProperty("--rx", `${((0.5 - y) * 2 * max).toFixed(2)}deg`);
+      c.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+      c.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+    });
+    ctx.on(c, "pointerleave", () => {
+      c.style.setProperty("--rx", "0deg");
+      c.style.setProperty("--ry", "0deg");
+    });
+  }
+}
+
+/** Font stacks: Google Fonts named first (loaded by the component), local look-alikes after. */
+const STACK = {
+  sans: `"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif`,
+  serif: `"Iowan Old Style", "Palatino Linotype", Georgia, serif`,
+  condensed: `"Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif`,
+  mono: `ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`,
+};
+
+/**
+ * Pottery studio website: Marl Studio, a two-wheel stoneware studio in a
+ * former dye house (fictional). The hero is a thrown pot turning slowly on a
+ * potter''s wheel, built in code with three.js: a lathe profile with throwing
+ * rings, a slightly uneven rim and wall, a trimmed foot, and a glaze shader
+ * that pools in the grooves, breaks pale or rusty over the rim and stops in a
+ * dripping line above the raw clay foot. Pick a test tile and the pot is
+ * dipped: the glaze bath climbs the wall, drains, and the new glaze runs and
+ * settles as it dries. Below: the making process with a sample firing curve, a
+ * shop of pieces rendered by the same scene, classes, and a visit section.
+ */
+
+type ThreeNS = typeof T;
+
+interface Opts {
+  brand: string;
+  headline: string;
+  glaze: string;
+  form: string;
+  spin: boolean;
+  /** Gallery thumbnail: no input, the pot dips through the glazes on its own. */
+  card: boolean;
+  /** The page scrolls inside its own box (live preview) instead of the window. */
+  embedded: boolean;
+  /** Local mirror folder used by the DesignLike preview ("" = Google Fonts and the jsDelivr build of three). */
+  media: string;
+}
+
+/** No photos: every pot on the page is rendered in code. */
+const PHOTOS: string[] = [];
+
+const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js";
+
+interface Glaze {
+  name: string;
+  line: string;
+  cone: string;
+  /** Mid thickness, pooled (thick) and broken (thin) colours. */
+  base: string;
+  pool: string;
+  brk: string;
+  rough: number;
+  /** Mottling 0-1, iron speckle 0-1, glassy clearcoat 0-1. */
+  mottle: number;
+  speck: number;
+  coat: number;
+}
+
+const GLAZES: Record<string, Glaze> = {
+  celadon: {
+    name: "Celadon",
+    line: "Iron-blue green, clear as pond ice. It pools deep in the throwing lines and thins pale over the rim.",
+    cone: "Cone 10, reduction",
+    base: "#86A592",
+    pool: "#3A6D5D",
+    brk: "#A9BBA8",
+    rough: 0.07,
+    mottle: 0.25,
+    speck: 0.12,
+    coat: 0.9,
+  },
+  tenmoku: {
+    name: "Tenmoku",
+    line: "Black-brown iron glaze that breaks to rust wherever it runs thin: on the rim, the ridges and the shoulder.",
+    cone: "Cone 10, reduction",
+    base: "#38221A",
+    pool: "#150C09",
+    brk: "#A35A2B",
+    rough: 0.09,
+    mottle: 0.35,
+    speck: 0.04,
+    coat: 0.8,
+  },
+  shino: {
+    name: "Shino",
+    line: "Thick and buttery, white where it lies deep, orange where the flame licked it thin, flecked with trapped carbon.",
+    cone: "Cone 10, reduction",
+    base: "#DCCBB2",
+    pool: "#EDE4D6",
+    brk: "#C0662F",
+    rough: 0.42,
+    mottle: 0.6,
+    speck: 0.55,
+    coat: 0.12,
+  },
+  ash: {
+    name: "Wood ash",
+    line: "Ash from the studio stove, sieved into our own clay. Olive where it''s thin, glassy green where it runs.",
+    cone: "Cone 11, reduction",
+    base: "#6F6A3E",
+    pool: "#2E5838",
+    brk: "#6E4A2C",
+    rough: 0.12,
+    mottle: 0.85,
+    speck: 0.3,
+    coat: 0.6,
+  },
+};
+
+const GLAZE_KEYS = ["celadon", "tenmoku", "shino", "ash"];
+
+interface Form {
+  name: string;
+  /** Outer wall control points [radius, height] in metres x 3.5, foot to rim. */
+  pts: [number, number][];
+}
+
+const FORMS: Record<string, Form> = {
+  vase: { name: "Tall vase", pts: [[0.165, 0], [0.205, 0.06], [0.29, 0.25], [0.305, 0.37], [0.27, 0.57], [0.175, 0.75], [0.118, 0.86], [0.12, 0.94], [0.152, 1]] },
+  bottle: { name: "Bottle", pts: [[0.18, 0], [0.26, 0.07], [0.32, 0.22], [0.315, 0.34], [0.24, 0.49], [0.11, 0.64], [0.072, 0.76], [0.074, 0.89], [0.092, 0.95]] },
+  jar: { name: "Moon jar", pts: [[0.16, 0], [0.25, 0.07], [0.37, 0.24], [0.41, 0.43], [0.38, 0.6], [0.28, 0.75], [0.19, 0.84], [0.192, 0.88], [0.205, 0.9]] },
+  bowl: { name: "Tea bowl", pts: [[0.12, 0], [0.15, 0.03], [0.24, 0.12], [0.29, 0.24], [0.31, 0.34]] },
+  cup: { name: "Yunomi", pts: [[0.11, 0], [0.13, 0.035], [0.15, 0.2], [0.162, 0.38], [0.17, 0.44]] },
+  bud: { name: "Bud vase", pts: [[0.1, 0], [0.135, 0.05], [0.16, 0.13], [0.13, 0.24], [0.06, 0.34], [0.048, 0.4], [0.058, 0.45]] },
+};
+
+interface Item {
+  id: string;
+  name: string;
+  form: string;
+  glaze: string;
+  size: string;
+  price: string;
+}
+
+const SHOP: Item[] = [
+  { id: "v1", name: "Tall vase", form: "vase", glaze: "celadon", size: "28 cm", price: "£140" },
+  { id: "j1", name: "Moon jar", form: "jar", glaze: "shino", size: "24 cm", price: "£210" },
+  { id: "b1", name: "Bottle", form: "bottle", glaze: "tenmoku", size: "26 cm", price: "£120" },
+  { id: "t1", name: "Tea bowl", form: "bowl", glaze: "ash", size: "11 cm across", price: "£68" },
+  { id: "y1", name: "Yunomi", form: "cup", glaze: "celadon", size: "9 cm", price: "£36" },
+  { id: "s1", name: "Bud vase", form: "bud", glaze: "shino", size: "14 cm", price: "£42" },
+];
+
+const STEPS = [
+  { day: "Day 1", t: "Wedge", d: "Clay from the bag is kneaded on a canvas bench until the air is out and the grain runs one way." },
+  { day: "Day 1", t: "Throw", d: "Centred, opened and pulled up in three passes. The rings you see are fingertips, left on purpose." },
+  { day: "Day 2", t: "Trim", d: "Leather-hard, it goes back on the wheel upside down and a loop tool cuts the foot ring." },
+  { day: "Day 4", t: "Bisque and glaze", d: "A first firing to 1,000 °C, then a three-second dip in the bucket, held by the foot." },
+  { day: "Day 6", t: "Fire", d: "Fourteen hours in the gas kiln, starved of air from 1,000 °C so the iron in the glaze turns." },
+];
+
+const CLASSES = [
+  { id: "first", t: "First pots", when: "Four Thursday evenings, 6.30 to 9 pm", size: "6 people", price: "£180", d: "Centre, open and pull your first cylinders. Clay, glaze and two firings are included; you keep everything you make." },
+  { id: "lab", t: "Glaze lab", when: "One Saturday, 10 am to 4 pm", size: "8 people", price: "£95", d: "Weigh out three glazes from raw feldspar, ash and iron, and dip a set of test tiles you take home after the firing." },
+  { id: "open", t: "Open studio", when: "Tuesday to Sunday, any time", size: "10 members", price: "£120 a month", d: "A shelf, wheel time, our clay at cost and a place in every firing. For anyone who has thrown before." },
+];
+
+const R = ".wt-po";
+const SERIF = `"Newsreader",${STACK.serif}`;
+const SANS = `"Inter Tight",${STACK.sans}`;
+const CHAR = "#1C1A18";
+const SLIP = "#E8E5DF";
+const STONE = "#DAD6CE";
+const INK = "#1E1C1A";
+const MUTED = "#5A554F";
+const PALE = "#ECE8E1";
+const PALE_MUTED = "#ABA49A";
+const LINK = "#33594A";
+
+const CSS = `
+${baseCss(R)}
+${R}{--focus:#7FA394;background:${SLIP};color:${INK};font:400 16px/1.6 ${SANS}}
+${R} .wrap{width:min(1240px,100% - 2 * clamp(20px,5cqi,72px));margin-inline:auto}
+${R} .h2{font:300 clamp(36px,4.6cqi,68px)/1.04 ${SERIF};letter-spacing:-.025em;text-wrap:balance;max-width:18ch}
+${R} .lead{max-width:50ch;color:${MUTED};font-size:17px}
+${R} .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:500 15px/1 ${SANS};background:${INK};color:${SLIP};transition:background .3s,color .3s,box-shadow .3s}
+${R} .btn:hover{background:#3a3631}
+${R} .btn.pale{background:${PALE};color:${INK}}
+${R} .btn.pale:hover{background:#fff}
+${R} .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+${R} .btn.ghost:hover{box-shadow:inset 0 0 0 2px currentColor}
+${R} .dark{--focus:#A9C7B9;background:${CHAR};color:${PALE}}
+${R} .dark .lead{color:${PALE_MUTED}}
+/* header */
+${R} .hd{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:32px;padding:24px clamp(20px,5cqi,72px);color:${PALE}}
+${R} .mark{font:400 26px/1 ${SERIF};letter-spacing:-.01em}
+${R} .mark i{font-style:italic;color:#C9D6CB}
+${R} .hd nav{display:flex;gap:28px;margin-left:auto;font-size:14.5px}
+${R} .hd nav a{padding:6px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s}
+${R} .hd nav a:is(:hover,:focus-visible){background-size:100% 1px}
+${R} .bag{font-variant-numeric:tabular-nums}
+${R} .hd .btn{min-height:42px;padding:0 20px;font-size:14px}
+/* hero */
+${R} .hero{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);min-height:max(600px,var(--vh,100svh));overflow:hidden;background:radial-gradient(70% 80% at 70% 44%,#3d3833 0%,#2a2622 42%,#191715 78%,#141211 100%);color:${PALE}}
+${R} .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.45) 100%);z-index:1}
+${R} .grain{position:absolute;inset:0;width:100%;height:100%;opacity:.07;mix-blend-mode:overlay;pointer-events:none;z-index:1}
+${R} .pot{position:absolute;inset:0;z-index:0}
+${R} .pot canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+${R} .pot.ready canvas{opacity:1}
+${R} .poster{position:absolute;left:70%;bottom:37%;height:46%;transform:translateX(-50%);transition:opacity .9s ease}
+${R} .pot.ready .poster{opacity:0}
+${R} .hcopy{position:relative;z-index:2;grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:112px 0 56px clamp(20px,5cqi,72px)}
+${R} .hero h1{font:300 clamp(44px,4.9cqi,76px)/1 ${SERIF};letter-spacing:-.03em;text-wrap:balance;max-width:13ch}
+${R}.anim .hero h1 .wi{transform:translateY(108%);transition:transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:calc(.25s + var(--i) * 60ms)}
+${R}.anim.is-in .hero h1 .wi{transform:none}
+${R} .intro{max-width:44ch;color:#C8C1B6;font-size:17px}
+${R}.anim .late{opacity:0;transition:opacity 1s ease .9s}
+${R}.anim.is-in .late{opacity:1}
+${R} .pick{display:grid;gap:14px}
+${R} .pick-h{font-size:14px;color:${PALE_MUTED}}
+${R} .tiles{display:flex;flex-wrap:wrap;gap:14px}
+${R} .tile{display:grid;justify-items:center;gap:8px;padding:6px 6px 4px;border-radius:6px;font-size:13px;color:#CFC8BD;transition:color .3s,background .3s}
+${R} .tile:hover{background:rgba(236,232,225,.05);color:${PALE}}
+${R} .chip{position:relative;width:52px;height:64px;border-radius:3px 3px 4px 4px;overflow:hidden;box-shadow:0 10px 16px -8px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.08) inset;background:linear-gradient(180deg,var(--k) 0%,var(--b) 18%,var(--b) 40%,var(--p) 50%,var(--b) 60%,var(--b) 70%,var(--p) 76%,transparent 76.5%),#9C8F7E;transition:transform .5s cubic-bezier(.2,.9,.25,1.3)}
+${R} .chip::before{content:"";position:absolute;left:0;right:0;top:76%;bottom:0;background:repeating-linear-gradient(90deg,rgba(60,40,25,.18) 0 1px,transparent 1px 5px),linear-gradient(180deg,#8E8170,#A59886)}
+${R} .chip::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 28%,transparent 46%);mix-blend-mode:screen}
+${R} .tile:hover .chip{transform:translateY(-3px)}
+${R} .tile[aria-pressed="true"]{color:${PALE};font-weight:500}
+${R} .tile[aria-pressed="true"] .chip{transform:translateY(-5px);box-shadow:0 0 0 2px ${CHAR},0 0 0 3.5px ${PALE},0 14px 18px -8px rgba(0,0,0,.75)}
+${R} .plate{display:grid;gap:4px;max-width:46ch;min-height:5.6em}
+${R} .plate b{font:italic 300 24px/1.1 ${SERIF}}
+${R} .plate span{color:#C8C1B6;font-size:15px}
+${R} .plate small{color:${PALE_MUTED};font-size:13px}
+${R} .acts{display:flex;flex-wrap:wrap;gap:12px}
+${R} .nogl .pot canvas{display:none}
+${R} .nogl .pot .poster{opacity:1}
+/* process */
+${R} .proc{padding:clamp(88px,10cqi,150px) 0}
+${R} .sec-h{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(20px,4cqi,64px);align-items:end;margin-bottom:clamp(40px,5cqi,72px)}
+${R} .proc-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(28px,5cqi,80px);align-items:start}
+${R} .steps{display:grid}
+${R} .steps li{display:grid;grid-template-columns:76px 1fr;gap:6px 18px;padding:20px 0;border-top:1px solid rgba(30,28,26,.16)}
+${R} .steps li:last-child{border-bottom:1px solid rgba(30,28,26,.16)}
+${R} .steps .day{grid-row:span 2;font:italic 300 19px/1.3 ${SERIF};color:${LINK}}
+${R} .steps h3{font:500 18px/1.3 ${SANS}}
+${R} .steps p{color:${MUTED};font-size:15.5px}
+${R} .curve{position:relative;padding:clamp(20px,2.6cqi,34px);background:${CHAR};color:${PALE};border-radius:4px;box-shadow:0 40px 60px -40px rgba(30,28,26,.6)}
+${R} .curve h3{font:300 28px/1.15 ${SERIF};letter-spacing:-.01em}
+${R} .curve p.cap{margin-top:6px;color:${PALE_MUTED};font-size:14px}
+${R} .curve svg{display:block;width:100%;height:auto;margin-top:18px;overflow:visible}
+${R} .curve .ax{stroke:rgba(236,232,225,.16);stroke-width:1}
+${R} .curve .tk{fill:${PALE_MUTED};font:400 11px ${SANS}}
+${R} .curve .ln{fill:none;stroke:url(#po-heat);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+${R} .curve .area{fill:url(#po-glow);opacity:.5}
+${R} .curve .mk circle{fill:${CHAR};stroke:${PALE};stroke-width:1.5}
+${R} .curve .mk text{fill:${PALE};font:500 12px ${SANS}}
+${R} .curve .mk text.s{fill:${PALE_MUTED};font-weight:400}
+${R}.anim .curve .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,0,.2,1) .2s}
+${R}.anim .curve .area,${R}.anim .curve .mk{opacity:0;transition:opacity .8s ease 2.2s}
+${R}.anim .curve.in .ln{stroke-dashoffset:0}
+${R}.anim .curve.in .area{opacity:.5}
+${R}.anim .curve.in .mk{opacity:1}
+/* shop */
+${R} .shop{padding:clamp(88px,10cqi,150px) 0;background:${STONE}}
+${R} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2cqi,30px)}
+${R} .item{display:grid;gap:14px}
+${R} .ph{position:relative;aspect-ratio:5/6;overflow:hidden;border-radius:3px;background:radial-gradient(80% 60% at 50% 38%,#F4F2EE 0%,#E6E3DD 60%,#D3CFC7 100%)}
+${R} .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(60,52,44,.06));pointer-events:none}
+${R} .ph svg{position:absolute;left:50%;bottom:17%;height:60%;transform:translateX(-50%);transition:opacity .6s}
+${R} .ph canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+${R} .ph.ready canvas{opacity:1}
+${R} .ph.ready svg{opacity:0}
+${R} .item:hover .ph canvas{transform:scale(1.03)}
+${R} .meta{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline}
+${R} .meta h3{font:400 24px/1.15 ${SERIF};letter-spacing:-.01em}
+${R} .meta .pr{font-size:16px;font-variant-numeric:tabular-nums}
+${R} .meta p{grid-column:1/-1;color:${MUTED};font-size:14.5px}
+${R} .add{justify-self:start;min-height:40px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(30,28,26,.45);font-size:14px;transition:background .3s,color .3s,box-shadow .3s}
+${R} .add:hover{box-shadow:inset 0 0 0 1.5px ${INK}}
+${R} .add[aria-pressed="true"]{background:${INK};color:${SLIP};box-shadow:none}
+${R} .note{min-height:1.5em;margin-top:26px;color:${MUTED};font-size:14px}
+/* classes */
+${R} .cls{padding:clamp(88px,10cqi,150px) 0}
+${R} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2cqi,30px)}
+${R} .card{display:flex;flex-direction:column;gap:16px;padding:clamp(22px,2.6cqi,34px);border-radius:4px;background:linear-gradient(180deg,#2A2724,#221F1C);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+${R} .card h3{font:300 34px/1.05 ${SERIF};letter-spacing:-.02em}
+${R} .card p{color:${PALE_MUTED};font-size:15.5px}
+${R} .card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding-top:16px;border-top:1px solid rgba(236,232,225,.14);font-size:14.5px}
+${R} .card dt{color:${PALE_MUTED}}
+${R} .card .btn{margin-top:auto;align-self:flex-start}
+/* visit */
+${R} .visit{padding:clamp(88px,10cqi,150px) 0}
+${R} .v-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5cqi,80px);align-items:start}
+${R} .addr{margin-top:28px;font:300 26px/1.3 ${SERIF}}
+${R} .hours{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(30,28,26,.16);font-size:15.5px}
+${R} .hours dt{color:${MUTED}}
+${R} .kiln{margin-top:26px;color:${MUTED};max-width:44ch}
+${R} .kiln a{color:${LINK};text-decoration:underline;text-underline-offset:3px}
+${R} form.hold{display:grid;gap:18px;padding:clamp(22px,3cqi,40px);background:#F2F0EC;border-radius:4px;box-shadow:0 30px 50px -36px rgba(30,28,26,.5)}
+${R} form.hold h3{font:300 30px/1.1 ${SERIF}}
+${R} label{display:grid;gap:6px;font-size:14px;color:${MUTED}}
+${R} input,${R} select{min-height:48px;padding:0 14px;border:1px solid rgba(30,28,26,.28);border-radius:4px;background:#fff;color:${INK};font-size:16px}
+${R} input:focus-visible,${R} select:focus-visible{outline:2px solid ${LINK};outline-offset:1px}
+${R} .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+${R} form .note{margin-top:0}
+${R} .ft{padding:40px 0;background:#141211;color:${PALE_MUTED};font-size:14px}
+${R} .ft .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+${R} .ft .mark{color:${PALE};font-size:22px}
+${R} .ft nav{display:flex;flex-wrap:wrap;gap:22px}
+${R} .ft a:is(:hover,:focus-visible){color:${PALE}}
+@container (max-width:980px){
+  ${R} .hd nav .nl{display:none}
+  ${R} .hd nav{gap:20px}
+  ${R} .sec-h,${R} .proc-grid,${R} .v-grid{grid-template-columns:1fr}
+  ${R} .cards{grid-template-columns:1fr}
+  ${R} .grid{grid-template-columns:1fr 1fr}
+}
+@container (max-width:760px){
+  ${R} .hero{grid-template-columns:1fr;grid-template-rows:auto auto}
+  ${R} .pot{position:relative;inset:auto;grid-column:1;grid-row:1;height:min(54svh,470px);min-height:340px}
+  ${R} .poster{left:50%;bottom:30%;height:52%}
+  ${R} .hcopy{grid-column:1;grid-row:2;padding:0 20px 72px;gap:22px}
+  ${R} .hero h1{font-size:clamp(38px,10cqi,54px)}
+  ${R} .hd .btn{display:none}
+  ${R} .hd{padding:20px}
+  ${R} .tiles{gap:8px}
+  }
+@container (max-width:520px){
+  ${R} .grid{grid-template-columns:1fr}
+  ${R} .two{grid-template-columns:1fr}
+  ${R} .steps li{grid-template-columns:1fr}
+  ${R} .steps .day{grid-row:auto}
+}
+`;
+
+/* ------------------------------------------------------------------ profile maths (server safe) */
+
+/** Catmull-Rom through the points, resampled to `n` points evenly spaced by arc length. */
+function spline(pts: [number, number][], n: number): [number, number][] {
+  const dense: [number, number][] = [];
+  const P = (i: number) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [p0, p1, p2, p3] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
+    for (let k = 0; k < 60; k++) {
+      const t = k / 60;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const f = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+      dense.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+    }
+  }
+  dense.push(pts[pts.length - 1]);
+  const len = [0];
+  for (let i = 1; i < dense.length; i++) len.push(len[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+  const total = len[len.length - 1];
+  const out: [number, number][] = [];
+  let j = 1;
+  for (let i = 0; i < n; i++) {
+    const s = (i / (n - 1)) * total;
+    while (j < len.length - 1 && len[j] < s) j++;
+    const t = (s - len[j - 1]) / (len[j] - len[j - 1] || 1);
+    out.push([dense[j - 1][0] + (dense[j][0] - dense[j - 1][0]) * t, dense[j - 1][1] + (dense[j][1] - dense[j - 1][1]) * t]);
+  }
+  return out;
+}
+
+/** A shaded SVG silhouette of a form: the poster before WebGL is ready, and the fallback without it. */
+function silhouette(formKey: string, glazeKey: string, id: string): string {
+  const f = FORMS[formKey] ?? FORMS.vase;
+  const g = GLAZES[glazeKey] ?? GLAZES.celadon;
+  const o = spline(f.pts, 48);
+  const H = o[o.length - 1][1];
+  const W = Math.max(...o.map((p) => p[0]));
+  const s = 100 / Math.max(H, W * 2);
+  const cx = W * s;
+  const right = o.map(([r, y]) => `${(cx + r * s).toFixed(1)} ${((H - y) * s).toFixed(1)}`);
+  const left = o.slice().reverse().map(([r, y]) => `${(cx - r * s).toFixed(1)} ${((H - y) * s).toFixed(1)}`);
+  const foot = (H - 0.08) * s;
+  return `<svg viewBox="0 0 ${(cx * 2).toFixed(1)} ${(H * s).toFixed(1)}" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}-g" x1="0" x2="1"><stop offset="0" stop-color="${g.pool}"/><stop offset=".38" stop-color="${g.base}"/><stop offset=".55" stop-color="${g.brk}"/><stop offset="1" stop-color="${g.pool}"/></linearGradient><clipPath id="${id}-c"><path d="M${right.join("L")}L${left.join("L")}Z"/></clipPath></defs><g clip-path="url(#${id}-c)"><rect width="100%" height="100%" fill="url(#${id}-g)"/><rect y="${foot.toFixed(1)}" width="100%" height="${(H * s - foot).toFixed(1)}" fill="#9C8F7E"/></g></svg>`;
+}
+
+function tileStyle(k: string): string {
+  const g = GLAZES[k];
+  return `--b:${g.base};--p:${g.pool};--k:${g.brk}`;
+}
+
+/** Sample firing log: [hour, °C]. */
+const FIRING: [number, number][] = [
+  [0, 20], [1, 95], [2, 180], [3, 290], [4, 420], [5, 560], [6, 690], [7, 810], [8, 920], [8.8, 1000], [10, 1090], [11.2, 1180], [12.4, 1250], [13.4, 1285], [13.8, 1285], [14.4, 1120], [15.6, 960], [17, 820], [19, 640], [21, 480], [24, 300],
+];
+
+function firingSvg(): string {
+  const W = 560;
+  const Hh = 280;
+  const x = (h: number) => 36 + (h / 24) * (W - 48);
+  const y = (c: number) => Hh - 28 - (c / 1350) * (Hh - 50);
+  const pts = FIRING.map(([h, c]) => `${x(h).toFixed(1)} ${y(c).toFixed(1)}`);
+  const line = `M${pts.join("L")}`;
+  const area = `${line}L${x(24).toFixed(1)} ${y(0).toFixed(1)}L${x(0).toFixed(1)} ${y(0).toFixed(1)}Z`;
+  const ticksY = [0, 400, 800, 1200].map((c) => `<line class="ax" x1="36" x2="${W - 12}" y1="${y(c).toFixed(1)}" y2="${y(c).toFixed(1)}"/><text class="tk" x="0" y="${(y(c) + 4).toFixed(1)}">${c.toLocaleString("en-GB")}°</text>`).join("");
+  const ticksX = [0, 6, 12, 18, 24].map((h) => `<text class="tk" x="${x(h).toFixed(1)}" y="${Hh - 6}" text-anchor="middle">${h} h</text>`).join("");
+  const mk = (h: number, c: number, a: string, b: string, dx: number, dy: number, anchor: string) =>
+    `<g class="mk"><circle cx="${x(h).toFixed(1)}" cy="${y(c).toFixed(1)}" r="4.5"/><text x="${(x(h) + dx).toFixed(1)}" y="${(y(c) + dy).toFixed(1)}" text-anchor="${anchor}">${esc(a)}</text><text class="s" x="${(x(h) + dx).toFixed(1)}" y="${(y(c) + dy + 15).toFixed(1)}" text-anchor="${anchor}">${esc(b)}</text></g>`;
+  return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Sample firing curve: the kiln climbs from room temperature to 1,000 °C in about nine hours, reduction starts there, it peaks at 1,285 °C at hour 13 and then cools for ten hours.">
+<defs><linearGradient id="po-heat" x1="0" x2="1"><stop offset="0" stop-color="#6F7F86"/><stop offset=".45" stop-color="#D98A3D"/><stop offset=".58" stop-color="#F6D7A0"/><stop offset=".72" stop-color="#E7A458"/><stop offset="1" stop-color="#7C5A44"/></linearGradient>
+<linearGradient id="po-glow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E7A458" stop-opacity=".45"/><stop offset="1" stop-color="#E7A458" stop-opacity="0"/></linearGradient></defs>
+${ticksY}${ticksX}<path class="area" d="${area}"/><path class="ln" d="${line}" pathLength="1"/>
+${mk(4, 420, "Water smoke", "Steam leaves the clay", 14, 14, "start")}${mk(8.8, 1000, "Reduction", "Damper in, 1,000 °C", -16, -30, "end")}${mk(13.4, 1285, "Cone 10 down", "1,285 °C", 14, -12, "start")}
+</svg>`;
+}
+
+const GRAIN = `<svg class="grain" aria-hidden="true"><filter id="po-n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0"/></filter><rect width="100%" height="100%" filter="url(#po-n)"/></svg>`;
+
+function markup(o: Opts): string {
+  const brand = o.brand.trim() || "Marl Studio";
+  const words = brand.split(/\s+/);
+  const mark = words.length > 1 ? `${esc(words.slice(0, -1).join(" "))} <i>${esc(words[words.length - 1])}</i>` : esc(brand);
+  const gk = GLAZES[o.glaze] ? o.glaze : "celadon";
+  const fk = FORMS[o.form] ? o.form : "vase";
+  const g = GLAZES[gk];
+  const tiles = GLAZE_KEYS.map((k) => `<button type="button" class="tile" data-glaze="${k}" aria-pressed="${k === gk}" style="${tileStyle(k)}"><span class="chip" aria-hidden="true"></span>${esc(GLAZES[k].name)}</button>`).join("");
+  const shop = SHOP.map(
+    (it, i) => `<article class="item" data-item="${it.id}"><div class="ph" data-ph="${i}">${silhouette(it.form, it.glaze, `po-s${i}`)}<canvas aria-hidden="true"></canvas></div>
+<div class="meta"><h3>${esc(it.name)}</h3><span class="pr">${esc(it.price)}</span><p>${esc(GLAZES[it.glaze].name)} glaze, ${esc(it.size)}. One of one.</p></div>
+<button type="button" class="add" data-add="${it.id}" aria-pressed="false" aria-label="Add the ${esc(GLAZES[it.glaze].name.toLowerCase())} ${esc(it.name.toLowerCase())} to the bag">Add to bag</button></article>`,
+  ).join("");
+  const classes = CLASSES.map(
+    (c) => `<article class="card"><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p><dl><dt>When</dt><dd>${esc(c.when)}</dd><dt>Group</dt><dd>${esc(c.size)}</dd><dt>Price</dt><dd>${esc(c.price)}</dd></dl><a class="btn pale" href="#po-visit" data-class="${c.id}">${roll(`Hold a place on ${c.t.toLowerCase()}`)}</a></article>`,
+  ).join("");
+  const body = `
+<header class="hd">
+<a class="mark" href="#po-top" aria-label="${esc(brand)}, back to top">${mark}</a>
+<nav aria-label="Primary"><a class="nl" href="#po-process">Process</a><a href="#po-shop">Shop</a><a class="nl" href="#po-classes">Classes</a><a class="nl" href="#po-visit">Visit</a><a class="bag" href="#po-shop">Bag (<span data-bag>0</span>)</a></nav>
+<a class="btn pale" href="#po-classes">${roll("Book a wheel class")}</a>
+</header>
+<section class="hero" id="po-top" aria-labelledby="po-h1">
+${GRAIN}
+<div class="pot" data-pot>${silhouette(fk, gk, "po-hero").replace("<svg ", ''<svg class="poster" '')}</div>
+<div class="hcopy">
+<h1 id="po-h1">${split(o.headline || "Thrown on the wheel, dipped by hand, fired for fourteen hours.", 0)}</h1>
+<p class="intro late">A two-wheel stoneware studio in an old dye house. We throw from local clay, mix our glazes from ash and iron, and open the gas kiln once a fortnight.</p>
+<div class="pick late" role="group" aria-labelledby="po-pick-h"><p class="pick-h" id="po-pick-h">Pick a test tile to dip the pot</p><div class="tiles">${tiles}</div>
+<p class="plate" data-plate><b>${esc(g.name)}</b><span>${esc(g.line)}</span><small>${esc(g.cone)}</small></p></div>
+<div class="acts late"><a class="btn pale" href="#po-shop">${roll("Shop the last firing")}</a><a class="btn ghost" href="#po-classes">Book a wheel class</a></div>
+</div>
+<p class="sr" aria-live="polite" data-live></p>
+</section>
+<section class="proc" id="po-process" aria-labelledby="po-proc-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-proc-h">Six days from a bag of clay to a pot you can use</h2><p class="lead">Every piece is thrown, trimmed, glazed and fired here by the two of us. Nothing is cast or bought in, and nothing is rushed through the kiln.</p></div>
+<div class="proc-grid">
+<ol class="steps">${STEPS.map((s) => `<li><span class="day">${esc(s.day)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join("")}</ol>
+<figure class="curve" data-in><h3>A glaze firing, hour by hour</h3><p class="cap">Sample log from one fourteen-hour reduction firing and its cool-down.</p>${firingSvg()}</figure>
+</div>
+</div>
+</section>
+<section class="shop" id="po-shop" aria-labelledby="po-shop-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-shop-h">From the last kiln opening</h2><p class="lead">Each piece is one of one. When it has gone, the next firing brings different ones, never quite the same twice.</p></div>
+<div class="grid">${shop}</div>
+<p class="note" role="status" data-bagnote></p>
+</div>
+</section>
+<section class="cls dark" id="po-classes" aria-labelledby="po-cls-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-cls-h">Learn at the wheel, with clay on your sleeves</h2><p class="lead">Small groups, two teachers and an apron each. Book a course, or come back as a member once you can centre.</p></div>
+<div class="cards">${classes}</div>
+</div>
+</section>
+<section class="visit" id="po-visit" aria-labelledby="po-visit-h">
+<div class="wrap v-grid">
+<div><h2 class="h2" id="po-visit-h">Come and see the kiln open</h2>
+<p class="addr">The Old Dye House, Unit 3<br>Fennick Yard, Millbrook</p>
+<dl class="hours"><dt>Studio shop</dt><dd>Thursday to Sunday, 11 am to 5 pm</dd><dt>Classes</dt><dd>Evenings and Saturdays, by booking</dd><dt>Kiln openings</dt><dd>Every other Saturday at 10 am</dd></dl>
+<p class="kiln">The kiln is still warm when we unload it, and the first pick of each firing goes to whoever is here. <a href="#po-shop">See what came out last time</a>.</p></div>
+<form class="hold" aria-labelledby="po-form-h" novalidate>
+<h3 id="po-form-h">Hold a place</h3>
+<div class="two"><label>Name<input type="text" name="name" autocomplete="name"></label><label>Email<input type="email" name="email" autocomplete="email"></label></div>
+<label>Class<select name="class" data-classpick>${CLASSES.map((c) => `<option value="${c.id}">${esc(c.t)}, ${esc(c.price)}</option>`).join("")}</select></label>
+<label>Start<select name="start"><option>Next available</option><option>In a month</option><option>Later in the year</option></select></label>
+<button class="btn" type="submit">${roll("Hold my place")}</button>
+<p class="note" data-note role="status"></p>
+</form>
+</div>
+</section>
+<footer class="ft"><div class="wrap"><a class="mark" href="#po-top">${mark}</a><span>${esc(brand)} is a sample studio. Pots, prices, classes and the address are placeholders.</span><nav aria-label="Footer"><a href="#po-process">Process</a><a href="#po-shop">Shop</a><a href="#po-classes">Classes</a><a href="#po-visit">Visit</a></nav></div></footer>`;
+  return shell({ cursor: false, card: o.card, embedded: o.embedded, media: o.media }, "wt-po", "", CSS, "photographer-portfolio-website.css", body, "");
+}
+
+/* ------------------------------------------------------------------ 3D */
+
+interface PotGeo {
+  geo: T.BufferGeometry;
+  /** Outer wall profile [radius, height], foot to rim. */
+  prof: [number, number][];
+  H: number;
+  maxR: number;
+  footR: number;
+}
+
+/**
+ * Builds a thrown pot: base with trimmed foot, outer wall with spiral throwing
+ * rings, rounded rim, inner wall and floor, revolved with a slightly uneven
+ * wall and rim. Attributes for the glaze shader: aRing (groove phase -1..1,
+ * already scaled by where rings exist), aCurv (+ convex edges where glaze
+ * breaks, - hollows where it pools), aIn (1 inside and on the rim).
+ */
+function buildPot(THREE: ThreeNS, formKey: string, seg: number, nOuter: number, seed: number): PotGeo {
+  const f = FORMS[formKey] ?? FORMS.vase;
+  const outer = spline(f.pts, nOuter);
+  const H = outer[outer.length - 1][1];
+  const footR = outer[0][0];
+  const wall = 0.022;
+  const floorY = Math.min(0.06, H * 0.14);
+  // Outward normals of the outer wall.
+  const nrm = outer.map((_, i) => {
+    const a = outer[Math.max(0, i - 1)];
+    const b = outer[Math.min(outer.length - 1, i + 1)];
+    const tx = b[0] - a[0];
+    const ty = b[1] - a[1];
+    const l = Math.hypot(tx, ty) || 1;
+    return [ty / l, -tx / l] as [number, number];
+  });
+  // Signed curvature along the wall: + convex (breaks), - concave (pools).
+  const ang = nrm.map(([x, y]) => Math.atan2(y, x));
+  const ds = Math.hypot(outer[1][0] - outer[0][0], outer[1][1] - outer[0][1]) || 1e-3;
+  let curv = ang.map((_, i) => {
+    const a = ang[Math.max(0, i - 2)];
+    const b = ang[Math.min(ang.length - 1, i + 2)];
+    let d = b - a;
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return Math.max(-1, Math.min(1, d / (4 * ds) / 10));
+  });
+  for (let pass = 0; pass < 3; pass++) curv = curv.map((c, i) => (curv[Math.max(0, i - 1)] + c * 2 + curv[Math.min(curv.length - 1, i + 1)]) / 4);
+
+  interface PP {
+    r: number;
+    y: number;
+    ring: number;
+    curv: number;
+    inside: number;
+  }
+  const path: PP[] = [];
+  const env = (y: number) => {
+    const h = y / H;
+    return Math.min(1, Math.max(0, (h - 0.1) / 0.12)) * Math.min(1, Math.max(0, (0.985 - h) / 0.06));
+  };
+  // Base: recessed underside, trimmed foot ring.
+  for (const [r, y] of [[0, 0.016], [footR * 0.45, 0.016], [footR - 0.034, 0.014], [footR - 0.026, 0.004], [footR - 0.014, 0]] as [number, number][]) path.push({ r, y, ring: 0, curv: 0.6, inside: 0 });
+  outer.forEach(([r, y], i) => path.push({ r, y, ring: env(y), curv: curv[i], inside: 0 }));
+  // Rim: half round over the top of the wall.
+  const top = outer[outer.length - 1];
+  const tn = nrm[nrm.length - 1];
+  const cx = top[0] - (tn[0] * wall) / 2;
+  const cy = top[1] - (tn[1] * wall) / 2;
+  const a0 = Math.atan2(tn[1], tn[0]);
+  for (let k = 1; k < 10; k++) {
+    const a = a0 + (k / 10) * Math.PI;
+    path.push({ r: cx + (Math.cos(a) * wall) / 2, y: cy + (Math.sin(a) * wall) / 2, ring: 0, curv: 1, inside: 1 });
+  }
+  // Inner wall, top down, offset by the wall thickness; then the floor.
+  const inner: PP[] = [];
+  for (let i = outer.length - 1; i >= 0; i -= 2) {
+    const r = outer[i][0] - nrm[i][0] * wall;
+    const y = outer[i][1] - nrm[i][1] * wall;
+    if (y < floorY + 0.02 || r < 0.01) break;
+    inner.push({ r, y, ring: env(y) * 1.25, curv: -0.1, inside: 1 });
+  }
+  path.push(...inner);
+  const last = inner[inner.length - 1] ?? { r: footR, y: floorY + 0.02 };
+  for (let k = 1; k <= 8; k++) {
+    const t = k / 8;
+    path.push({ r: last.r * (1 - t), y: floorY + (last.y - floorY) * Math.pow(1 - t, 3), ring: 0, curv: -0.7, inside: 1 });
+  }
+
+  const P = path.length;
+  const pos = new Float32Array(P * seg * 3);
+  const aRing = new Float32Array(P * seg);
+  const aCurv = new Float32Array(P * seg);
+  const aIn = new Float32Array(P * seg);
+  const rnd = (n: number) => {
+    const s = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const ph = [rnd(1), rnd(2), rnd(3), rnd(4), rnd(5)].map((v) => v * Math.PI * 2);
+  const A = 0.0009;
+  const F = 24;
+  let maxR = 0;
+  for (let k = 0; k < P; k++) {
+    const p = path[k];
+    const h = p.y / H;
+    for (let j = 0; j < seg; j++) {
+      const th = (j / seg) * Math.PI * 2;
+      const phase = Math.PI * 2 * F * p.y + th;
+      const ringV = Math.sin(phase) * p.ring * (0.65 + 0.35 * Math.sin(p.y * 9 + ph[4]));
+      const wob = 1 + 0.011 * h * Math.sin(th + ph[0]) + 0.007 * Math.sin(2 * th + ph[1]) * Math.sin(Math.PI * Math.min(1, h)) + 0.003 * Math.sin(3 * th + ph[2]) * h * h;
+      let r = p.r > 0 ? (p.r + A * ringV) * wob : 0;
+      if (r < 0) r = 0;
+      const rimW = p.y > H - 0.05 ? Math.min(1, (p.y - (H - 0.05)) / 0.05) : 0;
+      const y = p.y + rimW * (0.007 * Math.sin(2 * th + ph[3]) + 0.003 * Math.sin(5 * th + ph[4]));
+      const lean = 0.006 * h * h;
+      const i = k * seg + j;
+      pos[i * 3] = r * Math.cos(th) + lean;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = r * Math.sin(th);
+      aRing[i] = ringV;
+      aCurv[i] = p.curv;
+      aIn[i] = p.inside;
+      if (r > maxR) maxR = r;
+    }
+  }
+  const idx: number[] = [];
+  for (let k = 0; k < P - 1; k++) {
+    for (let j = 0; j < seg; j++) {
+      const a = k * seg + j;
+      const b = k * seg + ((j + 1) % seg);
+      const c = (k + 1) * seg + j;
+      const d = (k + 1) * seg + ((j + 1) % seg);
+      idx.push(a, c, b, b, c, d);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("aRing", new THREE.BufferAttribute(aRing, 1));
+  geo.setAttribute("aCurv", new THREE.BufferAttribute(aCurv, 1));
+  geo.setAttribute("aIn", new THREE.BufferAttribute(aIn, 1));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return { geo, prof: outer, H, maxR, footR };
+}
+
+const GLSL_NOISE = `
+float poHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float poNoise(vec3 x){
+  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(poHash(i), poHash(i + vec3(1,0,0)), f.x), mix(poHash(i + vec3(0,1,0)), poHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(poHash(i + vec3(0,0,1)), poHash(i + vec3(1,0,1)), f.x), mix(poHash(i + vec3(0,1,1)), poHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float poFbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a * poNoise(p); p *= 2.03; a *= 0.5; } return s; }
+vec3 poGlaze(vec3 B, vec3 P, vec3 K, float t){ vec3 c = mix(K, B, smoothstep(-0.15, 0.5, t)); return mix(c, P, smoothstep(0.6, 1.2, t)); }
+`;
+
+interface GlazeUniforms {
+  [k: string]: { value: unknown };
+}
+
+/** The glaze and clay material: MeshPhysicalMaterial with the glaze worked out per pixel. */
+function potMaterial(THREE: ThreeNS): { mat: T.MeshPhysicalMaterial; u: GlazeUniforms } {
+  const u: GlazeUniforms = {
+    uOB: { value: new THREE.Color() },
+    uOP: { value: new THREE.Color() },
+    uOK: { value: new THREE.Color() },
+    uNB: { value: new THREE.Color() },
+    uNP: { value: new THREE.Color() },
+    uNK: { value: new THREE.Color() },
+    uOX: { value: new THREE.Vector4() },
+    uNX: { value: new THREE.Vector4() },
+    uLevel: { value: -1 },
+    uCover: { value: -1 },
+    uDrainT: { value: -100 },
+    uDrainV: { value: 1 },
+    uT: { value: 0 },
+    uH: { value: 1 },
+    uGL: { value: 0.08 },
+    uDip: { value: 0 },
+  };
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1 });
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, u);
+    sh.vertexShader = sh.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute float aRing;\nattribute float aCurv;\nattribute float aIn;\nvarying vec3 vObj;\nvarying float vRing;\nvarying float vCurv;\nvarying float vIn;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvObj = position;\nvRing = aRing;\nvCurv = aCurv;\nvIn = aIn;");
+    sh.fragmentShader = sh.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+uniform vec3 uOB; uniform vec3 uOP; uniform vec3 uOK; uniform vec3 uNB; uniform vec3 uNP; uniform vec3 uNK;
+uniform vec4 uOX; uniform vec4 uNX;
+uniform float uLevel; uniform float uCover; uniform float uDrainT; uniform float uDrainV; uniform float uT; uniform float uH; uniform float uGL; uniform float uDip;
+varying vec3 vObj; varying float vRing; varying float vCurv; varying float vIn;
+${GLSL_NOISE}`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+float th = atan(vObj.z, vObj.x);
+float y = vObj.y;
+float n = poFbm(vObj * 7.0);
+float nf = poNoise(vObj * 46.0);
+// Rivulets: noise stretched down the wall, for glazes that run.
+float streak = poFbm(vec3(cos(th) * 8.0, sin(th) * 8.0, y * 2.2) + vec3(0.0, 0.0, 4.0));
+// Runs: a few columns where the glaze slid further down before it set.
+float runs = pow(max(0.0, sin(th * 9.0 + 1.3) * sin(th * 4.0 + 0.2)), 5.0);
+float gl = uGL + 0.007 * sin(th * 3.0 + 1.7) + 0.004 * sin(th * 7.0 + 0.4) - runs * 0.03;
+float glazed = max(vIn, smoothstep(gl - 0.0012, gl + 0.0012, y));
+// The bath surface while dipping, with a little slosh.
+float front = uLevel + (0.004 * sin(th * 5.0 + uT * 3.1) + 0.003 * sin(th * 11.0 - uT * 2.3)) * uDip;
+float sub = step(y, front) * step(0.0, uLevel);
+float isNew = max(sub, step(y, uCover));
+vec3 B = mix(uOB, uNB, isNew); vec3 Pc = mix(uOP, uNP, isNew); vec3 K = mix(uOK, uNK, isNew); vec4 X = mix(uOX, uNX, isNew);
+// Glaze thickness: grooves pool, edges break, the glaze line rolls thick, runs gather low.
+float t = 0.54 + 0.26 * (-vRing) - 1.5 * max(vCurv - 0.4, 0.0) + 0.7 * max(-vCurv - 0.15, 0.0);
+t += (mix(n, streak, X.y) - 0.5) * 0.9 * X.y;
+t += 0.45 * (1.0 - smoothstep(0.0, 0.022, y - gl)) * (1.0 - vIn);
+t += 0.16 * (1.0 - clamp(y / uH, 0.0, 1.0));
+t += runs * 0.35 * (1.0 - smoothstep(gl, gl + 0.3, y));
+// Wet sheen: under the bath, and for a moment after it drains past, slower down the runs.
+float tPass = uDrainT + max(0.0, uCover - y) / uDrainV;
+float wet = max(sub, clamp(1.0 - (uT - tPass) / (1.5 + runs * 1.2), 0.0, 1.0) * step(y, uCover) * step(0.0, uDrainT));
+t += wet * 0.25;
+vec3 gc = poGlaze(B, Pc, K, t);
+gc *= 0.92 + 0.16 * mix(0.5, mix(n, streak, X.y), X.y);
+float sp = smoothstep(0.82, 0.9, poNoise(vObj * 120.0 + 3.0)) * X.z;
+// Flame flashing: high-mottle glazes blush toward their break colour on one side.
+gc = mix(gc, K, smoothstep(0.38, 0.72, poFbm(vObj * 2.6 + 9.0)) * X.y * 0.6 * (1.0 - smoothstep(0.75, 1.15, t)));
+gc = mix(gc, vec3(0.09, 0.055, 0.035), sp * 0.75);
+// Raw stoneware below the line: buff, toasted where the flame reached, iron specks.
+vec3 clay = mix(vec3(0.2, 0.15, 0.11), vec3(0.32, 0.25, 0.18), n);
+clay = mix(clay, vec3(0.3, 0.15, 0.08), (1.0 - smoothstep(0.0, 0.035, gl - y)) * 0.45);
+clay = mix(clay, vec3(0.04, 0.025, 0.02), smoothstep(0.86, 0.94, nf) * 0.6);
+vec3 col = mix(clay, gc, glazed);
+col = mix(col, col * 0.86, wet * glazed);
+// Bright meniscus line where the bath meets the wall.
+col += vec3(0.5) * exp(-pow((y - front) / 0.0035, 2.0)) * uDip * step(0.0, uLevel) * glazed;
+diffuseColor.rgb = col;`,
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+roughnessFactor = mix(0.78 + 0.15 * nf, clamp(X.x + 0.1 * (n - 0.5) + 0.25 * sp, 0.03, 1.0), glazed);
+roughnessFactor = mix(roughnessFactor, 0.035, wet * glazed);`,
+      )
+      .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat = glazed * max(X.w, wet);");
+  };
+  return { mat, u };
+}
+
+function setGlaze(u: GlazeUniforms, which: "O" | "N", key: string): void {
+  const g = GLAZES[key] ?? GLAZES.celadon;
+  (u[`u${which}B`].value as T.Color).set(g.base);
+  (u[`u${which}P`].value as T.Color).set(g.pool);
+  (u[`u${which}K`].value as T.Color).set(g.brk);
+  (u[`u${which}X`].value as T.Vector4).set(g.rough, g.mottle, g.speck, g.coat);
+}
+
+/** A softbox studio, baked into an environment map so the glaze reflects real light shapes. */
+function studioEnv(THREE: ThreeNS, renderer: T.WebGLRenderer): { tex: T.Texture; dispose: () => void } {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#141210");
+  const box = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({ color: "#1d1a17", side: THREE.BackSide }));
+  box.position.y = 4;
+  scene.add(box);
+  const panel = (w: number, h: number, c: string, k: number, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z);
+    m.lookAt(0, 1, 0);
+    scene.add(m);
+  };
+  panel(4.5, 3.2, "#fff3e4", 5, -5.5, 4.5, 4.5); // key softbox, front left
+  panel(0.9, 6, "#e6eeff", 4, 6, 3, -4); // strip, back right
+  panel(3, 1.4, "#ffe2c2", 1.2, 4, 1.2, 6); // warm bounce card, front right
+  panel(10, 10, "#3a332c", 1, 0, -3, 0); // floor bounce
+  const pm = new THREE.PMREMGenerator(renderer);
+  const rt = pm.fromScene(scene, 0.03);
+  pm.dispose();
+  scene.traverse((ob) => {
+    const m = ob as T.Mesh;
+    if (m.isMesh) {
+      m.geometry.dispose();
+      (m.material as T.Material).dispose();
+    }
+  });
+  return { tex: rt.texture, dispose: () => rt.dispose() };
+}
+
+/** Cast aluminium wheel head with machining rings and dried slip, as a canvas texture. */
+function wheelTexture(THREE: ThreeNS): T.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 512;
+  const g = c.getContext("2d");
+  if (g) {
+    g.fillStyle = "#6d6964";
+    g.fillRect(0, 0, 512, 512);
+    for (let r = 4; r < 256; r += 2) {
+      g.strokeStyle = `rgba(${r % 6 ? 255 : 0},${r % 6 ? 255 : 0},${r % 6 ? 255 : 0},${0.03 + (Math.sin(r * 1.7) + 1) * 0.02})`;
+      g.lineWidth = 1;
+      g.beginPath();
+      g.arc(256, 256, r, 0, Math.PI * 2);
+      g.stroke();
+    }
+    // Dried slip: thin buff arcs left by the last throw.
+    for (let i = 0; i < 26; i++) {
+      const r = 120 + ((i * 37) % 120);
+      const a = (i * 2.3) % (Math.PI * 2);
+      g.strokeStyle = `rgba(176,160,138,${0.12 + ((i * 13) % 10) / 60})`;
+      g.lineWidth = 2 + ((i * 7) % 9);
+      g.beginPath();
+      g.arc(256, 256, r, a, a + 0.4 + ((i * 11) % 10) / 8);
+      g.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function radialTexture(THREE: ThreeNS, inner: number): T.CanvasTexture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const g = c.getContext("2d");
+  if (g) {
+    const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, "#fff");
+    gr.addColorStop(inner, "#fff");
+    gr.addColorStop(1, "#000");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 128, 128);
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function loadThree(o: Opts): Promise<ThreeNS> {
+  // The DesignLike preview serves a local copy (its CSP blocks CDNs); a buyer''s HTML file loads it from jsDelivr.
+  const url = o.media ? "/vendor/three/three.module.js" : THREE_URL;
+  return import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url) as Promise<ThreeNS>;
+}
+
+const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+/**
+ * Wires the page (glaze tiles, bag, class links) and builds the wheel scene
+ * once three.js has loaded. `load` lets a bundled app pass its own three
+ * (for example `() => import("three")`).
+ */
+function mount(root: HTMLElement, o: Opts, load?: () => Promise<ThreeNS>): () => void {
+  const ctx = boot(root, { ...o, cursor: false });
+  if (!ctx) return () => {};
+  const { el, reduced } = ctx;
+  const live = el.querySelector<HTMLElement>("[data-live]");
+  const plate = el.querySelector<HTMLElement>("[data-plate]");
+  const potBox = el.querySelector<HTMLElement>("[data-pot]");
+  const tiles = Array.from(el.querySelectorAll<HTMLButtonElement>("[data-glaze]"));
+  let disposed = false;
+  let current = GLAZES[o.glaze] ? o.glaze : "celadon";
+  let dipTo: ((key: string) => void) | null = null;
+
+  const choose = (key: string, announce: boolean) => {
+    if (!GLAZES[key]) return;
+    const g = GLAZES[key];
+    tiles.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.glaze === key)));
+    if (plate) plate.innerHTML = `<b>${esc(g.name)}</b><span>${esc(g.line)}</span><small>${esc(g.cone)}</small>`;
+    if (announce && live) live.textContent = `Dipped in ${g.name}.`;
+    if (key === current) return;
+    current = key;
+    dipTo?.(key);
+  };
+  for (const b of tiles) ctx.on(b, "click", () => choose(b.dataset.glaze || "celadon", true));
+
+  /* bag (sample) */
+  const bag = new Set<string>();
+  const bagCount = el.querySelector<HTMLElement>("[data-bag]");
+  const bagNote = el.querySelector<HTMLElement>("[data-bagnote]");
+  for (const b of Array.from(el.querySelectorAll<HTMLButtonElement>("[data-add]"))) {
+    ctx.on(b, "click", () => {
+      const id = b.dataset.add || "";
+      const it = SHOP.find((s) => s.id === id);
+      if (!it) return;
+      const on = !bag.has(id);
+      if (on) bag.add(id);
+      else bag.delete(id);
+      b.setAttribute("aria-pressed", String(on));
+      b.textContent = on ? "In the bag" : "Add to bag";
+      if (bagCount) bagCount.textContent = String(bag.size);
+      if (bagNote) bagNote.textContent = `${on ? "Added" : "Removed"} the ${it.name.toLowerCase()}. ${bag.size} in the bag. Sample shop: there is no checkout; connect your own before launch.`;
+    });
+  }
+  /* class links preselect the form */
+  const pickSel = el.querySelector<HTMLSelectElement>("[data-classpick]");
+  for (const a of Array.from(el.querySelectorAll<HTMLElement>("[data-class]"))) {
+    ctx.on(a, "click", () => {
+      if (pickSel) pickSel.value = a.dataset.class || pickSel.value;
+    });
+  }
+
+  /* ---------------------------------------------------------------- the wheel */
+  let cleanupGL: (() => void) | null = null;
+  if (potBox) {
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    potBox.prepend(canvas);
+    (load ? load() : loadThree(o))
+      .then((THREE) => {
+        if (disposed) return;
+        cleanupGL = build(THREE, canvas, potBox);
+      })
+      .catch(() => el.classList.add("nogl"));
+  }
+
+  function build(THREE: ThreeNS, canvas: HTMLCanvasElement, box: HTMLElement): () => void {
+    let renderer: T.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      el.classList.add("nogl");
+      return () => {};
+    }
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.setClearColor(0x000000, 0);
+    const dpr = Math.min(window.devicePixelRatio || 1, o.card ? 1.25 : 2);
+    renderer.setPixelRatio(dpr);
+
+    const disposables: { dispose: () => void }[] = [];
+    const keep = <D extends { dispose: () => void }>(d: D): D => {
+      disposables.push(d);
+      return d;
+    };
+    const scene = new THREE.Scene();
+    const env = studioEnv(THREE, renderer);
+    disposables.push(env);
+    scene.environment = env.tex;
+    const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 50);
+
+    /* lights */
+    const key = new THREE.DirectionalLight("#fff1e0", 2.4);
+    key.position.set(-2.6, 3.4, 2.6);
+    key.castShadow = true;
+    key.shadow.mapSize.set(o.card ? 1024 : 2048, o.card ? 1024 : 2048);
+    key.shadow.camera.left = key.shadow.camera.bottom = -1.3;
+    key.shadow.camera.right = key.shadow.camera.top = 1.3;
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 10;
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = 0.012;
+    key.shadow.radius = 6;
+    scene.add(key);
+    const rim = new THREE.DirectionalLight("#dfe7ff", 1.5);
+    rim.position.set(2.6, 2, -2.8);
+    scene.add(rim);
+    const fill = new THREE.DirectionalLight("#ffe9d6", 0.55);
+    fill.position.set(2.4, 0.8, 3);
+    scene.add(fill);
+    scene.add(new THREE.HemisphereLight("#f2e8dc", "#2a2420", 0.45));
+
+    /* wheel: rotating head, static splash pan */
+    const spinner = new THREE.Group();
+    scene.add(spinner);
+    const wtex = keep(wheelTexture(THREE));
+    const headTop = keep(new THREE.MeshStandardMaterial({ map: wtex, metalness: 0.55, roughness: 0.48 }));
+    const headSide = keep(new THREE.MeshStandardMaterial({ color: "#5b5752", metalness: 0.6, roughness: 0.38 }));
+    const head = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.66, 0.65, 0.07, 128)), [headSide, headTop, headSide]);
+    head.position.y = -0.035;
+    head.receiveShadow = true;
+    spinner.add(head);
+    const panProfile = [
+      [0.62, -0.13], [0.9, -0.13], [0.97, -0.11], [1.0, -0.04], [1.015, -0.025], [1.03, -0.035], [1.02, -0.14], [0.98, -0.16],
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    const pan = new THREE.Mesh(keep(new THREE.LatheGeometry(panProfile, 128)), keep(new THREE.MeshStandardMaterial({ color: "#2c2926", roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide })));
+    pan.receiveShadow = true;
+    scene.add(pan);
+    const shaft = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 24)), headSide);
+    shaft.position.y = -0.11;
+    scene.add(shaft);
+    // Soft contact shadow under the foot.
+    const ctex = keep(radialTexture(THREE, 0.15));
+    const contact = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ color: "#000", alphaMap: ctex, transparent: true, opacity: 0.55, depthWrite: false })));
+    contact.rotation.x = -Math.PI / 2;
+    contact.position.y = 0.001;
+    spinner.add(contact);
+    // Ground catcher for the shop renders.
+    const groundMat = keep(new THREE.ShadowMaterial({ opacity: 0.22 }));
+    const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(6, 6)), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    ground.visible = false;
+    scene.add(ground);
+
+    /* the pot */
+    const { mat, u } = potMaterial(THREE);
+    keep(mat);
+    setGlaze(u, "O", current);
+    setGlaze(u, "N", current);
+    const seg = o.card ? 160 : 200;
+    const res = o.card ? 240 : 320;
+    let pg = buildPot(THREE, FORMS[o.form] ? o.form : "vase", seg, res, 7);
+    const pot = new THREE.Mesh(pg.geo, mat);
+    pot.castShadow = true;
+    pot.receiveShadow = true;
+    spinner.add(pot);
+    const fitPot = () => {
+      u.uH.value = pg.H;
+      u.uGL.value = Math.min(0.085, pg.H * 0.17);
+      contact.scale.setScalar(pg.footR * 3.2);
+    };
+    fitPot();
+
+    // The glaze bath while dipping: a collar of liquid clinging to the wall at the bath level.
+    const btex = keep(radialTexture(THREE, 0.7));
+    const bathMat = keep(new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.14, metalness: 0, envMapIntensity: 0.8, alphaMap: btex, transparent: true, depthWrite: false, opacity: 0 }));
+    const bath = new THREE.Mesh(keep(new THREE.RingGeometry(1, 1.45, 160, 1)), bathMat);
+    const radiusAt = (y: number) => {
+      const pr = pg.prof;
+      for (let i = 1; i < pr.length; i++) {
+        if (pr[i][1] >= y) {
+          const t = (y - pr[i - 1][1]) / (pr[i][1] - pr[i - 1][1] || 1);
+          return pr[i - 1][0] + (pr[i][0] - pr[i - 1][0]) * t;
+        }
+      }
+      return pr[pr.length - 1][0];
+    };
+    bath.rotation.x = -Math.PI / 2;
+    bath.visible = false;
+    scene.add(bath);
+
+    /* sizing and framing */
+    let W = 1;
+    let Hc = 1;
+    const frameHero = () => {
+      const aspect = W / Hc;
+      camera.aspect = aspect;
+      camera.fov = 22;
+      const tall = Math.max(pg.H, 0.8);
+      const wide = box.clientWidth > 760;
+      const needV = tall * (wide ? 1.95 : 1.3);
+      const needH = wide ? 0 : 1.7;
+      const ext = Math.max(needV, needH / aspect);
+      const dist = ext / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const elev = 0.2;
+      const ty = tall * 0.4;
+      camera.position.set(0, ty + Math.sin(elev) * dist, Math.cos(elev) * dist);
+      camera.lookAt(0, ty, 0);
+      // Wide layouts put the wheel at 70 % across the hero, beside the copy.
+      const cx = box.clientWidth > 760 && getComputedStyle(box).position === "absolute" ? 0.7 : 0.5;
+      camera.setViewOffset(W, Hc, (0.5 - cx) * W, 0, W, Hc);
+      camera.updateProjectionMatrix();
+    };
+    const resize = () => {
+      W = Math.max(1, box.clientWidth);
+      Hc = Math.max(1, box.clientHeight);
+      renderer.setSize(W, Hc, false);
+      frameHero();
+      kick();
+    };
+
+    /* state */
+    let raf = 0;
+    let visible = true;
+    let spinV = o.spin && !reduced ? 1 : 0;
+    let last = 0;
+    let dip: { to: string; t0: number } | null = null;
+    const RISE = 1.15;
+    const HOLD = 0.25;
+    const DRAIN = 0.95;
+    const SETTLE = 2.4;
+    const now = () => performance.now() / 1000;
+
+    const finishDip = () => {
+      if (!dip) return;
+      setGlaze(u, "O", dip.to);
+      u.uCover.value = -1;
+      u.uLevel.value = -1;
+      u.uDrainT.value = -100;
+      u.uDip.value = 0;
+      bath.visible = false;
+      dip = null;
+    };
+    dipTo = (keyName: string) => {
+      finishDip();
+      setGlaze(u, "N", keyName);
+      if (reduced) {
+        setGlaze(u, "O", keyName);
+        kick();
+        return;
+      }
+      dip = { to: keyName, t0: now() };
+      const g = GLAZES[keyName];
+      bathMat.color.set(g.base);
+      kick();
+    };
+
+    const stepDip = (t: number) => {
+      if (!dip) return;
+      const e = t - dip.t0;
+      const lo = (u.uGL.value as number) - 0.01;
+      const hi = pg.H + 0.05;
+      let level = -1;
+      if (e < RISE) level = lo + (hi - lo) * ease(e / RISE);
+      else if (e < RISE + HOLD) level = hi;
+      else if (e < RISE + HOLD + DRAIN) {
+        u.uDrainT.value = dip.t0 + RISE + HOLD;
+        level = hi - (hi - lo - 0.02) * ((e - RISE - HOLD) / DRAIN);
+      }
+      u.uDrainV.value = (hi - lo) / DRAIN;
+      u.uLevel.value = level;
+      u.uDip.value = level >= 0 ? 1 : 0;
+      if (level >= 0) u.uCover.value = Math.max(u.uCover.value as number, Math.min(level, hi));
+      bath.visible = level >= 0 && level < pg.H - 0.01;
+      if (bath.visible) {
+        bath.position.y = level;
+        bath.scale.setScalar(radiusAt(level) * 1.025 + 0.004);
+        const fadeIn = Math.min(1, e / 0.25);
+        const fadeOut = e > RISE + HOLD ? 1 - (e - RISE - HOLD) / DRAIN : 1;
+        bathMat.opacity = 0.92 * fadeIn * Math.max(0, fadeOut);
+      }
+      if (e > RISE + HOLD + DRAIN + SETTLE) finishDip();
+    };
+
+    const render = () => renderer.render(scene, camera);
+    const tick = (ms: number) => {
+      raf = 0;
+      const t = ms / 1000;
+      const dt = last ? Math.min(0.05, t - last) : 1 / 60;
+      last = t;
+      u.uT.value = t;
+      const dipping = !!dip && t - dip.t0 < RISE + HOLD + DRAIN;
+      const target = o.spin && !reduced ? (dipping ? 0.18 : 1) : 0;
+      spinV += (target - spinV) * Math.min(1, dt * 2.2);
+      spinner.rotation.y += spinV * 0.5 * dt;
+      stepDip(t);
+      render();
+      const moving = !!dip || Math.abs(spinV) > 0.001 || (o.spin && !reduced);
+      if (moving) kick();
+    };
+    function kick() {
+      if (!raf && visible && !disposed) raf = requestAnimationFrame(tick);
+    }
+
+    /* shop renders: the same scene, one still per piece */
+    const shopRender = () => {
+      if (o.card) return;
+      const phs = Array.from(el.querySelectorAll<HTMLElement>("[data-ph]"));
+      if (!phs.length) return;
+      const heroGeo = pg;
+      head.visible = pan.visible = shaft.visible = false;
+      ground.visible = true;
+      const keepRot = spinner.rotation.y;
+      phs.forEach((ph, i) => {
+        const it = SHOP[i];
+        const c2 = ph.querySelector("canvas");
+        const g2 = c2?.getContext("2d");
+        if (!it || !c2 || !g2) return;
+        const w = Math.max(200, Math.round(ph.clientWidth || 380));
+        const h = Math.round(w * 1.2);
+        const k = Math.min(window.devicePixelRatio || 1, 2);
+        const geo = buildPot(THREE, it.form, 140, 220, 11 + i * 5);
+        pot.geometry = geo.geo;
+        pg = geo;
+        fitPot();
+        setGlaze(u, "O", it.glaze);
+        u.uCover.value = -1;
+        spinner.rotation.y = i * 1.3 + 0.4;
+        renderer.setSize(w, h, false);
+        renderer.setPixelRatio(k);
+        camera.aspect = w / h;
+        camera.fov = 24;
+        const tall = Math.max(geo.H, geo.maxR * 1.6);
+        const dist = (tall * 1.75) / 2 / Math.tan(THREE.MathUtils.degToRad(12));
+        const ty = geo.H * 0.47;
+        camera.position.set(0, ty + Math.sin(0.24) * dist, Math.cos(0.24) * dist);
+        camera.lookAt(0, ty, 0);
+        camera.clearViewOffset();
+        camera.updateProjectionMatrix();
+        render();
+        c2.width = w * k;
+        c2.height = h * k;
+        g2.drawImage(renderer.domElement, 0, 0);
+        ph.classList.add("ready");
+        geo.geo.dispose();
+      });
+      pg = heroGeo;
+      pot.geometry = heroGeo.geo;
+      fitPot();
+      setGlaze(u, "O", current);
+      spinner.rotation.y = keepRot;
+      head.visible = pan.visible = shaft.visible = true;
+      ground.visible = false;
+      renderer.setPixelRatio(dpr);
+      renderer.setSize(W, Hc, false);
+      frameHero();
+      render();
+    };
+
+    resize();
+    render();
+    box.classList.add("ready");
+    // Shop stills right after the first frame, while the hero canvas is already showing.
+    const idle = window.setTimeout(() => {
+      if (!disposed) shopRender();
+    }, 60);
+
+    const ro = new ResizeObserver(resize);
+    ro.observe(box);
+    const io = new IntersectionObserver((es) => {
+      visible = es.some((e) => e.isIntersecting) && !document.hidden;
+      kick();
+    });
+    io.observe(box);
+    const onVis = () => {
+      visible = !document.hidden;
+      kick();
+    };
+    document.addEventListener("visibilitychange", onVis);
+
+    // Thumbnail: dip through the glazes on a slow loop.
+    let auto = 0;
+    if (o.card && !reduced) {
+      let i = GLAZE_KEYS.indexOf(current);
+      const next = () => {
+        i = (i + 1) % GLAZE_KEYS.length;
+        choose(GLAZE_KEYS[i], false);
+        auto = window.setTimeout(next, 5200);
+      };
+      auto = window.setTimeout(next, 1600);
+    }
+    kick();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(idle);
+      window.clearTimeout(auto);
+      ro.disconnect();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      pot.geometry.dispose();
+      disposables.forEach((d) => d.dispose());
+      renderer.dispose();
+      renderer.forceContextLoss();
+    };
+  }
+
+  return () => {
+    disposed = true;
+    dipTo = null;
+    cleanupGL?.();
+    ctx.done();
+  };
+}
+
+const OPTIONS: Opts = {
+  brand: "Marl Studio",
+  headline: "Thrown on the wheel, dipped by hand, fired for fourteen hours.",
+  glaze: "celadon",
+  form: "vase",
+  spin: true,
+  card: false,
+  embedded: false,
+  media: "",
+};
+
+const MARKUP = markup(OPTIONS);
+
+export default function PotteryStudioWebsite({ className, style }: { className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    if (!document.querySelector(`link[href="${FONT_HREF}"]`)) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = FONT_HREF;
+      document.head.appendChild(link);
+    }
+    return mount(root, OPTIONS, () => import("three"));
+  }, []);
+
+  return (
+    <main
+      ref={ref}
+      aria-label="Pottery studio"
+      className={className}
+      style={{ position: "relative", width: "100%", ...style }}
+      dangerouslySetInnerHTML={{ __html: MARKUP }}
+    />
+  );
+}
+', NULL, '<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pottery studio website</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&amp;family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;1,6..72,300&amp;display=swap" />
+<style>
+  html, body { margin: 0; background: #E8E5DF; }
+  #pottery-studio-website { position: relative; width: 100%; }
+</style>
+</head>
+<body>
+<!-- Pottery studio website: a complete landing page template from DesignLike. -->
+<!--
+CREDITS: photos from Pexels (https://www.pexels.com/license/ : free for commercial use, no attribution required). They are hotlinked from images.pexels.com; download them or swap in your own photos before launch.
+Fonts: Google Fonts (SIL Open Font License).
+All business names, people, prices, addresses and reviews are sample content for a fictional business.
+-->
+<main id="pottery-studio-website" aria-label="Pottery studio"><div class="wt wt-po" style=""><style>
+
+.wt-po{position:relative;isolation:isolate;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.wt-po.emb{position:absolute;inset:0;overflow:hidden}
+.wt-po .wt-page{position:relative;container-type:inline-size;overflow-x:clip}
+.wt-po.emb .wt-page{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+.wt-po.still .wt-page{scroll-behavior:auto}
+.wt-po *,.wt-po *::before,.wt-po *::after{box-sizing:border-box}
+.wt-po img{display:block;max-width:100%}
+.wt-po a{color:inherit;text-decoration:none}
+.wt-po button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.wt-po h1,.wt-po h2,.wt-po h3,.wt-po p,.wt-po figure,.wt-po blockquote,.wt-po ul,.wt-po ol,.wt-po dl,.wt-po dd{margin:0}
+.wt-po ul,.wt-po ol{padding:0;list-style:none}
+.wt-po input,.wt-po select,.wt-po textarea{font:inherit;color:inherit}
+.wt-po .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wt-po :focus-visible{outline:2px solid var(--focus,#3d4bff);outline-offset:3px}
+.wt-po .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .14em;margin:0 -.04em -.14em}
+.wt-po .wi{display:inline-block}
+.wt-po .roll{display:inline-grid;flex:none;overflow:hidden;line-height:1.25;height:1.25em;vertical-align:middle}
+.wt-po .roll>span{grid-area:1/1;white-space:nowrap;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.wt-po .roll>span+span{transform:translateY(105%)}
+.wt-po :is(a,button):is(:hover,:focus-visible) .roll>span:first-child{transform:translateY(-105%)}
+.wt-po :is(a,button):is(:hover,:focus-visible) .roll>span+span{transform:none}
+.wt-po .wt-cur{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
+.wt-po.emb .wt-cur{position:absolute}
+.wt-po.cur-on .wt-cur.show{opacity:1}
+.wt-po.cur-on,.wt-po.cur-on *{cursor:none}
+.wt-po.cur-on :is(input,textarea,select,[contenteditable]){cursor:text}
+.wt-po.cur-on select{cursor:default}
+.wt-po .wt-cur>*{position:absolute;left:0;top:0;will-change:transform}
+.wt-po .mq{overflow:hidden;display:flex}
+.wt-po .mq>div{display:flex;flex:none;animation:wt-mq var(--mqs,40s) linear infinite;animation-play-state:paused}
+.wt-po .mq.run>div{animation-play-state:running}
+@keyframes wt-mq{to{transform:translateX(-100%)}}
+.wt-po.still *{transition-duration:.01ms!important;animation:none!important}
+
+.wt-po{--focus:#7FA394;background:#E8E5DF;color:#1E1C1A;font:400 16px/1.6 "Inter Tight","Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif}
+.wt-po .wrap{width:min(1240px,100% - 2 * clamp(20px,5cqi,72px));margin-inline:auto}
+.wt-po .h2{font:300 clamp(36px,4.6cqi,68px)/1.04 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif;letter-spacing:-.025em;text-wrap:balance;max-width:18ch}
+.wt-po .lead{max-width:50ch;color:#5A554F;font-size:17px}
+.wt-po .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:500 15px/1 "Inter Tight","Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;background:#1E1C1A;color:#E8E5DF;transition:background .3s,color .3s,box-shadow .3s}
+.wt-po .btn:hover{background:#3a3631}
+.wt-po .btn.pale{background:#ECE8E1;color:#1E1C1A}
+.wt-po .btn.pale:hover{background:#fff}
+.wt-po .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+.wt-po .btn.ghost:hover{box-shadow:inset 0 0 0 2px currentColor}
+.wt-po .dark{--focus:#A9C7B9;background:#1C1A18;color:#ECE8E1}
+.wt-po .dark .lead{color:#ABA49A}
+/* header */
+.wt-po .hd{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:32px;padding:24px clamp(20px,5cqi,72px);color:#ECE8E1}
+.wt-po .mark{font:400 26px/1 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif;letter-spacing:-.01em}
+.wt-po .mark i{font-style:italic;color:#C9D6CB}
+.wt-po .hd nav{display:flex;gap:28px;margin-left:auto;font-size:14.5px}
+.wt-po .hd nav a{padding:6px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s}
+.wt-po .hd nav a:is(:hover,:focus-visible){background-size:100% 1px}
+.wt-po .bag{font-variant-numeric:tabular-nums}
+.wt-po .hd .btn{min-height:42px;padding:0 20px;font-size:14px}
+/* hero */
+.wt-po .hero{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);min-height:max(600px,var(--vh,100svh));overflow:hidden;background:radial-gradient(70% 80% at 70% 44%,#3d3833 0%,#2a2622 42%,#191715 78%,#141211 100%);color:#ECE8E1}
+.wt-po .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.45) 100%);z-index:1}
+.wt-po .grain{position:absolute;inset:0;width:100%;height:100%;opacity:.07;mix-blend-mode:overlay;pointer-events:none;z-index:1}
+.wt-po .pot{position:absolute;inset:0;z-index:0}
+.wt-po .pot canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+.wt-po .pot.ready canvas{opacity:1}
+.wt-po .poster{position:absolute;left:70%;bottom:37%;height:46%;transform:translateX(-50%);transition:opacity .9s ease}
+.wt-po .pot.ready .poster{opacity:0}
+.wt-po .hcopy{position:relative;z-index:2;grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:112px 0 56px clamp(20px,5cqi,72px)}
+.wt-po .hero h1{font:300 clamp(44px,4.9cqi,76px)/1 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif;letter-spacing:-.03em;text-wrap:balance;max-width:13ch}
+.wt-po.anim .hero h1 .wi{transform:translateY(108%);transition:transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:calc(.25s + var(--i) * 60ms)}
+.wt-po.anim.is-in .hero h1 .wi{transform:none}
+.wt-po .intro{max-width:44ch;color:#C8C1B6;font-size:17px}
+.wt-po.anim .late{opacity:0;transition:opacity 1s ease .9s}
+.wt-po.anim.is-in .late{opacity:1}
+.wt-po .pick{display:grid;gap:14px}
+.wt-po .pick-h{font-size:14px;color:#ABA49A}
+.wt-po .tiles{display:flex;flex-wrap:wrap;gap:14px}
+.wt-po .tile{display:grid;justify-items:center;gap:8px;padding:6px 6px 4px;border-radius:6px;font-size:13px;color:#CFC8BD;transition:color .3s,background .3s}
+.wt-po .tile:hover{background:rgba(236,232,225,.05);color:#ECE8E1}
+.wt-po .chip{position:relative;width:52px;height:64px;border-radius:3px 3px 4px 4px;overflow:hidden;box-shadow:0 10px 16px -8px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.08) inset;background:linear-gradient(180deg,var(--k) 0%,var(--b) 18%,var(--b) 40%,var(--p) 50%,var(--b) 60%,var(--b) 70%,var(--p) 76%,transparent 76.5%),#9C8F7E;transition:transform .5s cubic-bezier(.2,.9,.25,1.3)}
+.wt-po .chip::before{content:"";position:absolute;left:0;right:0;top:76%;bottom:0;background:repeating-linear-gradient(90deg,rgba(60,40,25,.18) 0 1px,transparent 1px 5px),linear-gradient(180deg,#8E8170,#A59886)}
+.wt-po .chip::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 28%,transparent 46%);mix-blend-mode:screen}
+.wt-po .tile:hover .chip{transform:translateY(-3px)}
+.wt-po .tile[aria-pressed="true"]{color:#ECE8E1;font-weight:500}
+.wt-po .tile[aria-pressed="true"] .chip{transform:translateY(-5px);box-shadow:0 0 0 2px #1C1A18,0 0 0 3.5px #ECE8E1,0 14px 18px -8px rgba(0,0,0,.75)}
+.wt-po .plate{display:grid;gap:4px;max-width:46ch;min-height:5.6em}
+.wt-po .plate b{font:italic 300 24px/1.1 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif}
+.wt-po .plate span{color:#C8C1B6;font-size:15px}
+.wt-po .plate small{color:#ABA49A;font-size:13px}
+.wt-po .acts{display:flex;flex-wrap:wrap;gap:12px}
+.wt-po .nogl .pot canvas{display:none}
+.wt-po .nogl .pot .poster{opacity:1}
+/* process */
+.wt-po .proc{padding:clamp(88px,10cqi,150px) 0}
+.wt-po .sec-h{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(20px,4cqi,64px);align-items:end;margin-bottom:clamp(40px,5cqi,72px)}
+.wt-po .proc-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(28px,5cqi,80px);align-items:start}
+.wt-po .steps{display:grid}
+.wt-po .steps li{display:grid;grid-template-columns:76px 1fr;gap:6px 18px;padding:20px 0;border-top:1px solid rgba(30,28,26,.16)}
+.wt-po .steps li:last-child{border-bottom:1px solid rgba(30,28,26,.16)}
+.wt-po .steps .day{grid-row:span 2;font:italic 300 19px/1.3 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif;color:#33594A}
+.wt-po .steps h3{font:500 18px/1.3 "Inter Tight","Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif}
+.wt-po .steps p{color:#5A554F;font-size:15.5px}
+.wt-po .curve{position:relative;padding:clamp(20px,2.6cqi,34px);background:#1C1A18;color:#ECE8E1;border-radius:4px;box-shadow:0 40px 60px -40px rgba(30,28,26,.6)}
+.wt-po .curve h3{font:300 28px/1.15 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif;letter-spacing:-.01em}
+.wt-po .curve p.cap{margin-top:6px;color:#ABA49A;font-size:14px}
+.wt-po .curve svg{display:block;width:100%;height:auto;margin-top:18px;overflow:visible}
+.wt-po .curve .ax{stroke:rgba(236,232,225,.16);stroke-width:1}
+.wt-po .curve .tk{fill:#ABA49A;font:400 11px "Inter Tight","Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif}
+.wt-po .curve .ln{fill:none;stroke:url(#po-heat);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.wt-po .curve .area{fill:url(#po-glow);opacity:.5}
+.wt-po .curve .mk circle{fill:#1C1A18;stroke:#ECE8E1;stroke-width:1.5}
+.wt-po .curve .mk text{fill:#ECE8E1;font:500 12px "Inter Tight","Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif}
+.wt-po .curve .mk text.s{fill:#ABA49A;font-weight:400}
+.wt-po.anim .curve .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,0,.2,1) .2s}
+.wt-po.anim .curve .area,.wt-po.anim .curve .mk{opacity:0;transition:opacity .8s ease 2.2s}
+.wt-po.anim .curve.in .ln{stroke-dashoffset:0}
+.wt-po.anim .curve.in .area{opacity:.5}
+.wt-po.anim .curve.in .mk{opacity:1}
+/* shop */
+.wt-po .shop{padding:clamp(88px,10cqi,150px) 0;background:#DAD6CE}
+.wt-po .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2cqi,30px)}
+.wt-po .item{display:grid;gap:14px}
+.wt-po .ph{position:relative;aspect-ratio:5/6;overflow:hidden;border-radius:3px;background:radial-gradient(80% 60% at 50% 38%,#F4F2EE 0%,#E6E3DD 60%,#D3CFC7 100%)}
+.wt-po .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(60,52,44,.06));pointer-events:none}
+.wt-po .ph svg{position:absolute;left:50%;bottom:17%;height:60%;transform:translateX(-50%);transition:opacity .6s}
+.wt-po .ph canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.wt-po .ph.ready canvas{opacity:1}
+.wt-po .ph.ready svg{opacity:0}
+.wt-po .item:hover .ph canvas{transform:scale(1.03)}
+.wt-po .meta{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline}
+.wt-po .meta h3{font:400 24px/1.15 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif;letter-spacing:-.01em}
+.wt-po .meta .pr{font-size:16px;font-variant-numeric:tabular-nums}
+.wt-po .meta p{grid-column:1/-1;color:#5A554F;font-size:14.5px}
+.wt-po .add{justify-self:start;min-height:40px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(30,28,26,.45);font-size:14px;transition:background .3s,color .3s,box-shadow .3s}
+.wt-po .add:hover{box-shadow:inset 0 0 0 1.5px #1E1C1A}
+.wt-po .add[aria-pressed="true"]{background:#1E1C1A;color:#E8E5DF;box-shadow:none}
+.wt-po .note{min-height:1.5em;margin-top:26px;color:#5A554F;font-size:14px}
+/* classes */
+.wt-po .cls{padding:clamp(88px,10cqi,150px) 0}
+.wt-po .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2cqi,30px)}
+.wt-po .card{display:flex;flex-direction:column;gap:16px;padding:clamp(22px,2.6cqi,34px);border-radius:4px;background:linear-gradient(180deg,#2A2724,#221F1C);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.wt-po .card h3{font:300 34px/1.05 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif;letter-spacing:-.02em}
+.wt-po .card p{color:#ABA49A;font-size:15.5px}
+.wt-po .card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding-top:16px;border-top:1px solid rgba(236,232,225,.14);font-size:14.5px}
+.wt-po .card dt{color:#ABA49A}
+.wt-po .card .btn{margin-top:auto;align-self:flex-start}
+/* visit */
+.wt-po .visit{padding:clamp(88px,10cqi,150px) 0}
+.wt-po .v-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5cqi,80px);align-items:start}
+.wt-po .addr{margin-top:28px;font:300 26px/1.3 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif}
+.wt-po .hours{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(30,28,26,.16);font-size:15.5px}
+.wt-po .hours dt{color:#5A554F}
+.wt-po .kiln{margin-top:26px;color:#5A554F;max-width:44ch}
+.wt-po .kiln a{color:#33594A;text-decoration:underline;text-underline-offset:3px}
+.wt-po form.hold{display:grid;gap:18px;padding:clamp(22px,3cqi,40px);background:#F2F0EC;border-radius:4px;box-shadow:0 30px 50px -36px rgba(30,28,26,.5)}
+.wt-po form.hold h3{font:300 30px/1.1 "Newsreader","Iowan Old Style", "Palatino Linotype", Georgia, serif}
+.wt-po label{display:grid;gap:6px;font-size:14px;color:#5A554F}
+.wt-po input,.wt-po select{min-height:48px;padding:0 14px;border:1px solid rgba(30,28,26,.28);border-radius:4px;background:#fff;color:#1E1C1A;font-size:16px}
+.wt-po input:focus-visible,.wt-po select:focus-visible{outline:2px solid #33594A;outline-offset:1px}
+.wt-po .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.wt-po form .note{margin-top:0}
+.wt-po .ft{padding:40px 0;background:#141211;color:#ABA49A;font-size:14px}
+.wt-po .ft .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+.wt-po .ft .mark{color:#ECE8E1;font-size:22px}
+.wt-po .ft nav{display:flex;flex-wrap:wrap;gap:22px}
+.wt-po .ft a:is(:hover,:focus-visible){color:#ECE8E1}
+@container (max-width:980px){
+  .wt-po .hd nav .nl{display:none}
+  .wt-po .hd nav{gap:20px}
+  .wt-po .sec-h,.wt-po .proc-grid,.wt-po .v-grid{grid-template-columns:1fr}
+  .wt-po .cards{grid-template-columns:1fr}
+  .wt-po .grid{grid-template-columns:1fr 1fr}
+}
+@container (max-width:760px){
+  .wt-po .hero{grid-template-columns:1fr;grid-template-rows:auto auto}
+  .wt-po .pot{position:relative;inset:auto;grid-column:1;grid-row:1;height:min(54svh,470px);min-height:340px}
+  .wt-po .poster{left:50%;bottom:30%;height:52%}
+  .wt-po .hcopy{grid-column:1;grid-row:2;padding:0 20px 72px;gap:22px}
+  .wt-po .hero h1{font-size:clamp(38px,10cqi,54px)}
+  .wt-po .hd .btn{display:none}
+  .wt-po .hd{padding:20px}
+  .wt-po .tiles{gap:8px}
+  }
+@container (max-width:520px){
+  .wt-po .grid{grid-template-columns:1fr}
+  .wt-po .two{grid-template-columns:1fr}
+  .wt-po .steps li{grid-template-columns:1fr}
+  .wt-po .steps .day{grid-row:auto}
+}
+</style><div class="wt-page">
+<header class="hd">
+<a class="mark" href="#po-top" aria-label="Marl Studio, back to top">Marl <i>Studio</i></a>
+<nav aria-label="Primary"><a class="nl" href="#po-process">Process</a><a href="#po-shop">Shop</a><a class="nl" href="#po-classes">Classes</a><a class="nl" href="#po-visit">Visit</a><a class="bag" href="#po-shop">Bag (<span data-bag>0</span>)</a></nav>
+<a class="btn pale" href="#po-classes"><span class="roll"><span>Book a wheel class</span><span aria-hidden="true">Book a wheel class</span></span></a>
+</header>
+<section class="hero" id="po-top" aria-labelledby="po-h1">
+<svg class="grain" aria-hidden="true"><filter id="po-n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0"/></filter><rect width="100%" height="100%" filter="url(#po-n)"/></svg>
+<div class="pot" data-pot><svg class="poster" viewBox="0 0 61.3 100.0" aria-hidden="true" focusable="false"><defs><linearGradient id="po-hero-g" x1="0" x2="1"><stop offset="0" stop-color="#3A6D5D"/><stop offset=".38" stop-color="#86A592"/><stop offset=".55" stop-color="#A9BBA8"/><stop offset="1" stop-color="#3A6D5D"/></linearGradient><clipPath id="po-hero-c"><path d="M47.1 100.0L48.6 98.2L49.9 96.3L51.0 94.3L52.0 92.2L53.0 90.1L54.0 88.1L55.0 86.0L56.0 83.9L56.9 81.8L57.9 79.7L58.7 77.5L59.5 75.4L60.2 73.2L60.8 71.0L61.2 68.7L61.3 66.4L61.2 64.1L61.1 61.8L60.9 59.5L60.6 57.2L60.3 54.9L60.0 52.6L59.5 50.3L59.1 48.1L58.5 45.9L57.9 43.6L57.1 41.5L56.2 39.4L55.1 37.3L54.1 35.3L52.9 33.3L51.8 31.3L50.6 29.3L49.4 27.3L48.3 25.3L47.2 23.2L46.1 21.2L44.9 19.2L43.8 17.2L42.8 15.1L42.2 12.9L42.0 10.6L42.1 8.3L42.6 6.1L43.4 3.9L44.6 1.9L45.8 0.0L15.4 0.0L16.7 1.9L17.8 3.9L18.7 6.1L19.1 8.3L19.3 10.6L19.1 12.9L18.5 15.1L17.5 17.2L16.4 19.2L15.2 21.2L14.1 23.2L13.0 25.3L11.9 27.3L10.7 29.3L9.5 31.3L8.4 33.3L7.2 35.3L6.1 37.3L5.1 39.4L4.2 41.5L3.4 43.6L2.8 45.9L2.2 48.1L1.7 50.3L1.3 52.6L1.0 54.9L0.7 57.2L0.4 59.5L0.2 61.8L0.1 64.1L0.0 66.4L0.1 68.7L0.5 71.0L1.1 73.2L1.8 75.4L2.6 77.5L3.4 79.7L4.3 81.8L5.3 83.9L6.3 86.0L7.2 88.1L8.2 90.1L9.3 92.2L10.3 94.3L11.4 96.3L12.7 98.2L14.1 100.0Z"/></clipPath></defs><g clip-path="url(#po-hero-c)"><rect width="100%" height="100%" fill="url(#po-hero-g)"/><rect y="92.0" width="100%" height="8.0" fill="#9C8F7E"/></g></svg></div>
+<div class="hcopy">
+<h1 id="po-h1"><span class="w"><span class="wi" style="--i:0">Thrown</span></span> <span class="w"><span class="wi" style="--i:1">on</span></span> <span class="w"><span class="wi" style="--i:2">the</span></span> <span class="w"><span class="wi" style="--i:3">wheel,</span></span> <span class="w"><span class="wi" style="--i:4">dipped</span></span> <span class="w"><span class="wi" style="--i:5">by</span></span> <span class="w"><span class="wi" style="--i:6">hand,</span></span> <span class="w"><span class="wi" style="--i:7">fired</span></span> <span class="w"><span class="wi" style="--i:8">for</span></span> <span class="w"><span class="wi" style="--i:9">fourteen</span></span> <span class="w"><span class="wi" style="--i:10">hours.</span></span></h1>
+<p class="intro late">A two-wheel stoneware studio in an old dye house. We throw from local clay, mix our glazes from ash and iron, and open the gas kiln once a fortnight.</p>
+<div class="pick late" role="group" aria-labelledby="po-pick-h"><p class="pick-h" id="po-pick-h">Pick a test tile to dip the pot</p><div class="tiles"><button type="button" class="tile" data-glaze="celadon" aria-pressed="true" style="--b:#86A592;--p:#3A6D5D;--k:#A9BBA8"><span class="chip" aria-hidden="true"></span>Celadon</button><button type="button" class="tile" data-glaze="tenmoku" aria-pressed="false" style="--b:#38221A;--p:#150C09;--k:#A35A2B"><span class="chip" aria-hidden="true"></span>Tenmoku</button><button type="button" class="tile" data-glaze="shino" aria-pressed="false" style="--b:#DCCBB2;--p:#EDE4D6;--k:#C0662F"><span class="chip" aria-hidden="true"></span>Shino</button><button type="button" class="tile" data-glaze="ash" aria-pressed="false" style="--b:#6F6A3E;--p:#2E5838;--k:#6E4A2C"><span class="chip" aria-hidden="true"></span>Wood ash</button></div>
+<p class="plate" data-plate><b>Celadon</b><span>Iron-blue green, clear as pond ice. It pools deep in the throwing lines and thins pale over the rim.</span><small>Cone 10, reduction</small></p></div>
+<div class="acts late"><a class="btn pale" href="#po-shop"><span class="roll"><span>Shop the last firing</span><span aria-hidden="true">Shop the last firing</span></span></a><a class="btn ghost" href="#po-classes">Book a wheel class</a></div>
+</div>
+<p class="sr" aria-live="polite" data-live></p>
+</section>
+<section class="proc" id="po-process" aria-labelledby="po-proc-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-proc-h">Six days from a bag of clay to a pot you can use</h2><p class="lead">Every piece is thrown, trimmed, glazed and fired here by the two of us. Nothing is cast or bought in, and nothing is rushed through the kiln.</p></div>
+<div class="proc-grid">
+<ol class="steps"><li><span class="day">Day 1</span><h3>Wedge</h3><p>Clay from the bag is kneaded on a canvas bench until the air is out and the grain runs one way.</p></li><li><span class="day">Day 1</span><h3>Throw</h3><p>Centred, opened and pulled up in three passes. The rings you see are fingertips, left on purpose.</p></li><li><span class="day">Day 2</span><h3>Trim</h3><p>Leather-hard, it goes back on the wheel upside down and a loop tool cuts the foot ring.</p></li><li><span class="day">Day 4</span><h3>Bisque and glaze</h3><p>A first firing to 1,000 °C, then a three-second dip in the bucket, held by the foot.</p></li><li><span class="day">Day 6</span><h3>Fire</h3><p>Fourteen hours in the gas kiln, starved of air from 1,000 °C so the iron in the glaze turns.</p></li></ol>
+<figure class="curve" data-in><h3>A glaze firing, hour by hour</h3><p class="cap">Sample log from one fourteen-hour reduction firing and its cool-down.</p><svg viewBox="0 0 560 280" role="img" aria-label="Sample firing curve: the kiln climbs from room temperature to 1,000 °C in about nine hours, reduction starts there, it peaks at 1,285 °C at hour 13 and then cools for ten hours.">
+<defs><linearGradient id="po-heat" x1="0" x2="1"><stop offset="0" stop-color="#6F7F86"/><stop offset=".45" stop-color="#D98A3D"/><stop offset=".58" stop-color="#F6D7A0"/><stop offset=".72" stop-color="#E7A458"/><stop offset="1" stop-color="#7C5A44"/></linearGradient>
+<linearGradient id="po-glow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E7A458" stop-opacity=".45"/><stop offset="1" stop-color="#E7A458" stop-opacity="0"/></linearGradient></defs>
+<line class="ax" x1="36" x2="548" y1="252.0" y2="252.0"/><text class="tk" x="0" y="256.0">0°</text><line class="ax" x1="36" x2="548" y1="183.9" y2="183.9"/><text class="tk" x="0" y="187.9">400°</text><line class="ax" x1="36" x2="548" y1="115.7" y2="115.7"/><text class="tk" x="0" y="119.7">800°</text><line class="ax" x1="36" x2="548" y1="47.6" y2="47.6"/><text class="tk" x="0" y="51.6">1,200°</text><text class="tk" x="36.0" y="274" text-anchor="middle">0 h</text><text class="tk" x="164.0" y="274" text-anchor="middle">6 h</text><text class="tk" x="292.0" y="274" text-anchor="middle">12 h</text><text class="tk" x="420.0" y="274" text-anchor="middle">18 h</text><text class="tk" x="548.0" y="274" text-anchor="middle">24 h</text><path class="area" d="M36.0 248.6L57.3 235.8L78.7 221.3L100.0 202.6L121.3 180.4L142.7 156.6L164.0 134.4L185.3 114.0L206.7 95.3L223.7 81.6L249.3 66.3L274.9 51.0L300.5 39.0L321.9 33.1L330.4 33.1L343.2 61.2L368.8 88.4L398.7 112.3L441.3 143.0L484.0 170.2L548.0 200.9L548.0 252.0L36.0 252.0Z"/><path class="ln" d="M36.0 248.6L57.3 235.8L78.7 221.3L100.0 202.6L121.3 180.4L142.7 156.6L164.0 134.4L185.3 114.0L206.7 95.3L223.7 81.6L249.3 66.3L274.9 51.0L300.5 39.0L321.9 33.1L330.4 33.1L343.2 61.2L368.8 88.4L398.7 112.3L441.3 143.0L484.0 170.2L548.0 200.9" pathLength="1"/>
+<g class="mk"><circle cx="121.3" cy="180.4" r="4.5"/><text x="135.3" y="194.4" text-anchor="start">Water smoke</text><text class="s" x="135.3" y="209.4" text-anchor="start">Steam leaves the clay</text></g><g class="mk"><circle cx="223.7" cy="81.6" r="4.5"/><text x="207.7" y="51.6" text-anchor="end">Reduction</text><text class="s" x="207.7" y="66.6" text-anchor="end">Damper in, 1,000 °C</text></g><g class="mk"><circle cx="321.9" cy="33.1" r="4.5"/><text x="335.9" y="21.1" text-anchor="start">Cone 10 down</text><text class="s" x="335.9" y="36.1" text-anchor="start">1,285 °C</text></g>
+</svg></figure>
+</div>
+</div>
+</section>
+<section class="shop" id="po-shop" aria-labelledby="po-shop-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-shop-h">From the last kiln opening</h2><p class="lead">Each piece is one of one. When it has gone, the next firing brings different ones, never quite the same twice.</p></div>
+<div class="grid"><article class="item" data-item="v1"><div class="ph" data-ph="0"><svg viewBox="0 0 61.3 100.0" aria-hidden="true" focusable="false"><defs><linearGradient id="po-s0-g" x1="0" x2="1"><stop offset="0" stop-color="#3A6D5D"/><stop offset=".38" stop-color="#86A592"/><stop offset=".55" stop-color="#A9BBA8"/><stop offset="1" stop-color="#3A6D5D"/></linearGradient><clipPath id="po-s0-c"><path d="M47.1 100.0L48.6 98.2L49.9 96.3L51.0 94.3L52.0 92.2L53.0 90.1L54.0 88.1L55.0 86.0L56.0 83.9L56.9 81.8L57.9 79.7L58.7 77.5L59.5 75.4L60.2 73.2L60.8 71.0L61.2 68.7L61.3 66.4L61.2 64.1L61.1 61.8L60.9 59.5L60.6 57.2L60.3 54.9L60.0 52.6L59.5 50.3L59.1 48.1L58.5 45.9L57.9 43.6L57.1 41.5L56.2 39.4L55.1 37.3L54.1 35.3L52.9 33.3L51.8 31.3L50.6 29.3L49.4 27.3L48.3 25.3L47.2 23.2L46.1 21.2L44.9 19.2L43.8 17.2L42.8 15.1L42.2 12.9L42.0 10.6L42.1 8.3L42.6 6.1L43.4 3.9L44.6 1.9L45.8 0.0L15.4 0.0L16.7 1.9L17.8 3.9L18.7 6.1L19.1 8.3L19.3 10.6L19.1 12.9L18.5 15.1L17.5 17.2L16.4 19.2L15.2 21.2L14.1 23.2L13.0 25.3L11.9 27.3L10.7 29.3L9.5 31.3L8.4 33.3L7.2 35.3L6.1 37.3L5.1 39.4L4.2 41.5L3.4 43.6L2.8 45.9L2.2 48.1L1.7 50.3L1.3 52.6L1.0 54.9L0.7 57.2L0.4 59.5L0.2 61.8L0.1 64.1L0.0 66.4L0.1 68.7L0.5 71.0L1.1 73.2L1.8 75.4L2.6 77.5L3.4 79.7L4.3 81.8L5.3 83.9L6.3 86.0L7.2 88.1L8.2 90.1L9.3 92.2L10.3 94.3L11.4 96.3L12.7 98.2L14.1 100.0Z"/></clipPath></defs><g clip-path="url(#po-s0-c)"><rect width="100%" height="100%" fill="url(#po-s0-g)"/><rect y="92.0" width="100%" height="8.0" fill="#9C8F7E"/></g></svg><canvas aria-hidden="true"></canvas></div>
+<div class="meta"><h3>Tall vase</h3><span class="pr">£140</span><p>Celadon glaze, 28 cm. One of one.</p></div>
+<button type="button" class="add" data-add="v1" aria-pressed="false" aria-label="Add the celadon tall vase to the bag">Add to bag</button></article><article class="item" data-item="j1"><div class="ph" data-ph="1"><svg viewBox="0 0 91.1 100.0" aria-hidden="true" focusable="false"><defs><linearGradient id="po-s1-g" x1="0" x2="1"><stop offset="0" stop-color="#EDE4D6"/><stop offset=".38" stop-color="#DCCBB2"/><stop offset=".55" stop-color="#C0662F"/><stop offset="1" stop-color="#EDE4D6"/></linearGradient><clipPath id="po-s1-c"><path d="M63.3 100.0L65.5 98.6L67.6 97.2L69.6 95.8L71.5 94.1L73.3 92.3L74.9 90.4L76.6 88.4L78.1 86.5L79.7 84.5L81.2 82.5L82.6 80.4L84.0 78.3L85.3 76.1L86.4 73.8L87.4 71.5L88.3 69.1L89.0 66.7L89.6 64.3L90.1 61.8L90.5 59.3L90.8 56.8L91.0 54.3L91.1 51.8L91.1 49.2L91.0 46.7L90.7 44.2L90.3 41.7L89.7 39.2L89.0 36.8L88.2 34.4L87.3 32.1L86.1 29.9L84.8 27.7L83.4 25.6L82.0 23.5L80.5 21.5L78.9 19.5L77.3 17.5L75.7 15.6L74.0 13.7L72.2 12.0L70.3 10.3L68.4 8.6L66.7 6.7L66.0 4.4L66.9 2.1L68.3 0.0L22.8 0.0L24.2 2.1L25.2 4.4L24.4 6.7L22.7 8.6L20.8 10.3L19.0 12.0L17.1 13.7L15.4 15.6L13.8 17.5L12.2 19.5L10.7 21.5L9.2 23.5L7.7 25.6L6.3 27.7L5.0 29.9L3.9 32.1L2.9 34.4L2.1 36.8L1.4 39.2L0.9 41.7L0.4 44.2L0.2 46.7L0.0 49.2L0.0 51.8L0.1 54.3L0.3 56.8L0.6 59.3L1.0 61.8L1.5 64.3L2.1 66.7L2.8 69.1L3.7 71.5L4.7 73.8L5.8 76.1L7.1 78.3L8.5 80.4L9.9 82.5L11.4 84.5L13.0 86.5L14.6 88.4L16.2 90.4L17.9 92.3L19.6 94.1L21.5 95.8L23.6 97.2L25.7 98.6L27.8 100.0Z"/></clipPath></defs><g clip-path="url(#po-s1-c)"><rect width="100%" height="100%" fill="url(#po-s1-g)"/><rect y="91.1" width="100%" height="8.9" fill="#9C8F7E"/></g></svg><canvas aria-hidden="true"></canvas></div>
+<div class="meta"><h3>Moon jar</h3><span class="pr">£210</span><p>Shino glaze, 24 cm. One of one.</p></div>
+<button type="button" class="add" data-add="j1" aria-pressed="false" aria-label="Add the shino moon jar to the bag">Add to bag</button></article><article class="item" data-item="b1"><div class="ph" data-ph="2"><svg viewBox="0 0 68.6 100.0" aria-hidden="true" focusable="false"><defs><linearGradient id="po-s2-g" x1="0" x2="1"><stop offset="0" stop-color="#150C09"/><stop offset=".38" stop-color="#38221A"/><stop offset=".55" stop-color="#A35A2B"/><stop offset="1" stop-color="#150C09"/></linearGradient><clipPath id="po-s2-c"><path d="M53.3 100.0L55.2 98.6L57.2 97.2L59.1 95.7L60.7 93.9L62.1 91.9L63.3 89.8L64.3 87.6L65.3 85.4L66.1 83.2L66.9 80.9L67.6 78.6L68.1 76.2L68.5 73.8L68.6 71.4L68.5 69.0L68.1 66.6L67.5 64.3L66.7 62.0L65.9 59.8L64.9 57.6L63.8 55.4L62.6 53.3L61.4 51.2L60.1 49.2L58.7 47.2L57.2 45.3L55.6 43.5L53.9 41.8L52.2 40.0L50.6 38.3L48.9 36.5L47.4 34.7L46.0 32.7L44.8 30.6L43.8 28.4L43.0 26.1L42.5 23.8L42.1 21.4L41.8 19.0L41.6 16.6L41.6 14.2L41.7 11.7L41.8 9.3L42.0 6.9L42.4 4.5L43.1 2.2L44.0 0.0L24.6 0.0L25.5 2.2L26.2 4.5L26.6 6.9L26.8 9.3L27.0 11.7L27.0 14.2L27.0 16.6L26.9 19.0L26.5 21.4L26.2 23.8L25.6 26.1L24.9 28.4L23.9 30.6L22.7 32.7L21.3 34.7L19.7 36.5L18.1 38.3L16.4 40.0L14.7 41.8L13.1 43.5L11.5 45.3L9.9 47.2L8.6 49.2L7.3 51.2L6.0 53.3L4.9 55.4L3.8 57.6L2.8 59.8L1.9 62.0L1.1 64.3L0.5 66.6L0.1 69.0L0.0 71.4L0.1 73.8L0.5 76.2L1.0 78.6L1.7 80.9L2.5 83.2L3.4 85.4L4.3 87.6L5.4 89.8L6.5 91.9L7.9 93.9L9.6 95.7L11.4 97.2L13.4 98.6L15.4 100.0Z"/></clipPath></defs><g clip-path="url(#po-s2-c)"><rect width="100%" height="100%" fill="url(#po-s2-g)"/><rect y="91.6" width="100%" height="8.4" fill="#9C8F7E"/></g></svg><canvas aria-hidden="true"></canvas></div>
+<div class="meta"><h3>Bottle</h3><span class="pr">£120</span><p>Tenmoku glaze, 26 cm. One of one.</p></div>
+<button type="button" class="add" data-add="b1" aria-pressed="false" aria-label="Add the tenmoku bottle to the bag">Add to bag</button></article><article class="item" data-item="t1"><div class="ph" data-ph="3"><svg viewBox="0 0 100.0 54.8" aria-hidden="true" focusable="false"><defs><linearGradient id="po-s3-g" x1="0" x2="1"><stop offset="0" stop-color="#2E5838"/><stop offset=".38" stop-color="#6F6A3E"/><stop offset=".55" stop-color="#6E4A2C"/><stop offset="1" stop-color="#2E5838"/></linearGradient><clipPath id="po-s3-c"><path d="M69.4 54.8L70.3 53.9L71.3 52.9L72.3 51.9L73.3 50.9L74.2 50.0L75.2 49.0L76.3 48.1L77.3 47.2L78.3 46.2L79.4 45.3L80.4 44.4L81.4 43.5L82.4 42.5L83.4 41.6L84.4 40.6L85.4 39.6L86.3 38.6L87.2 37.5L88.0 36.4L88.8 35.3L89.6 34.1L90.2 32.9L90.9 31.7L91.5 30.5L92.1 29.2L92.6 28.0L93.1 26.7L93.6 25.4L94.1 24.1L94.6 22.8L95.0 21.5L95.5 20.2L95.9 18.9L96.3 17.6L96.7 16.2L97.1 14.9L97.5 13.6L97.8 12.2L98.1 10.9L98.4 9.5L98.7 8.2L98.9 6.8L99.1 5.5L99.3 4.1L99.5 2.7L99.8 1.4L100.0 0.0L0.0 0.0L0.2 1.4L0.5 2.7L0.7 4.1L0.9 5.5L1.1 6.8L1.3 8.2L1.6 9.5L1.9 10.9L2.2 12.2L2.5 13.6L2.9 14.9L3.3 16.2L3.7 17.6L4.1 18.9L4.5 20.2L5.0 21.5L5.4 22.8L5.9 24.1L6.4 25.4L6.9 26.7L7.4 28.0L7.9 29.2L8.5 30.5L9.1 31.7L9.8 32.9L10.4 34.1L11.2 35.3L12.0 36.4L12.8 37.5L13.7 38.6L14.6 39.6L15.6 40.6L16.6 41.6L17.6 42.5L18.6 43.5L19.6 44.4L20.6 45.3L21.7 46.2L22.7 47.2L23.7 48.1L24.8 49.0L25.8 50.0L26.7 50.9L27.7 51.9L28.7 52.9L29.7 53.9L30.6 54.8Z"/></clipPath></defs><g clip-path="url(#po-s3-c)"><rect width="100%" height="100%" fill="url(#po-s3-g)"/><rect y="41.9" width="100%" height="12.9" fill="#9C8F7E"/></g></svg><canvas aria-hidden="true"></canvas></div>
+<div class="meta"><h3>Tea bowl</h3><span class="pr">£68</span><p>Wood ash glaze, 11 cm across. One of one.</p></div>
+<button type="button" class="add" data-add="t1" aria-pressed="false" aria-label="Add the wood ash tea bowl to the bag">Add to bag</button></article><article class="item" data-item="y1"><div class="ph" data-ph="4"><svg viewBox="0 0 77.3 100.0" aria-hidden="true" focusable="false"><defs><linearGradient id="po-s4-g" x1="0" x2="1"><stop offset="0" stop-color="#3A6D5D"/><stop offset=".38" stop-color="#86A592"/><stop offset=".55" stop-color="#A9BBA8"/><stop offset="1" stop-color="#3A6D5D"/></linearGradient><clipPath id="po-s4-c"><path d="M63.6 100.0L65.3 98.7L66.6 96.9L67.5 94.9L68.0 92.8L68.4 90.7L68.8 88.6L69.1 86.4L69.4 84.3L69.7 82.1L70.0 80.0L70.3 77.8L70.5 75.7L70.8 73.5L71.0 71.3L71.3 69.2L71.5 67.0L71.7 64.9L71.9 62.7L72.2 60.5L72.4 58.4L72.6 56.2L72.8 54.1L73.0 51.9L73.1 49.7L73.3 47.6L73.5 45.4L73.6 43.2L73.7 41.1L73.9 38.9L74.0 36.7L74.1 34.6L74.3 32.4L74.4 30.2L74.5 28.1L74.6 25.9L74.8 23.7L74.9 21.6L75.0 19.4L75.2 17.2L75.3 15.1L75.5 12.9L75.7 10.7L75.9 8.6L76.2 6.4L76.5 4.3L76.9 2.1L77.3 0.0L0.0 0.0L0.4 2.1L0.7 4.3L1.1 6.4L1.3 8.6L1.6 10.7L1.8 12.9L1.9 15.1L2.1 17.2L2.2 19.4L2.4 21.6L2.5 23.7L2.6 25.9L2.7 28.1L2.9 30.2L3.0 32.4L3.1 34.6L3.3 36.7L3.4 38.9L3.5 41.1L3.7 43.2L3.8 45.4L4.0 47.6L4.1 49.7L4.3 51.9L4.5 54.1L4.7 56.2L4.9 58.4L5.1 60.5L5.3 62.7L5.6 64.9L5.8 67.0L6.0 69.2L6.2 71.3L6.5 73.5L6.7 75.7L7.0 77.8L7.3 80.0L7.5 82.1L7.8 84.3L8.1 86.4L8.5 88.6L8.8 90.7L9.3 92.8L9.8 94.9L10.6 96.9L12.0 98.7L13.6 100.0Z"/></clipPath></defs><g clip-path="url(#po-s4-c)"><rect width="100%" height="100%" fill="url(#po-s4-g)"/><rect y="81.8" width="100%" height="18.2" fill="#9C8F7E"/></g></svg><canvas aria-hidden="true"></canvas></div>
+<div class="meta"><h3>Yunomi</h3><span class="pr">£36</span><p>Celadon glaze, 9 cm. One of one.</p></div>
+<button type="button" class="add" data-add="y1" aria-pressed="false" aria-label="Add the celadon yunomi to the bag">Add to bag</button></article><article class="item" data-item="s1"><div class="ph" data-ph="5"><svg viewBox="0 0 71.1 100.0" aria-hidden="true" focusable="false"><defs><linearGradient id="po-s5-g" x1="0" x2="1"><stop offset="0" stop-color="#EDE4D6"/><stop offset=".38" stop-color="#DCCBB2"/><stop offset=".55" stop-color="#C0662F"/><stop offset="1" stop-color="#EDE4D6"/></linearGradient><clipPath id="po-s5-c"><path d="M57.8 100.0L59.2 98.2L60.7 96.3L62.1 94.5L63.5 92.6L64.7 90.6L65.7 88.5L66.8 86.3L67.8 84.2L68.7 82.1L69.6 79.9L70.3 77.7L70.8 75.4L71.1 73.0L71.1 70.7L70.9 68.4L70.6 66.0L70.2 63.7L69.7 61.4L69.1 59.2L68.4 56.9L67.7 54.7L66.9 52.5L66.0 50.3L65.1 48.1L64.1 46.0L63.0 44.0L61.7 42.0L60.4 40.1L59.0 38.2L57.6 36.3L56.1 34.5L54.6 32.6L53.2 30.8L51.8 28.9L50.4 27.0L49.2 25.0L48.1 22.9L47.3 20.7L46.7 18.5L46.3 16.2L46.2 13.8L46.2 11.5L46.3 9.1L46.7 6.8L47.2 4.5L47.8 2.3L48.4 0.0L22.7 0.0L23.3 2.3L23.9 4.5L24.4 6.8L24.8 9.1L24.9 11.5L24.9 13.8L24.8 16.2L24.4 18.5L23.8 20.7L22.9 22.9L21.9 25.0L20.7 27.0L19.3 28.9L17.9 30.8L16.4 32.6L15.0 34.5L13.5 36.3L12.1 38.2L10.7 40.1L9.4 42.0L8.1 44.0L7.0 46.0L6.0 48.1L5.0 50.3L4.2 52.5L3.4 54.7L2.7 56.9L2.0 59.2L1.4 61.4L0.9 63.7L0.5 66.0L0.2 68.4L0.0 70.7L0.0 73.0L0.3 75.4L0.8 77.7L1.5 79.9L2.4 82.1L3.3 84.2L4.3 86.3L5.3 88.5L6.4 90.6L7.6 92.6L9.0 94.5L10.4 96.3L11.9 98.2L13.3 100.0Z"/></clipPath></defs><g clip-path="url(#po-s5-c)"><rect width="100%" height="100%" fill="url(#po-s5-g)"/><rect y="82.2" width="100%" height="17.8" fill="#9C8F7E"/></g></svg><canvas aria-hidden="true"></canvas></div>
+<div class="meta"><h3>Bud vase</h3><span class="pr">£42</span><p>Shino glaze, 14 cm. One of one.</p></div>
+<button type="button" class="add" data-add="s1" aria-pressed="false" aria-label="Add the shino bud vase to the bag">Add to bag</button></article></div>
+<p class="note" role="status" data-bagnote></p>
+</div>
+</section>
+<section class="cls dark" id="po-classes" aria-labelledby="po-cls-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-cls-h">Learn at the wheel, with clay on your sleeves</h2><p class="lead">Small groups, two teachers and an apron each. Book a course, or come back as a member once you can centre.</p></div>
+<div class="cards"><article class="card"><h3>First pots</h3><p>Centre, open and pull your first cylinders. Clay, glaze and two firings are included; you keep everything you make.</p><dl><dt>When</dt><dd>Four Thursday evenings, 6.30 to 9 pm</dd><dt>Group</dt><dd>6 people</dd><dt>Price</dt><dd>£180</dd></dl><a class="btn pale" href="#po-visit" data-class="first"><span class="roll"><span>Hold a place on first pots</span><span aria-hidden="true">Hold a place on first pots</span></span></a></article><article class="card"><h3>Glaze lab</h3><p>Weigh out three glazes from raw feldspar, ash and iron, and dip a set of test tiles you take home after the firing.</p><dl><dt>When</dt><dd>One Saturday, 10 am to 4 pm</dd><dt>Group</dt><dd>8 people</dd><dt>Price</dt><dd>£95</dd></dl><a class="btn pale" href="#po-visit" data-class="lab"><span class="roll"><span>Hold a place on glaze lab</span><span aria-hidden="true">Hold a place on glaze lab</span></span></a></article><article class="card"><h3>Open studio</h3><p>A shelf, wheel time, our clay at cost and a place in every firing. For anyone who has thrown before.</p><dl><dt>When</dt><dd>Tuesday to Sunday, any time</dd><dt>Group</dt><dd>10 members</dd><dt>Price</dt><dd>£120 a month</dd></dl><a class="btn pale" href="#po-visit" data-class="open"><span class="roll"><span>Hold a place on open studio</span><span aria-hidden="true">Hold a place on open studio</span></span></a></article></div>
+</div>
+</section>
+<section class="visit" id="po-visit" aria-labelledby="po-visit-h">
+<div class="wrap v-grid">
+<div><h2 class="h2" id="po-visit-h">Come and see the kiln open</h2>
+<p class="addr">The Old Dye House, Unit 3<br>Fennick Yard, Millbrook</p>
+<dl class="hours"><dt>Studio shop</dt><dd>Thursday to Sunday, 11 am to 5 pm</dd><dt>Classes</dt><dd>Evenings and Saturdays, by booking</dd><dt>Kiln openings</dt><dd>Every other Saturday at 10 am</dd></dl>
+<p class="kiln">The kiln is still warm when we unload it, and the first pick of each firing goes to whoever is here. <a href="#po-shop">See what came out last time</a>.</p></div>
+<form class="hold" aria-labelledby="po-form-h" novalidate>
+<h3 id="po-form-h">Hold a place</h3>
+<div class="two"><label>Name<input type="text" name="name" autocomplete="name"></label><label>Email<input type="email" name="email" autocomplete="email"></label></div>
+<label>Class<select name="class" data-classpick><option value="first">First pots, £180</option><option value="lab">Glaze lab, £95</option><option value="open">Open studio, £120 a month</option></select></label>
+<label>Start<select name="start"><option>Next available</option><option>In a month</option><option>Later in the year</option></select></label>
+<button class="btn" type="submit"><span class="roll"><span>Hold my place</span><span aria-hidden="true">Hold my place</span></span></button>
+<p class="note" data-note role="status"></p>
+</form>
+</div>
+</section>
+<footer class="ft"><div class="wrap"><a class="mark" href="#po-top">Marl <i>Studio</i></a><span>Marl Studio is a sample studio. Pots, prices, classes and the address are placeholders.</span><nav aria-label="Footer"><a href="#po-process">Process</a><a href="#po-shop">Shop</a><a href="#po-classes">Classes</a><a href="#po-visit">Visit</a></nav></div></footer></div><div class="wt-cur" aria-hidden="true"></div></div></main>
+<script>
+(() => {
+/**
+ * DOM, motion and cursor helpers shared by the website template engines.
+ *
+ * Every top-level declaration here is copied verbatim into the generated code
+ * of the engines that import it (see ../sync-sources.mjs), so keep each one
+ * self-contained, framework-free and safe to import on the server (no DOM
+ * access at module scope).
+ */
+/** Escapes text for HTML element content and attribute values. */
+function esc(value) {
+    return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/''/g, "&#39;");
+}
+/** A Pexels photo (pexels.com/license) by id, or its local mirror when `media` is set. */
+function px(o, id, w) {
+    const base = String(o.media || "").replace(/\/+$/, "");
+    return base ? `${base}/${id}.jpg` : `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+}
+/**
+ * Splits a headline into masked words for an entrance: each word is
+ * <span class="w"><span class="wi" style="--i:n">word</span></span>. Starred
+ * words (*like this*) also get the class "em".
+ */
+function split(text, start) {
+    let i = start;
+    let inEm = false;
+    return String(text)
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word) => {
+        if (word.startsWith("*"))
+            inEm = true;
+        const out = `<span class="w"><span class="wi${inEm ? " em" : ""}" style="--i:${i++}">${esc(word.replace(/\*/g, ""))}</span></span>`;
+        if (word.replace(/[.,!?;:]+$/, "").endsWith("*"))
+            inEm = false;
+        return out;
+    })
+        .join(" ");
+}
+/** A label that rolls up to a copy of itself on hover and keyboard focus. */
+function roll(label) {
+    const t = esc(label);
+    return `<span class="roll"><span>${t}</span><span aria-hidden="true">${t}</span></span>`;
+}
+/** true when the visitor asked the OS for reduced motion. */
+function prefersReducedMotion() {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+/** true on devices with a mouse or trackpad (custom cursors and hover work only run there). */
+function finePointer() {
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+/** Listener bookkeeping: on() adds a listener; off() removes everything added. */
+function listeners() {
+    const list = [];
+    return {
+        on(el, type, fn, opt) {
+            el.addEventListener(type, fn, opt);
+            list.push([el, type, fn, opt]);
+        },
+        off() {
+            for (const [el, type, fn, opt] of list)
+                el.removeEventListener(type, fn, opt);
+            list.length = 0;
+        },
+    };
+}
+/**
+ * Base stylesheet for a template root: page box (window scroll, or its own
+ * scroll box when embedded), cursor layer, word masks, label roll, focus ring.
+ */
+function baseCss(R) {
+    return `
+${R}{position:relative;isolation:isolate;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+${R}.emb{position:absolute;inset:0;overflow:hidden}
+${R} .wt-page{position:relative;container-type:inline-size;overflow-x:clip}
+${R}.emb .wt-page{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth}
+${R}.still .wt-page{scroll-behavior:auto}
+${R} *,${R} *::before,${R} *::after{box-sizing:border-box}
+${R} img{display:block;max-width:100%}
+${R} a{color:inherit;text-decoration:none}
+${R} button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+${R} h1,${R} h2,${R} h3,${R} p,${R} figure,${R} blockquote,${R} ul,${R} ol,${R} dl,${R} dd{margin:0}
+${R} ul,${R} ol{padding:0;list-style:none}
+${R} input,${R} select,${R} textarea{font:inherit;color:inherit}
+${R} .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+${R} :focus-visible{outline:2px solid var(--focus,#3d4bff);outline-offset:3px}
+${R} .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .04em .14em;margin:0 -.04em -.14em}
+${R} .wi{display:inline-block}
+${R} .roll{display:inline-grid;flex:none;overflow:hidden;line-height:1.25;height:1.25em;vertical-align:middle}
+${R} .roll>span{grid-area:1/1;white-space:nowrap;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+${R} .roll>span+span{transform:translateY(105%)}
+${R} :is(a,button):is(:hover,:focus-visible) .roll>span:first-child{transform:translateY(-105%)}
+${R} :is(a,button):is(:hover,:focus-visible) .roll>span+span{transform:none}
+${R} .wt-cur{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
+${R}.emb .wt-cur{position:absolute}
+${R}.cur-on .wt-cur.show{opacity:1}
+${R}.cur-on,${R}.cur-on *{cursor:none}
+${R}.cur-on :is(input,textarea,select,[contenteditable]){cursor:text}
+${R}.cur-on select{cursor:default}
+${R} .wt-cur>*{position:absolute;left:0;top:0;will-change:transform}
+${R} .mq{overflow:hidden;display:flex}
+${R} .mq>div{display:flex;flex:none;animation:wt-mq var(--mqs,40s) linear infinite;animation-play-state:paused}
+${R} .mq.run>div{animation-play-state:running}
+@keyframes wt-mq{to{transform:translateX(-100%)}}
+${R}.still *{transition-duration:.01ms!important;animation:none!important}
+`;
+}
+/** Wraps a template''s sections in its root, style, local font sheet and cursor layer. */
+function shell(o, cls, vars, css, fontFile, body, cursorMarkup) {
+    const base = String(o.media || "").replace(/\/+$/, "");
+    const font = base && fontFile ? `<link rel="stylesheet" href="${esc(`${base}/fonts/${fontFile}`)}">` : "";
+    return `<div class="wt ${cls}${o.embedded ? " emb" : ""}" style="${vars}">${font}<style>${css}</style><div class="wt-page">${body}</div><div class="wt-cur" aria-hidden="true">${cursorMarkup}</div></div>`;
+}
+/** Parses the first number in a label such as "1,200+" or "4.8 stars". */
+function parseCount(text) {
+    const m = /\d[\d,]*(\.\d+)?/.exec(text);
+    if (!m)
+        return null;
+    return { pre: text.slice(0, m.index), n: parseFloat(m[0].replace(/,/g, "")), dec: m[1] ? m[1].length - 1 : 0, comma: m[0].includes(","), post: text.slice(m.index + m[0].length) };
+}
+/** Formats a count back into its label. */
+function formatCount(p, v) {
+    const s = p.dec ? v.toFixed(p.dec) : p.comma ? Math.round(v).toLocaleString("en-IN") : String(Math.round(v));
+    return `${p.pre}${s}${p.post}`;
+}
+/**
+ * Wires the behaviour every template shares and returns a context:
+ * - `.anim` on the root unless motion is reduced (entrance styles hang off it), `.is-in` two frames later;
+ * - `--vh` = the scroll box height when embedded, so the hero fills the preview;
+ * - same-page links scroll inside the page; `href="#"` demo links do nothing; demo forms never submit
+ *   and say so in their `[data-note]` live region;
+ * - `[data-in]` gains `.in` once on screen; `[data-count]` counts up to its label;
+ * - `[data-magnet]` buttons lean towards the pointer.
+ */
+function boot(root, o) {
+    const el = root.querySelector(".wt");
+    const page = el?.querySelector(".wt-page");
+    if (!el || !page)
+        return null;
+    const reduced = prefersReducedMotion();
+    const hover = !reduced && !o.card && finePointer();
+    const L = listeners();
+    const timers = [];
+    const rafs = new Set();
+    const extra = [];
+    const later = (fn, ms) => {
+        timers.push(window.setTimeout(fn, ms));
+    };
+    const frame = (fn) => {
+        const id = requestAnimationFrame((t) => {
+            rafs.delete(id);
+            fn(t);
+        });
+        rafs.add(id);
+    };
+    el.classList.add("js");
+    if (reduced)
+        el.classList.add("still");
+    else
+        el.classList.add("anim");
+    const size = () => {
+        if (o.embedded)
+            el.style.setProperty("--vh", `${page.clientHeight}px`);
+    };
+    const ro = new ResizeObserver(size);
+    ro.observe(page);
+    size();
+    frame(() => frame(() => el.classList.add("is-in")));
+    L.on(el, "click", (e) => {
+        const a = e.target.closest?.("a[href^=''#'']");
+        if (!a)
+            return;
+        e.preventDefault();
+        const id = (a.getAttribute("href") || "").slice(1);
+        const target = id ? page.querySelector(`[id="${id.replace(/"/g, "")}"]`) : null;
+        if (!target)
+            return;
+        const top = target.getBoundingClientRect().top - (o.embedded ? page.getBoundingClientRect().top : 0);
+        const scroller = o.embedded ? page : window;
+        scroller.scrollBy({ top, behavior: reduced ? "auto" : "smooth" });
+        if (!target.hasAttribute("tabindex"))
+            target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+    });
+    for (const form of Array.from(el.querySelectorAll("form"))) {
+        L.on(form, "submit", (e) => {
+            e.preventDefault();
+            const note = form.querySelector("[data-note]");
+            if (note)
+                note.textContent = "Sample form: nothing was sent. Connect it to your own booking or email service.";
+        });
+    }
+    const ins = Array.from(el.querySelectorAll("[data-in]"));
+    const counts = Array.from(el.querySelectorAll("[data-count]"));
+    const parsed = new Map();
+    if (!reduced) {
+        for (const c of counts) {
+            const p = parseCount(c.textContent || "");
+            if (!p)
+                continue;
+            parsed.set(c, p);
+            c.setAttribute("aria-label", c.textContent || "");
+            c.textContent = formatCount(p, 0);
+        }
+    }
+    const run = (c) => {
+        const p = parsed.get(c);
+        if (!p)
+            return;
+        parsed.delete(c);
+        const delay = parseFloat(c.dataset.count || "0") || 0;
+        const t0 = performance.now() + delay;
+        const step = (now) => {
+            const t = Math.min(1, Math.max(0, (now - t0) / 1500));
+            c.textContent = formatCount(p, p.n * (1 - Math.pow(1 - t, 4)));
+            if (t < 1)
+                frame(step);
+        };
+        frame(step);
+    };
+    const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+            if (!e.isIntersecting)
+                continue;
+            const t = e.target;
+            t.classList.add("in");
+            if (t.hasAttribute("data-count"))
+                run(t);
+            io.unobserve(t);
+        }
+    }, 
+    // Threshold 0: clip-path reveals report a zero-size intersection until they open.
+    { threshold: 0, rootMargin: "0px 0px -10% 0px" });
+    if (reduced)
+        ins.forEach((n) => n.classList.add("in"));
+    else {
+        ins.forEach((n) => io.observe(n));
+        counts.forEach((n) => io.observe(n));
+        // Safety net for fast flings and anchor jumps: once scrolling settles, open anything
+        // already above the fold line that the observer has not caught.
+        let settle = 0;
+        const sweep = () => {
+            const limit = Math.min(window.innerHeight, el.getBoundingClientRect().bottom);
+            for (const n of ins) {
+                if (n.classList.contains("in") || n.getBoundingClientRect().top >= limit * 0.92)
+                    continue;
+                n.classList.add("in");
+                io.unobserve(n);
+            }
+        };
+        const onScroll = () => {
+            window.clearTimeout(settle);
+            settle = window.setTimeout(sweep, 180);
+        };
+        L.on(page, "scroll", onScroll, { passive: true });
+        L.on(window, "scroll", onScroll, { passive: true });
+        extra.push(() => window.clearTimeout(settle));
+    }
+    // Loops (marquees, drifting art) run only while on screen and the tab is visible.
+    const runs = Array.from(el.querySelectorAll("[data-run]"));
+    const seen = new Set();
+    const sync = () => runs.forEach((n) => n.classList.toggle("run", !reduced && !document.hidden && seen.has(n)));
+    const io2 = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+            if (e.isIntersecting)
+                seen.add(e.target);
+            else
+                seen.delete(e.target);
+        }
+        sync();
+    });
+    runs.forEach((n) => io2.observe(n));
+    L.on(document, "visibilitychange", sync);
+    extra.push(() => io2.disconnect());
+    if (hover) {
+        for (const b of Array.from(el.querySelectorAll("[data-magnet]"))) {
+            const k = parseFloat(b.dataset.magnet || "") || 0.28;
+            L.on(b, "pointermove", (e) => {
+                const r = b.getBoundingClientRect();
+                const s = b.offsetWidth ? r.width / b.offsetWidth : 1;
+                b.style.setProperty("--mx", `${((e.clientX - r.left - r.width / 2) * k) / s}px`);
+                b.style.setProperty("--my", `${((e.clientY - r.top - r.height / 2) * k) / s}px`);
+            });
+            L.on(b, "pointerleave", () => {
+                b.style.setProperty("--mx", "0px");
+                b.style.setProperty("--my", "0px");
+            });
+        }
+    }
+    return {
+        el,
+        page,
+        reduced,
+        hover,
+        on: L.on,
+        later,
+        frame,
+        add: (fn) => extra.push(fn),
+        done() {
+            timers.forEach((t) => window.clearTimeout(t));
+            rafs.forEach((r) => cancelAnimationFrame(r));
+            io.disconnect();
+            ro.disconnect();
+            L.off();
+            extra.forEach((fn) => fn());
+        },
+    };
+}
+/**
+ * Runs a custom cursor inside `.wt-cur`. Only with a fine pointer, motion allowed,
+ * the option on and not in a thumbnail; otherwise the native cursor stays and this
+ * returns a no-op. The native cursor comes back over text fields (caret) and when the
+ * pointer leaves. The rAF loop runs only while the pointer is over the page.
+ */
+function cursor(ctx, o, draw, onTarget) {
+    const layer = ctx.el.querySelector(".wt-cur");
+    if (!layer || !o.cursor || !ctx.hover)
+        return () => { };
+    ctx.el.classList.add("cur-on");
+    const L = listeners();
+    let cx = -100;
+    let cy = -100;
+    let raf = 0;
+    let last = 0;
+    let inside = false;
+    let lastTarget = null;
+    const s = {
+        x: -100,
+        y: -100,
+        vx: 0,
+        vy: 0,
+        target: null,
+        kind: "",
+        down: false,
+        time: 0,
+        box(r) {
+            const lr = layer.getBoundingClientRect();
+            const k = layer.offsetWidth ? lr.width / layer.offsetWidth : 1;
+            return { x: (r.left - lr.left) / k, y: (r.top - lr.top) / k, w: r.width / k, h: r.height / k };
+        },
+    };
+    const local = () => {
+        const lr = layer.getBoundingClientRect();
+        const k = layer.offsetWidth ? lr.width / layer.offsetWidth : 1;
+        return { x: (cx - lr.left) / k, y: (cy - lr.top) / k };
+    };
+    const pick = (node) => {
+        const field = node?.closest("input,textarea,select,[contenteditable]");
+        layer.classList.toggle("show", inside && !field);
+        const t = node?.closest("[data-cur]") ?? null;
+        s.target = t;
+        s.kind = t?.dataset.cur ?? "";
+        if (t !== lastTarget) {
+            lastTarget = t;
+            onTarget?.(s);
+        }
+    };
+    const tick = (now) => {
+        const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+        last = now;
+        s.time += dt;
+        const p = local();
+        const vx = (p.x - s.x) / dt;
+        const vy = (p.y - s.y) / dt;
+        s.vx += (vx - s.vx) * Math.min(1, dt * 14);
+        s.vy += (vy - s.vy) * Math.min(1, dt * 14);
+        s.x = p.x;
+        s.y = p.y;
+        draw(s, dt);
+        raf = inside && !document.hidden ? requestAnimationFrame(tick) : 0;
+    };
+    const start = () => {
+        if (!raf && inside) {
+            last = 0;
+            raf = requestAnimationFrame(tick);
+        }
+    };
+    L.on(ctx.el, "pointermove", (e) => {
+        if (e.pointerType !== "mouse") {
+            inside = false;
+            layer.classList.remove("show");
+            return;
+        }
+        const first = !inside;
+        cx = e.clientX;
+        cy = e.clientY;
+        inside = true;
+        if (first) {
+            const p = local();
+            s.x = p.x;
+            s.y = p.y;
+        }
+        pick(e.target);
+        start();
+    });
+    L.on(ctx.el, "pointerleave", () => {
+        inside = false;
+        layer.classList.remove("show");
+    });
+    L.on(ctx.el, "pointerdown", () => (s.down = true));
+    L.on(window, "pointerup", () => (s.down = false));
+    L.on(ctx.page, "scroll", () => {
+        if (inside)
+            pick(document.elementFromPoint(cx, cy));
+    }, { passive: true });
+    L.on(document, "visibilitychange", () => (document.hidden ? undefined : start()));
+    return () => {
+        cancelAnimationFrame(raf);
+        L.off();
+        ctx.el.classList.remove("cur-on");
+        layer.classList.remove("show");
+    };
+}
+/**
+ * Pointer tilt for cards: sets --rx/--ry (degrees) and --gx/--gy (0-100 %, for
+ * a sheen) on each element while hovered, and eases back on leave.
+ */
+function tilt(ctx, els, max) {
+    if (!ctx.hover)
+        return;
+    for (const c of els) {
+        ctx.on(c, "pointermove", (e) => {
+            const r = c.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width;
+            const y = (e.clientY - r.top) / r.height;
+            c.style.setProperty("--ry", `${((x - 0.5) * 2 * max).toFixed(2)}deg`);
+            c.style.setProperty("--rx", `${((0.5 - y) * 2 * max).toFixed(2)}deg`);
+            c.style.setProperty("--gx", `${(x * 100).toFixed(1)}%`);
+            c.style.setProperty("--gy", `${(y * 100).toFixed(1)}%`);
+        });
+        ctx.on(c, "pointerleave", () => {
+            c.style.setProperty("--rx", "0deg");
+            c.style.setProperty("--ry", "0deg");
+        });
+    }
+}
+/** Font stacks: Google Fonts named first (loaded by the component), local look-alikes after. */
+const STACK = {
+    sans: `"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif`,
+    serif: `"Iowan Old Style", "Palatino Linotype", Georgia, serif`,
+    condensed: `"Bahnschrift Condensed", "Arial Narrow", Impact, sans-serif`,
+    mono: `ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`,
+};
+/** No photos: every pot on the page is rendered in code. */
+const PHOTOS = [];
+const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js";
+const GLAZES = {
+    celadon: {
+        name: "Celadon",
+        line: "Iron-blue green, clear as pond ice. It pools deep in the throwing lines and thins pale over the rim.",
+        cone: "Cone 10, reduction",
+        base: "#86A592",
+        pool: "#3A6D5D",
+        brk: "#A9BBA8",
+        rough: 0.07,
+        mottle: 0.25,
+        speck: 0.12,
+        coat: 0.9,
+    },
+    tenmoku: {
+        name: "Tenmoku",
+        line: "Black-brown iron glaze that breaks to rust wherever it runs thin: on the rim, the ridges and the shoulder.",
+        cone: "Cone 10, reduction",
+        base: "#38221A",
+        pool: "#150C09",
+        brk: "#A35A2B",
+        rough: 0.09,
+        mottle: 0.35,
+        speck: 0.04,
+        coat: 0.8,
+    },
+    shino: {
+        name: "Shino",
+        line: "Thick and buttery, white where it lies deep, orange where the flame licked it thin, flecked with trapped carbon.",
+        cone: "Cone 10, reduction",
+        base: "#DCCBB2",
+        pool: "#EDE4D6",
+        brk: "#C0662F",
+        rough: 0.42,
+        mottle: 0.6,
+        speck: 0.55,
+        coat: 0.12,
+    },
+    ash: {
+        name: "Wood ash",
+        line: "Ash from the studio stove, sieved into our own clay. Olive where it''s thin, glassy green where it runs.",
+        cone: "Cone 11, reduction",
+        base: "#6F6A3E",
+        pool: "#2E5838",
+        brk: "#6E4A2C",
+        rough: 0.12,
+        mottle: 0.85,
+        speck: 0.3,
+        coat: 0.6,
+    },
+};
+const GLAZE_KEYS = ["celadon", "tenmoku", "shino", "ash"];
+const FORMS = {
+    vase: { name: "Tall vase", pts: [[0.165, 0], [0.205, 0.06], [0.29, 0.25], [0.305, 0.37], [0.27, 0.57], [0.175, 0.75], [0.118, 0.86], [0.12, 0.94], [0.152, 1]] },
+    bottle: { name: "Bottle", pts: [[0.18, 0], [0.26, 0.07], [0.32, 0.22], [0.315, 0.34], [0.24, 0.49], [0.11, 0.64], [0.072, 0.76], [0.074, 0.89], [0.092, 0.95]] },
+    jar: { name: "Moon jar", pts: [[0.16, 0], [0.25, 0.07], [0.37, 0.24], [0.41, 0.43], [0.38, 0.6], [0.28, 0.75], [0.19, 0.84], [0.192, 0.88], [0.205, 0.9]] },
+    bowl: { name: "Tea bowl", pts: [[0.12, 0], [0.15, 0.03], [0.24, 0.12], [0.29, 0.24], [0.31, 0.34]] },
+    cup: { name: "Yunomi", pts: [[0.11, 0], [0.13, 0.035], [0.15, 0.2], [0.162, 0.38], [0.17, 0.44]] },
+    bud: { name: "Bud vase", pts: [[0.1, 0], [0.135, 0.05], [0.16, 0.13], [0.13, 0.24], [0.06, 0.34], [0.048, 0.4], [0.058, 0.45]] },
+};
+const SHOP = [
+    { id: "v1", name: "Tall vase", form: "vase", glaze: "celadon", size: "28 cm", price: "£140" },
+    { id: "j1", name: "Moon jar", form: "jar", glaze: "shino", size: "24 cm", price: "£210" },
+    { id: "b1", name: "Bottle", form: "bottle", glaze: "tenmoku", size: "26 cm", price: "£120" },
+    { id: "t1", name: "Tea bowl", form: "bowl", glaze: "ash", size: "11 cm across", price: "£68" },
+    { id: "y1", name: "Yunomi", form: "cup", glaze: "celadon", size: "9 cm", price: "£36" },
+    { id: "s1", name: "Bud vase", form: "bud", glaze: "shino", size: "14 cm", price: "£42" },
+];
+const STEPS = [
+    { day: "Day 1", t: "Wedge", d: "Clay from the bag is kneaded on a canvas bench until the air is out and the grain runs one way." },
+    { day: "Day 1", t: "Throw", d: "Centred, opened and pulled up in three passes. The rings you see are fingertips, left on purpose." },
+    { day: "Day 2", t: "Trim", d: "Leather-hard, it goes back on the wheel upside down and a loop tool cuts the foot ring." },
+    { day: "Day 4", t: "Bisque and glaze", d: "A first firing to 1,000 °C, then a three-second dip in the bucket, held by the foot." },
+    { day: "Day 6", t: "Fire", d: "Fourteen hours in the gas kiln, starved of air from 1,000 °C so the iron in the glaze turns." },
+];
+const CLASSES = [
+    { id: "first", t: "First pots", when: "Four Thursday evenings, 6.30 to 9 pm", size: "6 people", price: "£180", d: "Centre, open and pull your first cylinders. Clay, glaze and two firings are included; you keep everything you make." },
+    { id: "lab", t: "Glaze lab", when: "One Saturday, 10 am to 4 pm", size: "8 people", price: "£95", d: "Weigh out three glazes from raw feldspar, ash and iron, and dip a set of test tiles you take home after the firing." },
+    { id: "open", t: "Open studio", when: "Tuesday to Sunday, any time", size: "10 members", price: "£120 a month", d: "A shelf, wheel time, our clay at cost and a place in every firing. For anyone who has thrown before." },
+];
+const R = ".wt-po";
+const SERIF = `"Newsreader",${STACK.serif}`;
+const SANS = `"Inter Tight",${STACK.sans}`;
+const CHAR = "#1C1A18";
+const SLIP = "#E8E5DF";
+const STONE = "#DAD6CE";
+const INK = "#1E1C1A";
+const MUTED = "#5A554F";
+const PALE = "#ECE8E1";
+const PALE_MUTED = "#ABA49A";
+const LINK = "#33594A";
+const CSS = `
+${baseCss(R)}
+${R}{--focus:#7FA394;background:${SLIP};color:${INK};font:400 16px/1.6 ${SANS}}
+${R} .wrap{width:min(1240px,100% - 2 * clamp(20px,5cqi,72px));margin-inline:auto}
+${R} .h2{font:300 clamp(36px,4.6cqi,68px)/1.04 ${SERIF};letter-spacing:-.025em;text-wrap:balance;max-width:18ch}
+${R} .lead{max-width:50ch;color:${MUTED};font-size:17px}
+${R} .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:500 15px/1 ${SANS};background:${INK};color:${SLIP};transition:background .3s,color .3s,box-shadow .3s}
+${R} .btn:hover{background:#3a3631}
+${R} .btn.pale{background:${PALE};color:${INK}}
+${R} .btn.pale:hover{background:#fff}
+${R} .btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor}
+${R} .btn.ghost:hover{box-shadow:inset 0 0 0 2px currentColor}
+${R} .dark{--focus:#A9C7B9;background:${CHAR};color:${PALE}}
+${R} .dark .lead{color:${PALE_MUTED}}
+/* header */
+${R} .hd{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:32px;padding:24px clamp(20px,5cqi,72px);color:${PALE}}
+${R} .mark{font:400 26px/1 ${SERIF};letter-spacing:-.01em}
+${R} .mark i{font-style:italic;color:#C9D6CB}
+${R} .hd nav{display:flex;gap:28px;margin-left:auto;font-size:14.5px}
+${R} .hd nav a{padding:6px 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s}
+${R} .hd nav a:is(:hover,:focus-visible){background-size:100% 1px}
+${R} .bag{font-variant-numeric:tabular-nums}
+${R} .hd .btn{min-height:42px;padding:0 20px;font-size:14px}
+/* hero */
+${R} .hero{position:relative;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);min-height:max(600px,var(--vh,100svh));overflow:hidden;background:radial-gradient(70% 80% at 70% 44%,#3d3833 0%,#2a2622 42%,#191715 78%,#141211 100%);color:${PALE}}
+${R} .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.45) 100%);z-index:1}
+${R} .grain{position:absolute;inset:0;width:100%;height:100%;opacity:.07;mix-blend-mode:overlay;pointer-events:none;z-index:1}
+${R} .pot{position:absolute;inset:0;z-index:0}
+${R} .pot canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .9s ease}
+${R} .pot.ready canvas{opacity:1}
+${R} .poster{position:absolute;left:70%;bottom:37%;height:46%;transform:translateX(-50%);transition:opacity .9s ease}
+${R} .pot.ready .poster{opacity:0}
+${R} .hcopy{position:relative;z-index:2;grid-column:1;grid-row:1;display:flex;flex-direction:column;justify-content:center;gap:24px;padding:112px 0 56px clamp(20px,5cqi,72px)}
+${R} .hero h1{font:300 clamp(44px,4.9cqi,76px)/1 ${SERIF};letter-spacing:-.03em;text-wrap:balance;max-width:13ch}
+${R}.anim .hero h1 .wi{transform:translateY(108%);transition:transform 1.2s cubic-bezier(.16,1,.3,1);transition-delay:calc(.25s + var(--i) * 60ms)}
+${R}.anim.is-in .hero h1 .wi{transform:none}
+${R} .intro{max-width:44ch;color:#C8C1B6;font-size:17px}
+${R}.anim .late{opacity:0;transition:opacity 1s ease .9s}
+${R}.anim.is-in .late{opacity:1}
+${R} .pick{display:grid;gap:14px}
+${R} .pick-h{font-size:14px;color:${PALE_MUTED}}
+${R} .tiles{display:flex;flex-wrap:wrap;gap:14px}
+${R} .tile{display:grid;justify-items:center;gap:8px;padding:6px 6px 4px;border-radius:6px;font-size:13px;color:#CFC8BD;transition:color .3s,background .3s}
+${R} .tile:hover{background:rgba(236,232,225,.05);color:${PALE}}
+${R} .chip{position:relative;width:52px;height:64px;border-radius:3px 3px 4px 4px;overflow:hidden;box-shadow:0 10px 16px -8px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.08) inset;background:linear-gradient(180deg,var(--k) 0%,var(--b) 18%,var(--b) 40%,var(--p) 50%,var(--b) 60%,var(--b) 70%,var(--p) 76%,transparent 76.5%),#9C8F7E;transition:transform .5s cubic-bezier(.2,.9,.25,1.3)}
+${R} .chip::before{content:"";position:absolute;left:0;right:0;top:76%;bottom:0;background:repeating-linear-gradient(90deg,rgba(60,40,25,.18) 0 1px,transparent 1px 5px),linear-gradient(180deg,#8E8170,#A59886)}
+${R} .chip::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 28%,transparent 46%);mix-blend-mode:screen}
+${R} .tile:hover .chip{transform:translateY(-3px)}
+${R} .tile[aria-pressed="true"]{color:${PALE};font-weight:500}
+${R} .tile[aria-pressed="true"] .chip{transform:translateY(-5px);box-shadow:0 0 0 2px ${CHAR},0 0 0 3.5px ${PALE},0 14px 18px -8px rgba(0,0,0,.75)}
+${R} .plate{display:grid;gap:4px;max-width:46ch;min-height:5.6em}
+${R} .plate b{font:italic 300 24px/1.1 ${SERIF}}
+${R} .plate span{color:#C8C1B6;font-size:15px}
+${R} .plate small{color:${PALE_MUTED};font-size:13px}
+${R} .acts{display:flex;flex-wrap:wrap;gap:12px}
+${R} .nogl .pot canvas{display:none}
+${R} .nogl .pot .poster{opacity:1}
+/* process */
+${R} .proc{padding:clamp(88px,10cqi,150px) 0}
+${R} .sec-h{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(20px,4cqi,64px);align-items:end;margin-bottom:clamp(40px,5cqi,72px)}
+${R} .proc-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:clamp(28px,5cqi,80px);align-items:start}
+${R} .steps{display:grid}
+${R} .steps li{display:grid;grid-template-columns:76px 1fr;gap:6px 18px;padding:20px 0;border-top:1px solid rgba(30,28,26,.16)}
+${R} .steps li:last-child{border-bottom:1px solid rgba(30,28,26,.16)}
+${R} .steps .day{grid-row:span 2;font:italic 300 19px/1.3 ${SERIF};color:${LINK}}
+${R} .steps h3{font:500 18px/1.3 ${SANS}}
+${R} .steps p{color:${MUTED};font-size:15.5px}
+${R} .curve{position:relative;padding:clamp(20px,2.6cqi,34px);background:${CHAR};color:${PALE};border-radius:4px;box-shadow:0 40px 60px -40px rgba(30,28,26,.6)}
+${R} .curve h3{font:300 28px/1.15 ${SERIF};letter-spacing:-.01em}
+${R} .curve p.cap{margin-top:6px;color:${PALE_MUTED};font-size:14px}
+${R} .curve svg{display:block;width:100%;height:auto;margin-top:18px;overflow:visible}
+${R} .curve .ax{stroke:rgba(236,232,225,.16);stroke-width:1}
+${R} .curve .tk{fill:${PALE_MUTED};font:400 11px ${SANS}}
+${R} .curve .ln{fill:none;stroke:url(#po-heat);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+${R} .curve .area{fill:url(#po-glow);opacity:.5}
+${R} .curve .mk circle{fill:${CHAR};stroke:${PALE};stroke-width:1.5}
+${R} .curve .mk text{fill:${PALE};font:500 12px ${SANS}}
+${R} .curve .mk text.s{fill:${PALE_MUTED};font-weight:400}
+${R}.anim .curve .ln{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,0,.2,1) .2s}
+${R}.anim .curve .area,${R}.anim .curve .mk{opacity:0;transition:opacity .8s ease 2.2s}
+${R}.anim .curve.in .ln{stroke-dashoffset:0}
+${R}.anim .curve.in .area{opacity:.5}
+${R}.anim .curve.in .mk{opacity:1}
+/* shop */
+${R} .shop{padding:clamp(88px,10cqi,150px) 0;background:${STONE}}
+${R} .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2cqi,30px)}
+${R} .item{display:grid;gap:14px}
+${R} .ph{position:relative;aspect-ratio:5/6;overflow:hidden;border-radius:3px;background:radial-gradient(80% 60% at 50% 38%,#F4F2EE 0%,#E6E3DD 60%,#D3CFC7 100%)}
+${R} .ph::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(60,52,44,.06));pointer-events:none}
+${R} .ph svg{position:absolute;left:50%;bottom:17%;height:60%;transform:translateX(-50%);transition:opacity .6s}
+${R} .ph canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+${R} .ph.ready canvas{opacity:1}
+${R} .ph.ready svg{opacity:0}
+${R} .item:hover .ph canvas{transform:scale(1.03)}
+${R} .meta{display:grid;grid-template-columns:1fr auto;gap:2px 16px;align-items:baseline}
+${R} .meta h3{font:400 24px/1.15 ${SERIF};letter-spacing:-.01em}
+${R} .meta .pr{font-size:16px;font-variant-numeric:tabular-nums}
+${R} .meta p{grid-column:1/-1;color:${MUTED};font-size:14.5px}
+${R} .add{justify-self:start;min-height:40px;padding:0 18px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(30,28,26,.45);font-size:14px;transition:background .3s,color .3s,box-shadow .3s}
+${R} .add:hover{box-shadow:inset 0 0 0 1.5px ${INK}}
+${R} .add[aria-pressed="true"]{background:${INK};color:${SLIP};box-shadow:none}
+${R} .note{min-height:1.5em;margin-top:26px;color:${MUTED};font-size:14px}
+/* classes */
+${R} .cls{padding:clamp(88px,10cqi,150px) 0}
+${R} .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2.2cqi,30px)}
+${R} .card{display:flex;flex-direction:column;gap:16px;padding:clamp(22px,2.6cqi,34px);border-radius:4px;background:linear-gradient(180deg,#2A2724,#221F1C);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+${R} .card h3{font:300 34px/1.05 ${SERIF};letter-spacing:-.02em}
+${R} .card p{color:${PALE_MUTED};font-size:15.5px}
+${R} .card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding-top:16px;border-top:1px solid rgba(236,232,225,.14);font-size:14.5px}
+${R} .card dt{color:${PALE_MUTED}}
+${R} .card .btn{margin-top:auto;align-self:flex-start}
+/* visit */
+${R} .visit{padding:clamp(88px,10cqi,150px) 0}
+${R} .v-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5cqi,80px);align-items:start}
+${R} .addr{margin-top:28px;font:300 26px/1.3 ${SERIF}}
+${R} .hours{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;margin-top:28px;padding-top:22px;border-top:1px solid rgba(30,28,26,.16);font-size:15.5px}
+${R} .hours dt{color:${MUTED}}
+${R} .kiln{margin-top:26px;color:${MUTED};max-width:44ch}
+${R} .kiln a{color:${LINK};text-decoration:underline;text-underline-offset:3px}
+${R} form.hold{display:grid;gap:18px;padding:clamp(22px,3cqi,40px);background:#F2F0EC;border-radius:4px;box-shadow:0 30px 50px -36px rgba(30,28,26,.5)}
+${R} form.hold h3{font:300 30px/1.1 ${SERIF}}
+${R} label{display:grid;gap:6px;font-size:14px;color:${MUTED}}
+${R} input,${R} select{min-height:48px;padding:0 14px;border:1px solid rgba(30,28,26,.28);border-radius:4px;background:#fff;color:${INK};font-size:16px}
+${R} input:focus-visible,${R} select:focus-visible{outline:2px solid ${LINK};outline-offset:1px}
+${R} .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+${R} form .note{margin-top:0}
+${R} .ft{padding:40px 0;background:#141211;color:${PALE_MUTED};font-size:14px}
+${R} .ft .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}
+${R} .ft .mark{color:${PALE};font-size:22px}
+${R} .ft nav{display:flex;flex-wrap:wrap;gap:22px}
+${R} .ft a:is(:hover,:focus-visible){color:${PALE}}
+@container (max-width:980px){
+  ${R} .hd nav .nl{display:none}
+  ${R} .hd nav{gap:20px}
+  ${R} .sec-h,${R} .proc-grid,${R} .v-grid{grid-template-columns:1fr}
+  ${R} .cards{grid-template-columns:1fr}
+  ${R} .grid{grid-template-columns:1fr 1fr}
+}
+@container (max-width:760px){
+  ${R} .hero{grid-template-columns:1fr;grid-template-rows:auto auto}
+  ${R} .pot{position:relative;inset:auto;grid-column:1;grid-row:1;height:min(54svh,470px);min-height:340px}
+  ${R} .poster{left:50%;bottom:30%;height:52%}
+  ${R} .hcopy{grid-column:1;grid-row:2;padding:0 20px 72px;gap:22px}
+  ${R} .hero h1{font-size:clamp(38px,10cqi,54px)}
+  ${R} .hd .btn{display:none}
+  ${R} .hd{padding:20px}
+  ${R} .tiles{gap:8px}
+  }
+@container (max-width:520px){
+  ${R} .grid{grid-template-columns:1fr}
+  ${R} .two{grid-template-columns:1fr}
+  ${R} .steps li{grid-template-columns:1fr}
+  ${R} .steps .day{grid-row:auto}
+}
+`;
+/* ------------------------------------------------------------------ profile maths (server safe) */
+/** Catmull-Rom through the points, resampled to `n` points evenly spaced by arc length. */
+function spline(pts, n) {
+    const dense = [];
+    const P = (i) => pts[Math.max(0, Math.min(pts.length - 1, i))];
+    for (let i = 0; i < pts.length - 1; i++) {
+        const [p0, p1, p2, p3] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
+        for (let k = 0; k < 60; k++) {
+            const t = k / 60;
+            const t2 = t * t;
+            const t3 = t2 * t;
+            const f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+            dense.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+        }
+    }
+    dense.push(pts[pts.length - 1]);
+    const len = [0];
+    for (let i = 1; i < dense.length; i++)
+        len.push(len[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+    const total = len[len.length - 1];
+    const out = [];
+    let j = 1;
+    for (let i = 0; i < n; i++) {
+        const s = (i / (n - 1)) * total;
+        while (j < len.length - 1 && len[j] < s)
+            j++;
+        const t = (s - len[j - 1]) / (len[j] - len[j - 1] || 1);
+        out.push([dense[j - 1][0] + (dense[j][0] - dense[j - 1][0]) * t, dense[j - 1][1] + (dense[j][1] - dense[j - 1][1]) * t]);
+    }
+    return out;
+}
+/** A shaded SVG silhouette of a form: the poster before WebGL is ready, and the fallback without it. */
+function silhouette(formKey, glazeKey, id) {
+    const f = FORMS[formKey] ?? FORMS.vase;
+    const g = GLAZES[glazeKey] ?? GLAZES.celadon;
+    const o = spline(f.pts, 48);
+    const H = o[o.length - 1][1];
+    const W = Math.max(...o.map((p) => p[0]));
+    const s = 100 / Math.max(H, W * 2);
+    const cx = W * s;
+    const right = o.map(([r, y]) => `${(cx + r * s).toFixed(1)} ${((H - y) * s).toFixed(1)}`);
+    const left = o.slice().reverse().map(([r, y]) => `${(cx - r * s).toFixed(1)} ${((H - y) * s).toFixed(1)}`);
+    const foot = (H - 0.08) * s;
+    return `<svg viewBox="0 0 ${(cx * 2).toFixed(1)} ${(H * s).toFixed(1)}" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}-g" x1="0" x2="1"><stop offset="0" stop-color="${g.pool}"/><stop offset=".38" stop-color="${g.base}"/><stop offset=".55" stop-color="${g.brk}"/><stop offset="1" stop-color="${g.pool}"/></linearGradient><clipPath id="${id}-c"><path d="M${right.join("L")}L${left.join("L")}Z"/></clipPath></defs><g clip-path="url(#${id}-c)"><rect width="100%" height="100%" fill="url(#${id}-g)"/><rect y="${foot.toFixed(1)}" width="100%" height="${(H * s - foot).toFixed(1)}" fill="#9C8F7E"/></g></svg>`;
+}
+function tileStyle(k) {
+    const g = GLAZES[k];
+    return `--b:${g.base};--p:${g.pool};--k:${g.brk}`;
+}
+/** Sample firing log: [hour, °C]. */
+const FIRING = [
+    [0, 20], [1, 95], [2, 180], [3, 290], [4, 420], [5, 560], [6, 690], [7, 810], [8, 920], [8.8, 1000], [10, 1090], [11.2, 1180], [12.4, 1250], [13.4, 1285], [13.8, 1285], [14.4, 1120], [15.6, 960], [17, 820], [19, 640], [21, 480], [24, 300],
+];
+function firingSvg() {
+    const W = 560;
+    const Hh = 280;
+    const x = (h) => 36 + (h / 24) * (W - 48);
+    const y = (c) => Hh - 28 - (c / 1350) * (Hh - 50);
+    const pts = FIRING.map(([h, c]) => `${x(h).toFixed(1)} ${y(c).toFixed(1)}`);
+    const line = `M${pts.join("L")}`;
+    const area = `${line}L${x(24).toFixed(1)} ${y(0).toFixed(1)}L${x(0).toFixed(1)} ${y(0).toFixed(1)}Z`;
+    const ticksY = [0, 400, 800, 1200].map((c) => `<line class="ax" x1="36" x2="${W - 12}" y1="${y(c).toFixed(1)}" y2="${y(c).toFixed(1)}"/><text class="tk" x="0" y="${(y(c) + 4).toFixed(1)}">${c.toLocaleString("en-GB")}°</text>`).join("");
+    const ticksX = [0, 6, 12, 18, 24].map((h) => `<text class="tk" x="${x(h).toFixed(1)}" y="${Hh - 6}" text-anchor="middle">${h} h</text>`).join("");
+    const mk = (h, c, a, b, dx, dy, anchor) => `<g class="mk"><circle cx="${x(h).toFixed(1)}" cy="${y(c).toFixed(1)}" r="4.5"/><text x="${(x(h) + dx).toFixed(1)}" y="${(y(c) + dy).toFixed(1)}" text-anchor="${anchor}">${esc(a)}</text><text class="s" x="${(x(h) + dx).toFixed(1)}" y="${(y(c) + dy + 15).toFixed(1)}" text-anchor="${anchor}">${esc(b)}</text></g>`;
+    return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Sample firing curve: the kiln climbs from room temperature to 1,000 °C in about nine hours, reduction starts there, it peaks at 1,285 °C at hour 13 and then cools for ten hours.">
+<defs><linearGradient id="po-heat" x1="0" x2="1"><stop offset="0" stop-color="#6F7F86"/><stop offset=".45" stop-color="#D98A3D"/><stop offset=".58" stop-color="#F6D7A0"/><stop offset=".72" stop-color="#E7A458"/><stop offset="1" stop-color="#7C5A44"/></linearGradient>
+<linearGradient id="po-glow" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#E7A458" stop-opacity=".45"/><stop offset="1" stop-color="#E7A458" stop-opacity="0"/></linearGradient></defs>
+${ticksY}${ticksX}<path class="area" d="${area}"/><path class="ln" d="${line}" pathLength="1"/>
+${mk(4, 420, "Water smoke", "Steam leaves the clay", 14, 14, "start")}${mk(8.8, 1000, "Reduction", "Damper in, 1,000 °C", -16, -30, "end")}${mk(13.4, 1285, "Cone 10 down", "1,285 °C", 14, -12, "start")}
+</svg>`;
+}
+const GRAIN = `<svg class="grain" aria-hidden="true"><filter id="po-n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0"/></filter><rect width="100%" height="100%" filter="url(#po-n)"/></svg>`;
+function markup(o) {
+    const brand = o.brand.trim() || "Marl Studio";
+    const words = brand.split(/\s+/);
+    const mark = words.length > 1 ? `${esc(words.slice(0, -1).join(" "))} <i>${esc(words[words.length - 1])}</i>` : esc(brand);
+    const gk = GLAZES[o.glaze] ? o.glaze : "celadon";
+    const fk = FORMS[o.form] ? o.form : "vase";
+    const g = GLAZES[gk];
+    const tiles = GLAZE_KEYS.map((k) => `<button type="button" class="tile" data-glaze="${k}" aria-pressed="${k === gk}" style="${tileStyle(k)}"><span class="chip" aria-hidden="true"></span>${esc(GLAZES[k].name)}</button>`).join("");
+    const shop = SHOP.map((it, i) => `<article class="item" data-item="${it.id}"><div class="ph" data-ph="${i}">${silhouette(it.form, it.glaze, `po-s${i}`)}<canvas aria-hidden="true"></canvas></div>
+<div class="meta"><h3>${esc(it.name)}</h3><span class="pr">${esc(it.price)}</span><p>${esc(GLAZES[it.glaze].name)} glaze, ${esc(it.size)}. One of one.</p></div>
+<button type="button" class="add" data-add="${it.id}" aria-pressed="false" aria-label="Add the ${esc(GLAZES[it.glaze].name.toLowerCase())} ${esc(it.name.toLowerCase())} to the bag">Add to bag</button></article>`).join("");
+    const classes = CLASSES.map((c) => `<article class="card"><h3>${esc(c.t)}</h3><p>${esc(c.d)}</p><dl><dt>When</dt><dd>${esc(c.when)}</dd><dt>Group</dt><dd>${esc(c.size)}</dd><dt>Price</dt><dd>${esc(c.price)}</dd></dl><a class="btn pale" href="#po-visit" data-class="${c.id}">${roll(`Hold a place on ${c.t.toLowerCase()}`)}</a></article>`).join("");
+    const body = `
+<header class="hd">
+<a class="mark" href="#po-top" aria-label="${esc(brand)}, back to top">${mark}</a>
+<nav aria-label="Primary"><a class="nl" href="#po-process">Process</a><a href="#po-shop">Shop</a><a class="nl" href="#po-classes">Classes</a><a class="nl" href="#po-visit">Visit</a><a class="bag" href="#po-shop">Bag (<span data-bag>0</span>)</a></nav>
+<a class="btn pale" href="#po-classes">${roll("Book a wheel class")}</a>
+</header>
+<section class="hero" id="po-top" aria-labelledby="po-h1">
+${GRAIN}
+<div class="pot" data-pot>${silhouette(fk, gk, "po-hero").replace("<svg ", ''<svg class="poster" '')}</div>
+<div class="hcopy">
+<h1 id="po-h1">${split(o.headline || "Thrown on the wheel, dipped by hand, fired for fourteen hours.", 0)}</h1>
+<p class="intro late">A two-wheel stoneware studio in an old dye house. We throw from local clay, mix our glazes from ash and iron, and open the gas kiln once a fortnight.</p>
+<div class="pick late" role="group" aria-labelledby="po-pick-h"><p class="pick-h" id="po-pick-h">Pick a test tile to dip the pot</p><div class="tiles">${tiles}</div>
+<p class="plate" data-plate><b>${esc(g.name)}</b><span>${esc(g.line)}</span><small>${esc(g.cone)}</small></p></div>
+<div class="acts late"><a class="btn pale" href="#po-shop">${roll("Shop the last firing")}</a><a class="btn ghost" href="#po-classes">Book a wheel class</a></div>
+</div>
+<p class="sr" aria-live="polite" data-live></p>
+</section>
+<section class="proc" id="po-process" aria-labelledby="po-proc-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-proc-h">Six days from a bag of clay to a pot you can use</h2><p class="lead">Every piece is thrown, trimmed, glazed and fired here by the two of us. Nothing is cast or bought in, and nothing is rushed through the kiln.</p></div>
+<div class="proc-grid">
+<ol class="steps">${STEPS.map((s) => `<li><span class="day">${esc(s.day)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p></li>`).join("")}</ol>
+<figure class="curve" data-in><h3>A glaze firing, hour by hour</h3><p class="cap">Sample log from one fourteen-hour reduction firing and its cool-down.</p>${firingSvg()}</figure>
+</div>
+</div>
+</section>
+<section class="shop" id="po-shop" aria-labelledby="po-shop-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-shop-h">From the last kiln opening</h2><p class="lead">Each piece is one of one. When it has gone, the next firing brings different ones, never quite the same twice.</p></div>
+<div class="grid">${shop}</div>
+<p class="note" role="status" data-bagnote></p>
+</div>
+</section>
+<section class="cls dark" id="po-classes" aria-labelledby="po-cls-h">
+<div class="wrap">
+<div class="sec-h"><h2 class="h2" id="po-cls-h">Learn at the wheel, with clay on your sleeves</h2><p class="lead">Small groups, two teachers and an apron each. Book a course, or come back as a member once you can centre.</p></div>
+<div class="cards">${classes}</div>
+</div>
+</section>
+<section class="visit" id="po-visit" aria-labelledby="po-visit-h">
+<div class="wrap v-grid">
+<div><h2 class="h2" id="po-visit-h">Come and see the kiln open</h2>
+<p class="addr">The Old Dye House, Unit 3<br>Fennick Yard, Millbrook</p>
+<dl class="hours"><dt>Studio shop</dt><dd>Thursday to Sunday, 11 am to 5 pm</dd><dt>Classes</dt><dd>Evenings and Saturdays, by booking</dd><dt>Kiln openings</dt><dd>Every other Saturday at 10 am</dd></dl>
+<p class="kiln">The kiln is still warm when we unload it, and the first pick of each firing goes to whoever is here. <a href="#po-shop">See what came out last time</a>.</p></div>
+<form class="hold" aria-labelledby="po-form-h" novalidate>
+<h3 id="po-form-h">Hold a place</h3>
+<div class="two"><label>Name<input type="text" name="name" autocomplete="name"></label><label>Email<input type="email" name="email" autocomplete="email"></label></div>
+<label>Class<select name="class" data-classpick>${CLASSES.map((c) => `<option value="${c.id}">${esc(c.t)}, ${esc(c.price)}</option>`).join("")}</select></label>
+<label>Start<select name="start"><option>Next available</option><option>In a month</option><option>Later in the year</option></select></label>
+<button class="btn" type="submit">${roll("Hold my place")}</button>
+<p class="note" data-note role="status"></p>
+</form>
+</div>
+</section>
+<footer class="ft"><div class="wrap"><a class="mark" href="#po-top">${mark}</a><span>${esc(brand)} is a sample studio. Pots, prices, classes and the address are placeholders.</span><nav aria-label="Footer"><a href="#po-process">Process</a><a href="#po-shop">Shop</a><a href="#po-classes">Classes</a><a href="#po-visit">Visit</a></nav></div></footer>`;
+    return shell({ cursor: false, card: o.card, embedded: o.embedded, media: o.media }, "wt-po", "", CSS, "photographer-portfolio-website.css", body, "");
+}
+/**
+ * Builds a thrown pot: base with trimmed foot, outer wall with spiral throwing
+ * rings, rounded rim, inner wall and floor, revolved with a slightly uneven
+ * wall and rim. Attributes for the glaze shader: aRing (groove phase -1..1,
+ * already scaled by where rings exist), aCurv (+ convex edges where glaze
+ * breaks, - hollows where it pools), aIn (1 inside and on the rim).
+ */
+function buildPot(THREE, formKey, seg, nOuter, seed) {
+    const f = FORMS[formKey] ?? FORMS.vase;
+    const outer = spline(f.pts, nOuter);
+    const H = outer[outer.length - 1][1];
+    const footR = outer[0][0];
+    const wall = 0.022;
+    const floorY = Math.min(0.06, H * 0.14);
+    // Outward normals of the outer wall.
+    const nrm = outer.map((_, i) => {
+        const a = outer[Math.max(0, i - 1)];
+        const b = outer[Math.min(outer.length - 1, i + 1)];
+        const tx = b[0] - a[0];
+        const ty = b[1] - a[1];
+        const l = Math.hypot(tx, ty) || 1;
+        return [ty / l, -tx / l];
+    });
+    // Signed curvature along the wall: + convex (breaks), - concave (pools).
+    const ang = nrm.map(([x, y]) => Math.atan2(y, x));
+    const ds = Math.hypot(outer[1][0] - outer[0][0], outer[1][1] - outer[0][1]) || 1e-3;
+    let curv = ang.map((_, i) => {
+        const a = ang[Math.max(0, i - 2)];
+        const b = ang[Math.min(ang.length - 1, i + 2)];
+        let d = b - a;
+        if (d > Math.PI)
+            d -= Math.PI * 2;
+        if (d < -Math.PI)
+            d += Math.PI * 2;
+        return Math.max(-1, Math.min(1, d / (4 * ds) / 10));
+    });
+    for (let pass = 0; pass < 3; pass++)
+        curv = curv.map((c, i) => (curv[Math.max(0, i - 1)] + c * 2 + curv[Math.min(curv.length - 1, i + 1)]) / 4);
+    const path = [];
+    const env = (y) => {
+        const h = y / H;
+        return Math.min(1, Math.max(0, (h - 0.1) / 0.12)) * Math.min(1, Math.max(0, (0.985 - h) / 0.06));
+    };
+    // Base: recessed underside, trimmed foot ring.
+    for (const [r, y] of [[0, 0.016], [footR * 0.45, 0.016], [footR - 0.034, 0.014], [footR - 0.026, 0.004], [footR - 0.014, 0]])
+        path.push({ r, y, ring: 0, curv: 0.6, inside: 0 });
+    outer.forEach(([r, y], i) => path.push({ r, y, ring: env(y), curv: curv[i], inside: 0 }));
+    // Rim: half round over the top of the wall.
+    const top = outer[outer.length - 1];
+    const tn = nrm[nrm.length - 1];
+    const cx = top[0] - (tn[0] * wall) / 2;
+    const cy = top[1] - (tn[1] * wall) / 2;
+    const a0 = Math.atan2(tn[1], tn[0]);
+    for (let k = 1; k < 10; k++) {
+        const a = a0 + (k / 10) * Math.PI;
+        path.push({ r: cx + (Math.cos(a) * wall) / 2, y: cy + (Math.sin(a) * wall) / 2, ring: 0, curv: 1, inside: 1 });
+    }
+    // Inner wall, top down, offset by the wall thickness; then the floor.
+    const inner = [];
+    for (let i = outer.length - 1; i >= 0; i -= 2) {
+        const r = outer[i][0] - nrm[i][0] * wall;
+        const y = outer[i][1] - nrm[i][1] * wall;
+        if (y < floorY + 0.02 || r < 0.01)
+            break;
+        inner.push({ r, y, ring: env(y) * 1.25, curv: -0.1, inside: 1 });
+    }
+    path.push(...inner);
+    const last = inner[inner.length - 1] ?? { r: footR, y: floorY + 0.02 };
+    for (let k = 1; k <= 8; k++) {
+        const t = k / 8;
+        path.push({ r: last.r * (1 - t), y: floorY + (last.y - floorY) * Math.pow(1 - t, 3), ring: 0, curv: -0.7, inside: 1 });
+    }
+    const P = path.length;
+    const pos = new Float32Array(P * seg * 3);
+    const aRing = new Float32Array(P * seg);
+    const aCurv = new Float32Array(P * seg);
+    const aIn = new Float32Array(P * seg);
+    const rnd = (n) => {
+        const s = Math.sin(seed * 12.9898 + n * 78.233) * 43758.5453;
+        return s - Math.floor(s);
+    };
+    const ph = [rnd(1), rnd(2), rnd(3), rnd(4), rnd(5)].map((v) => v * Math.PI * 2);
+    const A = 0.0009;
+    const F = 24;
+    let maxR = 0;
+    for (let k = 0; k < P; k++) {
+        const p = path[k];
+        const h = p.y / H;
+        for (let j = 0; j < seg; j++) {
+            const th = (j / seg) * Math.PI * 2;
+            const phase = Math.PI * 2 * F * p.y + th;
+            const ringV = Math.sin(phase) * p.ring * (0.65 + 0.35 * Math.sin(p.y * 9 + ph[4]));
+            const wob = 1 + 0.011 * h * Math.sin(th + ph[0]) + 0.007 * Math.sin(2 * th + ph[1]) * Math.sin(Math.PI * Math.min(1, h)) + 0.003 * Math.sin(3 * th + ph[2]) * h * h;
+            let r = p.r > 0 ? (p.r + A * ringV) * wob : 0;
+            if (r < 0)
+                r = 0;
+            const rimW = p.y > H - 0.05 ? Math.min(1, (p.y - (H - 0.05)) / 0.05) : 0;
+            const y = p.y + rimW * (0.007 * Math.sin(2 * th + ph[3]) + 0.003 * Math.sin(5 * th + ph[4]));
+            const lean = 0.006 * h * h;
+            const i = k * seg + j;
+            pos[i * 3] = r * Math.cos(th) + lean;
+            pos[i * 3 + 1] = y;
+            pos[i * 3 + 2] = r * Math.sin(th);
+            aRing[i] = ringV;
+            aCurv[i] = p.curv;
+            aIn[i] = p.inside;
+            if (r > maxR)
+                maxR = r;
+        }
+    }
+    const idx = [];
+    for (let k = 0; k < P - 1; k++) {
+        for (let j = 0; j < seg; j++) {
+            const a = k * seg + j;
+            const b = k * seg + ((j + 1) % seg);
+            const c = (k + 1) * seg + j;
+            const d = (k + 1) * seg + ((j + 1) % seg);
+            idx.push(a, c, b, b, c, d);
+        }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("aRing", new THREE.BufferAttribute(aRing, 1));
+    geo.setAttribute("aCurv", new THREE.BufferAttribute(aCurv, 1));
+    geo.setAttribute("aIn", new THREE.BufferAttribute(aIn, 1));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return { geo, prof: outer, H, maxR, footR };
+}
+const GLSL_NOISE = `
+float poHash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float poNoise(vec3 x){
+  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(poHash(i), poHash(i + vec3(1,0,0)), f.x), mix(poHash(i + vec3(0,1,0)), poHash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(poHash(i + vec3(0,0,1)), poHash(i + vec3(1,0,1)), f.x), mix(poHash(i + vec3(0,1,1)), poHash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float poFbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++){ s += a * poNoise(p); p *= 2.03; a *= 0.5; } return s; }
+vec3 poGlaze(vec3 B, vec3 P, vec3 K, float t){ vec3 c = mix(K, B, smoothstep(-0.15, 0.5, t)); return mix(c, P, smoothstep(0.6, 1.2, t)); }
+`;
+/** The glaze and clay material: MeshPhysicalMaterial with the glaze worked out per pixel. */
+function potMaterial(THREE) {
+    const u = {
+        uOB: { value: new THREE.Color() },
+        uOP: { value: new THREE.Color() },
+        uOK: { value: new THREE.Color() },
+        uNB: { value: new THREE.Color() },
+        uNP: { value: new THREE.Color() },
+        uNK: { value: new THREE.Color() },
+        uOX: { value: new THREE.Vector4() },
+        uNX: { value: new THREE.Vector4() },
+        uLevel: { value: -1 },
+        uCover: { value: -1 },
+        uDrainT: { value: -100 },
+        uDrainV: { value: 1 },
+        uT: { value: 0 },
+        uH: { value: 1 },
+        uGL: { value: 0.08 },
+        uDip: { value: 0 },
+    };
+    const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1 });
+    mat.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, u);
+        sh.vertexShader = sh.vertexShader
+            .replace("#include <common>", "#include <common>\nattribute float aRing;\nattribute float aCurv;\nattribute float aIn;\nvarying vec3 vObj;\nvarying float vRing;\nvarying float vCurv;\nvarying float vIn;")
+            .replace("#include <begin_vertex>", "#include <begin_vertex>\nvObj = position;\nvRing = aRing;\nvCurv = aCurv;\nvIn = aIn;");
+        sh.fragmentShader = sh.fragmentShader
+            .replace("#include <common>", `#include <common>
+uniform vec3 uOB; uniform vec3 uOP; uniform vec3 uOK; uniform vec3 uNB; uniform vec3 uNP; uniform vec3 uNK;
+uniform vec4 uOX; uniform vec4 uNX;
+uniform float uLevel; uniform float uCover; uniform float uDrainT; uniform float uDrainV; uniform float uT; uniform float uH; uniform float uGL; uniform float uDip;
+varying vec3 vObj; varying float vRing; varying float vCurv; varying float vIn;
+${GLSL_NOISE}`)
+            .replace("#include <color_fragment>", `#include <color_fragment>
+float th = atan(vObj.z, vObj.x);
+float y = vObj.y;
+float n = poFbm(vObj * 7.0);
+float nf = poNoise(vObj * 46.0);
+// Rivulets: noise stretched down the wall, for glazes that run.
+float streak = poFbm(vec3(cos(th) * 8.0, sin(th) * 8.0, y * 2.2) + vec3(0.0, 0.0, 4.0));
+// Runs: a few columns where the glaze slid further down before it set.
+float runs = pow(max(0.0, sin(th * 9.0 + 1.3) * sin(th * 4.0 + 0.2)), 5.0);
+float gl = uGL + 0.007 * sin(th * 3.0 + 1.7) + 0.004 * sin(th * 7.0 + 0.4) - runs * 0.03;
+float glazed = max(vIn, smoothstep(gl - 0.0012, gl + 0.0012, y));
+// The bath surface while dipping, with a little slosh.
+float front = uLevel + (0.004 * sin(th * 5.0 + uT * 3.1) + 0.003 * sin(th * 11.0 - uT * 2.3)) * uDip;
+float sub = step(y, front) * step(0.0, uLevel);
+float isNew = max(sub, step(y, uCover));
+vec3 B = mix(uOB, uNB, isNew); vec3 Pc = mix(uOP, uNP, isNew); vec3 K = mix(uOK, uNK, isNew); vec4 X = mix(uOX, uNX, isNew);
+// Glaze thickness: grooves pool, edges break, the glaze line rolls thick, runs gather low.
+float t = 0.54 + 0.26 * (-vRing) - 1.5 * max(vCurv - 0.4, 0.0) + 0.7 * max(-vCurv - 0.15, 0.0);
+t += (mix(n, streak, X.y) - 0.5) * 0.9 * X.y;
+t += 0.45 * (1.0 - smoothstep(0.0, 0.022, y - gl)) * (1.0 - vIn);
+t += 0.16 * (1.0 - clamp(y / uH, 0.0, 1.0));
+t += runs * 0.35 * (1.0 - smoothstep(gl, gl + 0.3, y));
+// Wet sheen: under the bath, and for a moment after it drains past, slower down the runs.
+float tPass = uDrainT + max(0.0, uCover - y) / uDrainV;
+float wet = max(sub, clamp(1.0 - (uT - tPass) / (1.5 + runs * 1.2), 0.0, 1.0) * step(y, uCover) * step(0.0, uDrainT));
+t += wet * 0.25;
+vec3 gc = poGlaze(B, Pc, K, t);
+gc *= 0.92 + 0.16 * mix(0.5, mix(n, streak, X.y), X.y);
+float sp = smoothstep(0.82, 0.9, poNoise(vObj * 120.0 + 3.0)) * X.z;
+// Flame flashing: high-mottle glazes blush toward their break colour on one side.
+gc = mix(gc, K, smoothstep(0.38, 0.72, poFbm(vObj * 2.6 + 9.0)) * X.y * 0.6 * (1.0 - smoothstep(0.75, 1.15, t)));
+gc = mix(gc, vec3(0.09, 0.055, 0.035), sp * 0.75);
+// Raw stoneware below the line: buff, toasted where the flame reached, iron specks.
+vec3 clay = mix(vec3(0.2, 0.15, 0.11), vec3(0.32, 0.25, 0.18), n);
+clay = mix(clay, vec3(0.3, 0.15, 0.08), (1.0 - smoothstep(0.0, 0.035, gl - y)) * 0.45);
+clay = mix(clay, vec3(0.04, 0.025, 0.02), smoothstep(0.86, 0.94, nf) * 0.6);
+vec3 col = mix(clay, gc, glazed);
+col = mix(col, col * 0.86, wet * glazed);
+// Bright meniscus line where the bath meets the wall.
+col += vec3(0.5) * exp(-pow((y - front) / 0.0035, 2.0)) * uDip * step(0.0, uLevel) * glazed;
+diffuseColor.rgb = col;`)
+            .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+roughnessFactor = mix(0.78 + 0.15 * nf, clamp(X.x + 0.1 * (n - 0.5) + 0.25 * sp, 0.03, 1.0), glazed);
+roughnessFactor = mix(roughnessFactor, 0.035, wet * glazed);`)
+            .replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\nmaterial.clearcoat = glazed * max(X.w, wet);");
+    };
+    return { mat, u };
+}
+function setGlaze(u, which, key) {
+    const g = GLAZES[key] ?? GLAZES.celadon;
+    u[`u${which}B`].value.set(g.base);
+    u[`u${which}P`].value.set(g.pool);
+    u[`u${which}K`].value.set(g.brk);
+    u[`u${which}X`].value.set(g.rough, g.mottle, g.speck, g.coat);
+}
+/** A softbox studio, baked into an environment map so the glaze reflects real light shapes. */
+function studioEnv(THREE, renderer) {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#141210");
+    const box = new THREE.Mesh(new THREE.BoxGeometry(20, 12, 20), new THREE.MeshBasicMaterial({ color: "#1d1a17", side: THREE.BackSide }));
+    box.position.y = 4;
+    scene.add(box);
+    const panel = (w, h, c, k, x, y, z) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }));
+        m.position.set(x, y, z);
+        m.lookAt(0, 1, 0);
+        scene.add(m);
+    };
+    panel(4.5, 3.2, "#fff3e4", 5, -5.5, 4.5, 4.5); // key softbox, front left
+    panel(0.9, 6, "#e6eeff", 4, 6, 3, -4); // strip, back right
+    panel(3, 1.4, "#ffe2c2", 1.2, 4, 1.2, 6); // warm bounce card, front right
+    panel(10, 10, "#3a332c", 1, 0, -3, 0); // floor bounce
+    const pm = new THREE.PMREMGenerator(renderer);
+    const rt = pm.fromScene(scene, 0.03);
+    pm.dispose();
+    scene.traverse((ob) => {
+        const m = ob;
+        if (m.isMesh) {
+            m.geometry.dispose();
+            m.material.dispose();
+        }
+    });
+    return { tex: rt.texture, dispose: () => rt.dispose() };
+}
+/** Cast aluminium wheel head with machining rings and dried slip, as a canvas texture. */
+function wheelTexture(THREE) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 512;
+    const g = c.getContext("2d");
+    if (g) {
+        g.fillStyle = "#6d6964";
+        g.fillRect(0, 0, 512, 512);
+        for (let r = 4; r < 256; r += 2) {
+            g.strokeStyle = `rgba(${r % 6 ? 255 : 0},${r % 6 ? 255 : 0},${r % 6 ? 255 : 0},${0.03 + (Math.sin(r * 1.7) + 1) * 0.02})`;
+            g.lineWidth = 1;
+            g.beginPath();
+            g.arc(256, 256, r, 0, Math.PI * 2);
+            g.stroke();
+        }
+        // Dried slip: thin buff arcs left by the last throw.
+        for (let i = 0; i < 26; i++) {
+            const r = 120 + ((i * 37) % 120);
+            const a = (i * 2.3) % (Math.PI * 2);
+            g.strokeStyle = `rgba(176,160,138,${0.12 + ((i * 13) % 10) / 60})`;
+            g.lineWidth = 2 + ((i * 7) % 9);
+            g.beginPath();
+            g.arc(256, 256, r, a, a + 0.4 + ((i * 11) % 10) / 8);
+            g.stroke();
+        }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+}
+function radialTexture(THREE, inner) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d");
+    if (g) {
+        const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        gr.addColorStop(0, "#fff");
+        gr.addColorStop(inner, "#fff");
+        gr.addColorStop(1, "#000");
+        g.fillStyle = gr;
+        g.fillRect(0, 0, 128, 128);
+    }
+    return new THREE.CanvasTexture(c);
+}
+function loadThree(o) {
+    // The DesignLike preview serves a local copy (its CSP blocks CDNs); a buyer''s HTML file loads it from jsDelivr.
+    const url = o.media ? "/vendor/three/three.module.js" : THREE_URL;
+    return import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url);
+}
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+/**
+ * Wires the page (glaze tiles, bag, class links) and builds the wheel scene
+ * once three.js has loaded. `load` lets a bundled app pass its own three
+ * (for example `() => import("three")`).
+ */
+function mount(root, o, load) {
+    const ctx = boot(root, { ...o, cursor: false });
+    if (!ctx)
+        return () => { };
+    const { el, reduced } = ctx;
+    const live = el.querySelector("[data-live]");
+    const plate = el.querySelector("[data-plate]");
+    const potBox = el.querySelector("[data-pot]");
+    const tiles = Array.from(el.querySelectorAll("[data-glaze]"));
+    let disposed = false;
+    let current = GLAZES[o.glaze] ? o.glaze : "celadon";
+    let dipTo = null;
+    const choose = (key, announce) => {
+        if (!GLAZES[key])
+            return;
+        const g = GLAZES[key];
+        tiles.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.glaze === key)));
+        if (plate)
+            plate.innerHTML = `<b>${esc(g.name)}</b><span>${esc(g.line)}</span><small>${esc(g.cone)}</small>`;
+        if (announce && live)
+            live.textContent = `Dipped in ${g.name}.`;
+        if (key === current)
+            return;
+        current = key;
+        dipTo?.(key);
+    };
+    for (const b of tiles)
+        ctx.on(b, "click", () => choose(b.dataset.glaze || "celadon", true));
+    /* bag (sample) */
+    const bag = new Set();
+    const bagCount = el.querySelector("[data-bag]");
+    const bagNote = el.querySelector("[data-bagnote]");
+    for (const b of Array.from(el.querySelectorAll("[data-add]"))) {
+        ctx.on(b, "click", () => {
+            const id = b.dataset.add || "";
+            const it = SHOP.find((s) => s.id === id);
+            if (!it)
+                return;
+            const on = !bag.has(id);
+            if (on)
+                bag.add(id);
+            else
+                bag.delete(id);
+            b.setAttribute("aria-pressed", String(on));
+            b.textContent = on ? "In the bag" : "Add to bag";
+            if (bagCount)
+                bagCount.textContent = String(bag.size);
+            if (bagNote)
+                bagNote.textContent = `${on ? "Added" : "Removed"} the ${it.name.toLowerCase()}. ${bag.size} in the bag. Sample shop: there is no checkout; connect your own before launch.`;
+        });
+    }
+    /* class links preselect the form */
+    const pickSel = el.querySelector("[data-classpick]");
+    for (const a of Array.from(el.querySelectorAll("[data-class]"))) {
+        ctx.on(a, "click", () => {
+            if (pickSel)
+                pickSel.value = a.dataset.class || pickSel.value;
+        });
+    }
+    /* ---------------------------------------------------------------- the wheel */
+    let cleanupGL = null;
+    if (potBox) {
+        const canvas = document.createElement("canvas");
+        canvas.setAttribute("aria-hidden", "true");
+        potBox.prepend(canvas);
+        (load ? load() : loadThree(o))
+            .then((THREE) => {
+            if (disposed)
+                return;
+            cleanupGL = build(THREE, canvas, potBox);
+        })
+            .catch(() => el.classList.add("nogl"));
+    }
+    function build(THREE, canvas, box) {
+        let renderer;
+        try {
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+        }
+        catch {
+            el.classList.add("nogl");
+            return () => { };
+        }
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFShadowMap;
+        renderer.setClearColor(0x000000, 0);
+        const dpr = Math.min(window.devicePixelRatio || 1, o.card ? 1.25 : 2);
+        renderer.setPixelRatio(dpr);
+        const disposables = [];
+        const keep = (d) => {
+            disposables.push(d);
+            return d;
+        };
+        const scene = new THREE.Scene();
+        const env = studioEnv(THREE, renderer);
+        disposables.push(env);
+        scene.environment = env.tex;
+        const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 50);
+        /* lights */
+        const key = new THREE.DirectionalLight("#fff1e0", 2.4);
+        key.position.set(-2.6, 3.4, 2.6);
+        key.castShadow = true;
+        key.shadow.mapSize.set(o.card ? 1024 : 2048, o.card ? 1024 : 2048);
+        key.shadow.camera.left = key.shadow.camera.bottom = -1.3;
+        key.shadow.camera.right = key.shadow.camera.top = 1.3;
+        key.shadow.camera.near = 1;
+        key.shadow.camera.far = 10;
+        key.shadow.bias = -0.0004;
+        key.shadow.normalBias = 0.012;
+        key.shadow.radius = 6;
+        scene.add(key);
+        const rim = new THREE.DirectionalLight("#dfe7ff", 1.5);
+        rim.position.set(2.6, 2, -2.8);
+        scene.add(rim);
+        const fill = new THREE.DirectionalLight("#ffe9d6", 0.55);
+        fill.position.set(2.4, 0.8, 3);
+        scene.add(fill);
+        scene.add(new THREE.HemisphereLight("#f2e8dc", "#2a2420", 0.45));
+        /* wheel: rotating head, static splash pan */
+        const spinner = new THREE.Group();
+        scene.add(spinner);
+        const wtex = keep(wheelTexture(THREE));
+        const headTop = keep(new THREE.MeshStandardMaterial({ map: wtex, metalness: 0.55, roughness: 0.48 }));
+        const headSide = keep(new THREE.MeshStandardMaterial({ color: "#5b5752", metalness: 0.6, roughness: 0.38 }));
+        const head = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.66, 0.65, 0.07, 128)), [headSide, headTop, headSide]);
+        head.position.y = -0.035;
+        head.receiveShadow = true;
+        spinner.add(head);
+        const panProfile = [
+            [0.62, -0.13], [0.9, -0.13], [0.97, -0.11], [1.0, -0.04], [1.015, -0.025], [1.03, -0.035], [1.02, -0.14], [0.98, -0.16],
+        ].map(([x, y]) => new THREE.Vector2(x, y));
+        const pan = new THREE.Mesh(keep(new THREE.LatheGeometry(panProfile, 128)), keep(new THREE.MeshStandardMaterial({ color: "#2c2926", roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide })));
+        pan.receiveShadow = true;
+        scene.add(pan);
+        const shaft = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.06, 0.06, 0.1, 24)), headSide);
+        shaft.position.y = -0.11;
+        scene.add(shaft);
+        // Soft contact shadow under the foot.
+        const ctex = keep(radialTexture(THREE, 0.15));
+        const contact = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ color: "#000", alphaMap: ctex, transparent: true, opacity: 0.55, depthWrite: false })));
+        contact.rotation.x = -Math.PI / 2;
+        contact.position.y = 0.001;
+        spinner.add(contact);
+        // Ground catcher for the shop renders.
+        const groundMat = keep(new THREE.ShadowMaterial({ opacity: 0.22 }));
+        const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(6, 6)), groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        ground.visible = false;
+        scene.add(ground);
+        /* the pot */
+        const { mat, u } = potMaterial(THREE);
+        keep(mat);
+        setGlaze(u, "O", current);
+        setGlaze(u, "N", current);
+        const seg = o.card ? 160 : 200;
+        const res = o.card ? 240 : 320;
+        let pg = buildPot(THREE, FORMS[o.form] ? o.form : "vase", seg, res, 7);
+        const pot = new THREE.Mesh(pg.geo, mat);
+        pot.castShadow = true;
+        pot.receiveShadow = true;
+        spinner.add(pot);
+        const fitPot = () => {
+            u.uH.value = pg.H;
+            u.uGL.value = Math.min(0.085, pg.H * 0.17);
+            contact.scale.setScalar(pg.footR * 3.2);
+        };
+        fitPot();
+        // The glaze bath while dipping: a collar of liquid clinging to the wall at the bath level.
+        const btex = keep(radialTexture(THREE, 0.7));
+        const bathMat = keep(new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.14, metalness: 0, envMapIntensity: 0.8, alphaMap: btex, transparent: true, depthWrite: false, opacity: 0 }));
+        const bath = new THREE.Mesh(keep(new THREE.RingGeometry(1, 1.45, 160, 1)), bathMat);
+        const radiusAt = (y) => {
+            const pr = pg.prof;
+            for (let i = 1; i < pr.length; i++) {
+                if (pr[i][1] >= y) {
+                    const t = (y - pr[i - 1][1]) / (pr[i][1] - pr[i - 1][1] || 1);
+                    return pr[i - 1][0] + (pr[i][0] - pr[i - 1][0]) * t;
+                }
+            }
+            return pr[pr.length - 1][0];
+        };
+        bath.rotation.x = -Math.PI / 2;
+        bath.visible = false;
+        scene.add(bath);
+        /* sizing and framing */
+        let W = 1;
+        let Hc = 1;
+        const frameHero = () => {
+            const aspect = W / Hc;
+            camera.aspect = aspect;
+            camera.fov = 22;
+            const tall = Math.max(pg.H, 0.8);
+            const wide = box.clientWidth > 760;
+            const needV = tall * (wide ? 1.95 : 1.3);
+            const needH = wide ? 0 : 1.7;
+            const ext = Math.max(needV, needH / aspect);
+            const dist = ext / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+            const elev = 0.2;
+            const ty = tall * 0.4;
+            camera.position.set(0, ty + Math.sin(elev) * dist, Math.cos(elev) * dist);
+            camera.lookAt(0, ty, 0);
+            // Wide layouts put the wheel at 70 % across the hero, beside the copy.
+            const cx = box.clientWidth > 760 && getComputedStyle(box).position === "absolute" ? 0.7 : 0.5;
+            camera.setViewOffset(W, Hc, (0.5 - cx) * W, 0, W, Hc);
+            camera.updateProjectionMatrix();
+        };
+        const resize = () => {
+            W = Math.max(1, box.clientWidth);
+            Hc = Math.max(1, box.clientHeight);
+            renderer.setSize(W, Hc, false);
+            frameHero();
+            kick();
+        };
+        /* state */
+        let raf = 0;
+        let visible = true;
+        let spinV = o.spin && !reduced ? 1 : 0;
+        let last = 0;
+        let dip = null;
+        const RISE = 1.15;
+        const HOLD = 0.25;
+        const DRAIN = 0.95;
+        const SETTLE = 2.4;
+        const now = () => performance.now() / 1000;
+        const finishDip = () => {
+            if (!dip)
+                return;
+            setGlaze(u, "O", dip.to);
+            u.uCover.value = -1;
+            u.uLevel.value = -1;
+            u.uDrainT.value = -100;
+            u.uDip.value = 0;
+            bath.visible = false;
+            dip = null;
+        };
+        dipTo = (keyName) => {
+            finishDip();
+            setGlaze(u, "N", keyName);
+            if (reduced) {
+                setGlaze(u, "O", keyName);
+                kick();
+                return;
+            }
+            dip = { to: keyName, t0: now() };
+            const g = GLAZES[keyName];
+            bathMat.color.set(g.base);
+            kick();
+        };
+        const stepDip = (t) => {
+            if (!dip)
+                return;
+            const e = t - dip.t0;
+            const lo = u.uGL.value - 0.01;
+            const hi = pg.H + 0.05;
+            let level = -1;
+            if (e < RISE)
+                level = lo + (hi - lo) * ease(e / RISE);
+            else if (e < RISE + HOLD)
+                level = hi;
+            else if (e < RISE + HOLD + DRAIN) {
+                u.uDrainT.value = dip.t0 + RISE + HOLD;
+                level = hi - (hi - lo - 0.02) * ((e - RISE - HOLD) / DRAIN);
+            }
+            u.uDrainV.value = (hi - lo) / DRAIN;
+            u.uLevel.value = level;
+            u.uDip.value = level >= 0 ? 1 : 0;
+            if (level >= 0)
+                u.uCover.value = Math.max(u.uCover.value, Math.min(level, hi));
+            bath.visible = level >= 0 && level < pg.H - 0.01;
+            if (bath.visible) {
+                bath.position.y = level;
+                bath.scale.setScalar(radiusAt(level) * 1.025 + 0.004);
+                const fadeIn = Math.min(1, e / 0.25);
+                const fadeOut = e > RISE + HOLD ? 1 - (e - RISE - HOLD) / DRAIN : 1;
+                bathMat.opacity = 0.92 * fadeIn * Math.max(0, fadeOut);
+            }
+            if (e > RISE + HOLD + DRAIN + SETTLE)
+                finishDip();
+        };
+        const render = () => renderer.render(scene, camera);
+        const tick = (ms) => {
+            raf = 0;
+            const t = ms / 1000;
+            const dt = last ? Math.min(0.05, t - last) : 1 / 60;
+            last = t;
+            u.uT.value = t;
+            const dipping = !!dip && t - dip.t0 < RISE + HOLD + DRAIN;
+            const target = o.spin && !reduced ? (dipping ? 0.18 : 1) : 0;
+            spinV += (target - spinV) * Math.min(1, dt * 2.2);
+            spinner.rotation.y += spinV * 0.5 * dt;
+            stepDip(t);
+            render();
+            const moving = !!dip || Math.abs(spinV) > 0.001 || (o.spin && !reduced);
+            if (moving)
+                kick();
+        };
+        function kick() {
+            if (!raf && visible && !disposed)
+                raf = requestAnimationFrame(tick);
+        }
+        /* shop renders: the same scene, one still per piece */
+        const shopRender = () => {
+            if (o.card)
+                return;
+            const phs = Array.from(el.querySelectorAll("[data-ph]"));
+            if (!phs.length)
+                return;
+            const heroGeo = pg;
+            head.visible = pan.visible = shaft.visible = false;
+            ground.visible = true;
+            const keepRot = spinner.rotation.y;
+            phs.forEach((ph, i) => {
+                const it = SHOP[i];
+                const c2 = ph.querySelector("canvas");
+                const g2 = c2?.getContext("2d");
+                if (!it || !c2 || !g2)
+                    return;
+                const w = Math.max(200, Math.round(ph.clientWidth || 380));
+                const h = Math.round(w * 1.2);
+                const k = Math.min(window.devicePixelRatio || 1, 2);
+                const geo = buildPot(THREE, it.form, 140, 220, 11 + i * 5);
+                pot.geometry = geo.geo;
+                pg = geo;
+                fitPot();
+                setGlaze(u, "O", it.glaze);
+                u.uCover.value = -1;
+                spinner.rotation.y = i * 1.3 + 0.4;
+                renderer.setSize(w, h, false);
+                renderer.setPixelRatio(k);
+                camera.aspect = w / h;
+                camera.fov = 24;
+                const tall = Math.max(geo.H, geo.maxR * 1.6);
+                const dist = (tall * 1.75) / 2 / Math.tan(THREE.MathUtils.degToRad(12));
+                const ty = geo.H * 0.47;
+                camera.position.set(0, ty + Math.sin(0.24) * dist, Math.cos(0.24) * dist);
+                camera.lookAt(0, ty, 0);
+                camera.clearViewOffset();
+                camera.updateProjectionMatrix();
+                render();
+                c2.width = w * k;
+                c2.height = h * k;
+                g2.drawImage(renderer.domElement, 0, 0);
+                ph.classList.add("ready");
+                geo.geo.dispose();
+            });
+            pg = heroGeo;
+            pot.geometry = heroGeo.geo;
+            fitPot();
+            setGlaze(u, "O", current);
+            spinner.rotation.y = keepRot;
+            head.visible = pan.visible = shaft.visible = true;
+            ground.visible = false;
+            renderer.setPixelRatio(dpr);
+            renderer.setSize(W, Hc, false);
+            frameHero();
+            render();
+        };
+        resize();
+        render();
+        box.classList.add("ready");
+        // Shop stills right after the first frame, while the hero canvas is already showing.
+        const idle = window.setTimeout(() => {
+            if (!disposed)
+                shopRender();
+        }, 60);
+        const ro = new ResizeObserver(resize);
+        ro.observe(box);
+        const io = new IntersectionObserver((es) => {
+            visible = es.some((e) => e.isIntersecting) && !document.hidden;
+            kick();
+        });
+        io.observe(box);
+        const onVis = () => {
+            visible = !document.hidden;
+            kick();
+        };
+        document.addEventListener("visibilitychange", onVis);
+        // Thumbnail: dip through the glazes on a slow loop.
+        let auto = 0;
+        if (o.card && !reduced) {
+            let i = GLAZE_KEYS.indexOf(current);
+            const next = () => {
+                i = (i + 1) % GLAZE_KEYS.length;
+                choose(GLAZE_KEYS[i], false);
+                auto = window.setTimeout(next, 5200);
+            };
+            auto = window.setTimeout(next, 1600);
+        }
+        kick();
+        return () => {
+            cancelAnimationFrame(raf);
+            window.clearTimeout(idle);
+            window.clearTimeout(auto);
+            ro.disconnect();
+            io.disconnect();
+            document.removeEventListener("visibilitychange", onVis);
+            pot.geometry.dispose();
+            disposables.forEach((d) => d.dispose());
+            renderer.dispose();
+            renderer.forceContextLoss();
+        };
+    }
+    return () => {
+        disposed = true;
+        dipTo = null;
+        cleanupGL?.();
+        ctx.done();
+    };
+}
+
+mount(document.getElementById("pottery-studio-website"), {
+  brand: "Marl Studio",
+  headline: "Thrown on the wheel, dipped by hand, fired for fourteen hours.",
+  glaze: "celadon",
+  form: "vase",
+  spin: true,
+  card: false,
+  embedded: false,
+  media: "",
+});
+})();
+</script>
+</body>
+</html>
+', '{"brand":"Marl Studio","headline":"Thrown on the wheel, dipped by hand, fired for fourteen hours.","glaze":"celadon","form":"vase","spin":true}'::jsonb
+from public.components c where c.library_key = 'pottery-studio-website'
 on conflict (component_id) do update set react_source = excluded.react_source, css_source = excluded.css_source,
   html_source = excluded.html_source, generated_with = excluded.generated_with;
 

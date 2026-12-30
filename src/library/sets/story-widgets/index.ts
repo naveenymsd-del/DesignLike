@@ -11,10 +11,11 @@ import { entry as lanyardBadge } from "./entries/lanyard-badge";
 import { entry as lanternBuddyCard } from "./entries/lantern-buddy-card";
 import { entry as waxSealSave } from "./entries/wax-seal-save";
 import { entry as ditherPortraitHero } from "./entries/dither-portrait-hero";
+import { entry as typewriterSignup } from "./entries/typewriter-signup";
 
 /** Entries in this set. Append imports here. */
 export const entries: LibraryEntry[] = [
-  vaultDialOtp, horizonSwitch, inkTree, tubeUpload, lostFour04, aquariumFooter, cassetteRecorder, lanyardBadge, lanternBuddyCard, waxSealSave, ditherPortraitHero,
+  vaultDialOtp, horizonSwitch, inkTree, tubeUpload, lostFour04, aquariumFooter, cassetteRecorder, lanyardBadge, lanternBuddyCard, waxSealSave, ditherPortraitHero, typewriterSignup,
 ];
 
 /** key -> lazy preview loader for this set. Paths are relative to this folder. */
@@ -30,4 +31,5 @@ export const loaders: Record<string, PreviewLoader> = {
   "lantern-buddy-card": () => import("./previews/lantern-buddy-card"),
   "wax-seal-save": () => import("./previews/wax-seal-save"),
   "dither-portrait-hero": () => import("./previews/dither-portrait-hero"),
+  "typewriter-signup": () => import("./previews/typewriter-signup"),
 };

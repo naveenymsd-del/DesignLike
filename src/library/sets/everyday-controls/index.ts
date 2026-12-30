@@ -10,6 +10,7 @@ import { entry as swipeSet } from "./entries/swipe-set";
 import { entry as analogControls } from "./entries/analog-controls";
 import { entry as aquariumGlassButton } from "./entries/aquarium-glass-button";
 import { entry as loaderKit } from "./entries/loader-kit";
+import { entry as perpetualCalendarPicker } from "./entries/perpetual-calendar-picker";
 
 /** Entries in this set. Append imports here. */
 export const entries: LibraryEntry[] = [
@@ -23,6 +24,7 @@ export const entries: LibraryEntry[] = [
   analogControls,
   aquariumGlassButton,
   loaderKit,
+  perpetualCalendarPicker,
 ];
 
 /** key -> lazy preview loader for this set. Paths are relative to this folder. */
@@ -37,4 +39,5 @@ export const loaders: Record<string, PreviewLoader> = {
   "analog-controls": () => import("./previews/analog-controls"),
   "aquarium-glass-button": () => import("./previews/aquarium-glass-button"),
   "loader-kit": () => import("./previews/loader-kit"),
+  "perpetual-calendar-picker": () => import("./previews/perpetual-calendar-picker"),
 };

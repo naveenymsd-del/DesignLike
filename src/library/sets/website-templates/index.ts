@@ -13,9 +13,10 @@ import { entry as furnitureWorkshopWebsite } from "./entries/furniture-workshop-
 import { entry as interiorsStudioWebsite } from "./entries/interiors-studio-website";
 import { entry as familyClinicWebsite } from "./entries/family-clinic-website";
 import { entry as playSchoolWebsite } from "./entries/play-school-website";
+import { entry as potteryStudioWebsite } from "./entries/pottery-studio-website";
 
 /** Entries in this set, featured first. Append imports here. */
-export const entries: LibraryEntry[] = [afterhoursCityWebsite, spanHouseWebsite, jewelleryHouseWebsite, photographerPortfolioWebsite, selvedgeAtelierWebsite, strengthClubWebsite, neighbourhoodCafeWebsite, fineDiningWebsite, fashionLabelWebsite, furnitureWorkshopWebsite, interiorsStudioWebsite, familyClinicWebsite, playSchoolWebsite];
+export const entries: LibraryEntry[] = [afterhoursCityWebsite, spanHouseWebsite, potteryStudioWebsite, jewelleryHouseWebsite, photographerPortfolioWebsite, selvedgeAtelierWebsite, strengthClubWebsite, neighbourhoodCafeWebsite, fineDiningWebsite, fashionLabelWebsite, furnitureWorkshopWebsite, interiorsStudioWebsite, familyClinicWebsite, playSchoolWebsite];
 
 /** key -> lazy preview loader for this set. Paths are relative to this folder. */
 export const loaders: Record<string, PreviewLoader> = {
@@ -32,4 +33,5 @@ export const loaders: Record<string, PreviewLoader> = {
   "interiors-studio-website": () => import("./previews/interiors-studio-website"),
   "family-clinic-website": () => import("./previews/family-clinic-website"),
   "play-school-website": () => import("./previews/play-school-website"),
+  "pottery-studio-website": () => import("./previews/pottery-studio-website"),
 };
