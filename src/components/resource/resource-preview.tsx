@@ -2,6 +2,7 @@ import type { Resource } from "@/types/catalog";
 import { getLibraryEntry } from "@/library";
 import { LivePreview } from "@/library/live-preview";
 import { posterSpecFor } from "@/library/poster-palette";
+import { cardStillFor } from "@/library/card-stills";
 import { Poster } from "@/posters";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +22,13 @@ export function ResourcePreview({
   resource,
   className,
   mode = "card",
+  priority = false,
 }: {
   resource: Pick<Resource, "title" | "preview" | "libraryKey" | "summary">;
   className?: string;
   mode?: "card" | "stage";
+  /** Card is above the fold: load its still eagerly. */
+  priority?: boolean;
 }) {
   const label = `Preview of ${resource.title}: ${resource.summary}`;
   if (resource.preview.kind === "live" && resource.libraryKey) {
@@ -33,6 +37,8 @@ export function ResourcePreview({
         libraryKey={resource.libraryKey}
         values={defaultValues(resource.libraryKey)}
         poster={posterFor(resource.libraryKey)}
+        still={mode === "card" ? cardStillFor(resource.libraryKey) : undefined}
+        priority={priority}
         mode={mode}
         label={label}
         className={cn("h-full w-full", className)}

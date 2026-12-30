@@ -19,7 +19,7 @@ export function ResourceCard({ resource, priority = false }: { resource: Resourc
     <article className="group relative flex flex-col gap-3" data-priority={priority || undefined}>
       <div className="tile-frame aspect-[16/10]">
         <div className="tile-media">
-          {resource.type === "prompt" ? <PromptFace resource={resource} /> : <ResourcePreview resource={resource} />}
+          {resource.type === "prompt" ? <PromptFace resource={resource} /> : <ResourcePreview resource={resource} priority={priority} />}
         </div>
         <div className="absolute right-2.5 top-2.5 z-30 transition-opacity duration-300 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100">
           <SaveButton slug={resource.slug} title={resource.title} />

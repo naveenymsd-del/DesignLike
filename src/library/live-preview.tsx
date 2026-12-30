@@ -1,16 +1,21 @@
 "use client";
 
+import Image from "next/image";
 import { Component, lazy, useCallback, Suspense, useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { ControlValues } from "@/types/catalog";
 import { previewLoaders, type PreviewProps } from "./preview-registry";
 import { PosterFrame } from "./poster-frame";
 import type { PosterSpec } from "./poster-palette";
+import type { CardStill } from "./card-stills";
 import { cn } from "@/lib/utils";
 
 /** Lazy components are created once at module scope; each preview's code downloads only when first rendered. */
 const lazyPreviews: Record<string, ComponentType<PreviewProps>> = Object.fromEntries(
   Object.entries(previewLoaders).map(([key, load]) => [key, lazy(load)]),
 );
+
+/** How long a card keeps its still over the freshly mounted preview before cross-fading. */
+const STILL_HOLD_MS = 1500;
 
 class PreviewBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -24,18 +29,24 @@ class PreviewBoundary extends Component<{ children: ReactNode; fallback: ReactNo
 }
 
 /** Commits together with the preview (same Suspense boundary), so its effect means "the preview is mounted". */
-function Mounted({ onMount }: { onMount: () => void }) {
+function Mounted({ onMount, hold = 0 }: { onMount: () => void; hold?: number }) {
   useEffect(() => {
     // Two frames: let canvas previews paint their first frame before the poster lifts.
+    // `hold` keeps a captured still up a little longer, while the piece loads its models and runs its intro.
     let b = 0;
+    let t: ReturnType<typeof setTimeout> | undefined;
     const a = requestAnimationFrame(() => {
-      b = requestAnimationFrame(onMount);
+      b = requestAnimationFrame(() => {
+        if (hold > 0) t = setTimeout(onMount, hold);
+        else onMount();
+      });
     });
     return () => {
       cancelAnimationFrame(a);
       cancelAnimationFrame(b);
+      clearTimeout(t);
     };
-  }, [onMount]);
+  }, [onMount, hold]);
   return null;
 }
 
@@ -52,6 +63,8 @@ export function LivePreview({
   className,
   label,
   poster,
+  still,
+  priority = false,
 }: {
   libraryKey: string;
   values: ControlValues;
@@ -59,6 +72,10 @@ export function LivePreview({
   className?: string;
   label: string;
   poster?: PosterSpec;
+  /** A captured frame of the live piece (card mode): shown at once, cross-fades to the live preview. */
+  still?: CardStill;
+  /** Above the fold: load the still eagerly instead of lazily. */
+  priority?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(mode === "stage");
@@ -99,19 +116,34 @@ export function LivePreview({
       role={mode === "stage" ? "group" : "img"}
       aria-label={label}
       aria-busy={visible && !ready ? true : undefined}
+      data-preview={libraryKey}
       className={cn("stage relative isolate overflow-hidden", className)}
     >
       {visible && Preview && (
         <PreviewBoundary fallback={failed}>
-          <div className="live-layer" data-ready={ready}>
+          {/* Under a still the live layer appears at once and the still fades off it: a true cross-fade, no dip. */}
+          <div className={cn("live-layer", still && "transition-none")} data-ready={ready}>
             <Suspense fallback={null}>
               <Preview values={values} mode={mode} />
-              <Mounted onMount={onMount} />
+              <Mounted onMount={onMount} hold={still ? STILL_HOLD_MS : 0} />
             </Suspense>
           </div>
         </PreviewBoundary>
       )}
-      <PosterFrame spec={poster} className={cn("z-[1]", ready && "pointer-events-none opacity-0")} />
+      {still ? (
+        <Image
+          src={still.src}
+          alt=""
+          width={still.width}
+          height={still.height}
+          unoptimized
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : undefined}
+          className={cn("still-frame absolute inset-0 z-[1] h-full w-full object-cover", ready && "pointer-events-none opacity-0")}
+        />
+      ) : (
+        <PosterFrame spec={poster} className={cn("z-[1]", ready && "pointer-events-none opacity-0")} />
+      )}
     </div>
   );
 }

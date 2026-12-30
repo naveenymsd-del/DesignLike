@@ -459,6 +459,10 @@ time {
 .live-layer[data-ready="true"] {
   opacity: 1;
 }
+/* A captured frame of the piece (card mode) sits over the live layer and fades off it once it is live. */
+.still-frame {
+  transition: opacity 600ms var(--ease-out);
+}
 
 /* ------------------------------------------------------------------ studio sweep */
 /* The backdrop behind the detail-page stage: a seamless light-grey sweep lit from above-left. */
